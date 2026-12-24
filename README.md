@@ -13,5 +13,5 @@ A wellbeing app for the UK: short questionnaires, a daily check-in, SOS breathin
 ## Working on it
 
 - Start each branch from `main` and name it after its purpose, for example `feature/daily-check-in` or `fix/late-sync-duplicates`.
-- CI runs on every pull request. It builds and tests the backend on a real MySQL, checks every YAML file and scans the whole history for secrets.
+- CI runs on every push. It builds and tests the backend on a real MySQL, checks every YAML file and scans the whole history for secrets.
 - Never commit a secret or a real person's data. If a secret gets in, revoke it first, then remove it.
