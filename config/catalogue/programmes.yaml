@@ -1,0 +1,1024 @@
+# Content for the Calm Programme and the add-ons: CAL-12 to CAL-27, LRN-01 to LRN-12, AOM-01 to AOM-04.
+# First drafts, written for Alice and not taken from any published course or script. Every text needs review by science
+# and a clinical reviewer before release. The Flexible Plan can use some of these later: add flexible_plan to offeredIn.
+# REV-01 and REV-02 are the two "review" sessions, which have no ID in the specification.
+# The services named in AOM-01, AOM-02 and AOM-04 must be checked before launch.
+# The format is explained at the top of flexible-plan.yaml.
+status: draft
+
+activities:
+  - id: CAL-12
+    name: Body scan
+    description: Move your attention slowly through your body, one part at a time.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit or lie down somewhere comfortable. Keep your eyes open the whole time, resting them on one spot a little
+            way in front of you.
+          - Feel where the chair, bed or floor is holding you up. You don't have to change anything.
+          - Bring your attention to your feet. Notice warmth, coolness, the touch of a sock, or nothing much at all. Any
+            answer is fine.
+          - Move up to your legs. Notice their weight and where they rest.
+          - Notice your back and your shoulders. If they are tight, let them be tight for now.
+          - Notice your hands. Feel the air on your fingers.
+          - 'Notice your face: jaw, cheeks, forehead.'
+          - Now take in the whole body at once, and the room around it. You can stop, open your eyes or move whenever
+            you want. Nothing here has to be finished.
+      - id: standard
+        minutes: 15
+        steps:
+          - Lie down or sit back. Close your eyes if that feels comfortable, or lower your gaze.
+          - Take a moment to feel the places where your body meets whatever is under it.
+          - Start with your left foot. What is there to feel? Toes, sole, heel, ankle. Stay for a few breaths, then let
+            the foot go from your attention.
+          - 'Travel up the left leg: shin, knee, thigh. Then do the same on the right side, starting at the foot.'
+          - Come to your hips and lower back. If something is uncomfortable, you can stay near it, move, or skip that
+            part.
+          - Notice your belly and chest, and how they move as you breathe on their own.
+          - Move through your hands, arms and shoulders.
+          - Finish with your neck, face and the top of your head.
+          - When your mind wanders, and it will, notice where it went and pick up at the last body part you remember.
+          - Spend the last minute with your whole body at once. You can stop, open your eyes or move whenever you want.
+            Nothing here has to be finished.
+      - id: longer
+        minutes: 20
+        steps:
+          - Settle somewhere you can stay for a while without getting cold. Close your eyes or lower your gaze.
+          - 'Notice how you are arriving today: busy, tired, restless, calm. It can all stay.'
+          - Begin at your feet and go slowly. Spend three or four breaths with the toes, the soles, the heels and the
+            ankles.
+          - Let your attention climb through the lower legs, the knees and the thighs. Compare left and right without
+            needing them to match.
+          - Rest for a while with the hips and the lower back. These areas do a lot of quiet work.
+          - Move to the belly. Feel it rise and fall. Then the ribs, front and back.
+          - Go down each arm to the fingertips and back up to the shoulders.
+          - Notice the throat, the jaw, the space around the eyes, and the scalp.
+          - If a part feels numb or blank, that is worth noticing too. You don't have to feel something everywhere.
+          - For the last few minutes, sense the body as one whole, breathing. You can stop, open your eyes or move whenever
+            you want. Nothing here has to be finished.
+      - id: light
+        minutes: 20
+        steps:
+          - This time there are fewer words. You know the way through your body by now.
+          - 'Settle, and choose where to start: feet or head.'
+          - Move in your own time. Stay longer where there is something to notice, and pass by where there isn't.
+          - Halfway through, check whether you are pushing. If so, ease off a little.
+          - If you lose track, return to the place you remember best.
+          - End with the whole body, then with the sounds in the room. You can stop, open your eyes or move whenever you
+            want. Nothing here has to be finished.
+
+  - id: CAL-13
+    name: Mindful movement
+    description: Gentle stretches, done slowly, with your attention on how they feel.
+    pillars: [calm, move]
+    kind: guided
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standing
+        minutes: 15
+        eyesOpen: true
+        steps:
+          - Stand with your feet about hip width apart. Hold on to something steady if you like.
+          - Feel the floor under your feet. Shift your weight slowly from left to right and find the middle.
+          - As you breathe in, raise your arms as far as is comfortable. As you breathe out, lower them. Repeat five times.
+          - Roll your shoulders backwards slowly, then forwards. Notice where the movement is smooth and where it catches.
+          - Let one ear drift towards its shoulder. Stay for two breaths, then change sides.
+          - Slide one hand down the outside of your leg for a small side bend. Come back up slowly and change sides.
+          - Finish by being still for a minute. Notice what feels different, if anything. Only go as far as feels comfortable,
+            and stop if something hurts.
+      - id: chair
+        minutes: 15
+        eyesOpen: true
+        chair: true
+        steps:
+          - Sit towards the front of a steady chair without wheels, both feet on the floor.
+          - Feel your feet on the floor and your weight on the seat.
+          - As you breathe in, raise your arms as far as is comfortable. As you breathe out, lower them. Repeat five times.
+          - Roll your shoulders backwards slowly, then forwards. Notice where the movement is smooth and where it catches.
+          - Turn your upper body gently to the left, one hand on the back of the chair. Stay for two breaths, then turn
+            the other way.
+          - Stretch one leg out in front of you and circle the ankle. Change legs.
+          - Finish by being still for a minute. Notice what feels different, if anything. Only go as far as feels comfortable,
+            and stop if something hurts.
+      - id: standing-longer
+        minutes: 20
+        eyesOpen: true
+        steps:
+          - Stand with your feet about hip width apart. Hold on to something steady if you like.
+          - Feel the floor under your feet. Shift your weight slowly from left to right and find the middle.
+          - As you breathe in, raise your arms as far as is comfortable. As you breathe out, lower them. Repeat five times.
+          - Roll your shoulders backwards slowly, then forwards. Notice where the movement is smooth and where it catches.
+          - Let one ear drift towards its shoulder. Stay for two breaths, then change sides.
+          - Slide one hand down the outside of your leg for a small side bend. Come back up slowly and change sides.
+          - Place your hands on your hips and bend your knees a little, then straighten them. Do this slowly, eight times.
+          - Lift one heel, then the other, as if walking on the spot in slow motion.
+          - Go through your favourite two movements once more, even slower.
+          - Finish by being still for a minute. Notice what feels different, if anything. Only go as far as feels comfortable,
+            and stop if something hurts.
+      - id: chair-longer
+        minutes: 20
+        eyesOpen: true
+        chair: true
+        steps:
+          - Sit towards the front of a steady chair without wheels, both feet on the floor.
+          - Feel your feet on the floor and your weight on the seat.
+          - As you breathe in, raise your arms as far as is comfortable. As you breathe out, lower them. Repeat five times.
+          - Roll your shoulders backwards slowly, then forwards. Notice where the movement is smooth and where it catches.
+          - Turn your upper body gently to the left, one hand on the back of the chair. Stay for two breaths, then turn
+            the other way.
+          - Stretch one leg out in front of you and circle the ankle. Change legs.
+          - Lift one foot a little off the floor, then the other, as if walking slowly while sitting. Continue for a minute.
+          - Lean forward a little with a long back, then return to upright. Repeat five times.
+          - Go through your favourite two movements once more, even slower.
+          - Finish by being still for a minute. Notice what feels different, if anything. Only go as far as feels comfortable,
+            and stop if something hurts.
+
+  - id: CAL-14
+    name: Sitting meditation
+    description: Sit still and notice what is happening, one step further each week.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme, add_on]
+    evidence: [E15, E25]
+    versions:
+      - id: breath-short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - Find the place where you feel your breath most clearly. It may be the nose, the chest or the belly.
+          - Follow one breath from start to finish. Then the next one. There is no need to make it deep or slow.
+          - At some point you will be thinking about something else. That is what minds do. See where you went, and come
+            back to the next breath.
+          - Before you finish, notice three breaths in a row as closely as you can.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: body-short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - Start with a few breaths, felt wherever they are clearest.
+          - 'Now widen your attention to the whole body sitting here: its weight, its warmth, its outline.'
+          - If one spot asks for attention, an itch or an ache, look at it for a moment before you decide whether to move.
+          - When you drift off, come back to the feeling of sitting.
+          - End with the breath again, moving inside the body.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: sounds-short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - Begin with the breath for a minute or so, then with the body as it sits.
+          - Now let your attention open to sound. You don't have to go looking. Sounds come to you.
+          - Notice a sound begin, change and end. Try to hear it before you name it.
+          - If a sound is annoying, notice the sound and the annoyance as two separate things.
+          - Return to your breath for the last few moments.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: thoughts-short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - Settle with the breath and the body until you feel reasonably steady.
+          - Now notice thoughts as they turn up. A plan, a memory, a comment on how this is going.
+          - Try a light label, such as planning, remembering or worrying, and let the thought move on when it is ready.
+          - Feelings may come with it. See whether you can find the feeling in the body, and give it some room.
+          - If it becomes too much, leave the thoughts alone and feel your feet on the floor. That is part of the practice,
+            not a step back.
+          - Close with a few ordinary breaths.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: open-awareness-short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - Take a few minutes to arrive with the breath, then the body, then sounds.
+          - 'Now let go of choosing. Notice whatever is most present: a sound, a feeling, a thought, a quiet moment.'
+          - When something else takes over, let it. You are only noticing what is here now, and now.
+          - If you feel lost, go back to the breath for as long as you need, then open up again.
+          - Finish by noticing the room, and that you have been here the whole time.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: minimal-short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - You need few words by now. Settle in your own way.
+          - 'Choose what to rest on today: breath, body, sounds, or whatever comes.'
+          - There will be long silences. Whenever you notice you have wandered, begin again.
+          - Take a breath, move your fingers, and come back to the room in your own time.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: breath
+        minutes: 15
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Find the place where you feel your breath most clearly. It may be the nose, the chest or the belly.
+          - Follow one breath from start to finish. Then the next one. There is no need to make it deep or slow.
+          - At some point you will be thinking about something else. That is what minds do. See where you went, and come
+            back to the next breath.
+          - 'Count your breaths if it helps: one to ten, then start again. If you lose count, one is a good place to be.'
+          - Before you finish, notice three breaths in a row as closely as you can.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: thoughts
+        minutes: 15
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Settle with the breath and the body until you feel reasonably steady.
+          - Now notice thoughts as they turn up. A plan, a memory, a comment on how this is going.
+          - Try a light label, such as planning, remembering or worrying, and let the thought move on when it is ready.
+          - Feelings may come with it. See whether you can find the feeling in the body, and give it some room.
+          - If it becomes too much, leave the thoughts alone and feel your feet on the floor. That is part of the practice,
+            not a step back.
+          - Some thoughts come with a strong pull. Notice the pull, and see what happens if you wait for one breath.
+          - Close with a few ordinary breaths.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: body
+        minutes: 20
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Start with a few breaths, felt wherever they are clearest.
+          - 'Now widen your attention to the whole body sitting here: its weight, its warmth, its outline.'
+          - If one spot asks for attention, an itch or an ache, look at it for a moment before you decide whether to move.
+          - When you drift off, come back to the feeling of sitting.
+          - Let the breath stay in the background, like a sound in another room.
+          - End with the breath again, moving inside the body.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: sounds
+        minutes: 20
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Begin with the breath for a minute or so, then with the body as it sits.
+          - Now let your attention open to sound. You don't have to go looking. Sounds come to you.
+          - Notice a sound begin, change and end. Try to hear it before you name it.
+          - If a sound is annoying, notice the sound and the annoyance as two separate things.
+          - Now and then, listen to the gaps between sounds as well.
+          - Notice that hearing happens by itself. You can rest in that for a while.
+          - Return to your breath for the last few moments.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: open-awareness
+        minutes: 20
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Take a few minutes to arrive with the breath, then the body, then sounds.
+          - 'Now let go of choosing. Notice whatever is most present: a sound, a feeling, a thought, a quiet moment.'
+          - When something else takes over, let it. You are only noticing what is here now, and now.
+          - If you feel lost, go back to the breath for as long as you need, then open up again.
+          - Things come and go at their own speed. You don't have to hold on to any of them, or push any away.
+          - Finish by noticing the room, and that you have been here the whole time.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: minimal
+        minutes: 25
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - You need few words by now. Settle in your own way.
+          - 'Choose what to rest on today: breath, body, sounds, or whatever comes.'
+          - There will be long silences. Whenever you notice you have wandered, begin again.
+          - Halfway. Check your posture, soften what you can, and carry on.
+          - Take a breath, move your fingers, and come back to the room in your own time.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+
+  - id: CAL-15
+    name: Mindful eating
+    description: Eat one small thing slowly, and notice what you usually miss.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 8
+        eyesOpen: true
+        steps:
+          - 'Pick something small to eat that you like and can eat safely: a grape, a square of chocolate, a cracker.'
+          - Hold it and look at it as if you had to describe it to someone on the phone. Colour, shape, how the light
+            falls on it.
+          - Smell it. Notice whether your mouth reacts already.
+          - Take a small bite and wait before you chew. What is the first thing you taste?
+          - Chew slowly. Notice how taste and texture change, and the moment you want to swallow.
+          - Do the same with the rest, or simply enjoy it.
+          - 'That was mindfulness: paying attention to what is happening, while it is happening. If eating like this isn''t
+            comfortable for you, do the same with a warm drink or by holding an object.'
+
+  - id: CAL-16
+    name: Everyday mindfulness
+    description: Do one ordinary thing with your full attention.
+    pillars: [calm]
+    kind: away
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 8
+        eyesOpen: true
+        steps:
+          - 'Choose something you do anyway: brushing your teeth, washing up, making tea, having a shower.'
+          - Do it at your normal speed, but only that. Leave your phone somewhere else.
+          - 'Notice what your hands feel: temperature, weight, texture.'
+          - Notice the sounds and smells that belong to it.
+          - When you find yourself planning or going over something, come back to your hands.
+          - Afterwards, take one breath before you move on to the next thing.
+
+  - id: CAL-17
+    name: Mountain meditation
+    description: Picture a mountain, and borrow some of its steadiness.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme]
+    evidence: [E25, E28]
+    versions:
+      - id: standard
+        minutes: 15
+        imagery: true
+        steps:
+          - Sit upright and comfortably. Close your eyes or lower your gaze.
+          - Bring a mountain to mind. It can be one you know or one you make up. See its outline against the sky.
+          - 'Look at how it is built: a wide base, slopes, a top. It rests on the ground without any effort.'
+          - Now imagine the light changing over it, from early morning to evening. The mountain stays where it is.
+          - 'Let some weather come: cloud, rain, wind, snow. The surface changes. What is underneath does not.'
+          - Notice your own base, where you meet the chair. Notice your own weather today, whatever it is.
+          - You can be here with it, as the mountain is with its weather.
+          - Let the picture fade and feel yourself sitting. You can stop, open your eyes or move whenever you want. Nothing
+            here has to be finished.
+      - id: longer
+        minutes: 20
+        imagery: true
+        steps:
+          - Sit upright and comfortably. Close your eyes or lower your gaze.
+          - Bring a mountain to mind. It can be one you know or one you make up. See its outline against the sky.
+          - 'Look at how it is built: a wide base, slopes, a top. It rests on the ground without any effort.'
+          - Now imagine the light changing over it, from early morning to evening. The mountain stays where it is.
+          - 'Let some weather come: cloud, rain, wind, snow. The surface changes. What is underneath does not.'
+          - Notice your own base, where you meet the chair. Notice your own weather today, whatever it is.
+          - You can be here with it, as the mountain is with its weather.
+          - Let the seasons pass over the mountain, one after another. Take your time with each.
+          - Come back to your own breath, still sitting, still here.
+          - Let the picture fade. You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+
+  - id: CAL-18
+    name: Sounds meditation
+    description: Rest your attention on sounds as they come and go.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme, add_on]
+    evidence: [E25]
+    versions:
+      - id: short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
+            little way in front of you.
+          - Let sounds come to you from far away, close by, and from your own body.
+          - Pick no favourites. A car, a bird and a fridge are all just sound for now.
+          - Notice how each one starts, changes and stops.
+          - When you catch yourself thinking about a sound, go back to hearing it.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: standard
+        minutes: 15
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Let sounds come to you from far away, close by, and from your own body.
+          - Pick no favourites. A car, a bird and a fridge are all just sound for now.
+          - Notice how each one starts, changes and stops.
+          - When you catch yourself thinking about a sound, go back to hearing it.
+          - If it is very quiet, listen to the quiet.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: longer
+        minutes: 20
+        steps:
+          - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
+          - Let sounds come to you from far away, close by, and from your own body.
+          - Pick no favourites. A car, a bird and a fridge are all just sound for now.
+          - Notice how each one starts, changes and stops.
+          - When you catch yourself thinking about a sound, go back to hearing it.
+          - If it is very quiet, listen to the quiet.
+          - Try hearing everything at once, as one changing sound.
+          - For the last minutes, notice that you don't have to do anything for hearing to happen.
+          - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
+      - id: light
+        minutes: 20
+        steps:
+          - Fewer words this time. Settle, and let the sounds in.
+          - Stay with hearing. Begin again whenever you notice you have left.
+          - 'Halfway: is there any effort you can let go of?'
+          - Close by listening to the furthest sound you can hear, then the nearest. You can stop, open your eyes or move
+            whenever you want. Nothing here has to be finished.
+
+  - id: CAL-19
+    name: Pause practice
+    description: A short stop in the middle of your day.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme, add_on]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 3
+        eyesOpen: true
+        steps:
+          - Stop what you are doing, or slow it down.
+          - 'Notice what is going on: in your body, in your mood, in your head. Name it in a few words.'
+          - Take three slow breaths and feel your feet on the floor.
+          - 'Ask yourself: what would help right now? Then do the next small thing.'
+
+  - id: CAL-20
+    name: Extended practice
+    description: A longer, unhurried practice of sitting, moving and walking.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme]
+    evidence: [E25, E27]
+    versions:
+      - id: standard
+        minutes: 35
+        eyesOpen: true
+        steps:
+          - Set aside a quiet stretch of time, and have a drink and something warm to wear nearby. You can stop at any
+            point, and a part of this counts as much as the whole.
+          - Sit for ten minutes. Follow the breath first, then let your attention widen to the body and to sounds.
+          - Stand up slowly. For ten minutes, stretch in any way that feels good, on your feet or on a chair. Let each
+            movement take twice as long as usual.
+          - Walk for ten minutes, indoors or out. Go slowly enough to feel each foot land. Turn round when you reach the
+            end and notice the turning.
+          - Sit or lie down for the last five minutes. There is nothing left to practise. Rest.
+          - Before you return to your day, decide how you want to spend the next half hour. Longer practice can stir things
+            up. If you feel unsettled, look around the room, have a drink, or talk to someone.
+
+  - id: CAL-21
+    name: Pleasant moments
+    description: Notice one good moment today, however small.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [calm_programme]
+    evidence: [E20, E25]
+    versions:
+      - id: prompts
+        minutes: 5
+        eyesOpen: true
+        prompts:
+          - What was the moment?
+          - What did you notice in your body?
+          - What were you thinking or feeling?
+      - id: open
+        minutes: 10
+        eyesOpen: true
+        prompts:
+          - 'Think of one pleasant moment from today. Write about it for a few minutes in any way you like: what happened,
+            what you felt in your body, what went through your mind, and how it is to look back on it now.'
+
+  - id: CAL-22
+    name: Difficult moments
+    description: Look at one unpleasant moment with a bit of distance.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [calm_programme]
+    evidence: [E20, E25]
+    versions:
+      - id: prompts
+        minutes: 5
+        eyesOpen: true
+        prompts:
+          - What was the moment? A small one is fine.
+          - What did you notice in your body?
+          - What did you think or feel then, and what is it like now?
+      - id: open
+        minutes: 10
+        eyesOpen: true
+        prompts:
+          - 'Think of one unpleasant moment from today or yesterday, and choose a small one. Write about it in any way
+            you like: what happened, what your body did, what you thought, and what you did next. You can stop at any
+            time.'
+
+  - id: CAL-23
+    name: A difficult conversation
+    description: Look back at a conversation that was hard.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [calm_programme]
+    evidence: [E20, E25]
+    versions:
+      - id: prompts
+        minutes: 6
+        eyesOpen: true
+        prompts:
+          - Who was it with, and what was it about?
+          - What did you want? What might the other person have wanted?
+          - What did you feel, and how did it end?
+          - What would you like to try next time?
+      - id: open
+        minutes: 10
+        eyesOpen: true
+        prompts:
+          - 'Think of a recent conversation that didn''t go the way you hoped. Write about it freely: what you wanted,
+            what the other person may have wanted, what you felt, and what you would like to try another time.'
+
+  - id: CAL-24
+    name: Worry time
+    description: Give worries a fixed time, so they take up less of your day.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [add_on]
+    evidence: [E29]
+    versions:
+      - id: standard
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Worries often turn up at bad moments. Pushing them away rarely works. Asking them to wait often does.
+          - Choose a daily worry time of 10 to 15 minutes. Pick the same time and place each day, and not just before
+            bed.
+          - 'During the day, when a worry comes up, write it down in a few words. Tell yourself: I''ll look at this later.'
+          - Then bring your attention back to what you were doing. You may have to do this many times. That is normal.
+          - At worry time, read your list. Cross out what no longer matters. Think about the rest, and note anything you
+            can do.
+          - When the time is up, stop, and do something you enjoy or that needs your hands.
+          - Try it for a week before you decide whether it suits you.
+        prompts:
+          - When and where will your worry time be?
+          - How will you note worries during the day?
+
+  - id: CAL-25
+    name: Sorting worries
+    description: Sort your worries into what you can act on and what you can't.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [add_on]
+    evidence: [E29, E30]
+    versions:
+      - id: prompts
+        minutes: 10
+        eyesOpen: true
+        prompts:
+          - What is worrying you? List up to five things.
+          - Which of these could you do something about?
+          - 'For one of them: what is the first small thing you could do, and when?'
+          - Which ones are out of your hands today? They can wait for your worry time.
+      - id: open
+        minutes: 15
+        eyesOpen: true
+        prompts:
+          - 'Write down everything that is worrying you, in any order. Then go through it slowly. For each worry, ask:
+            is there something I can do about this, now or later? Write about what you could do for the ones where the
+            answer is yes, and about what it would be like to put the others down for today.'
+
+  - id: CAL-26
+    name: Solving one problem
+    description: Take one practical worry and find a first step.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [add_on]
+    evidence: [E30]
+    versions:
+      - id: standard
+        minutes: 15
+        eyesOpen: true
+        steps:
+          - Pick one worry you can do something about. Choose a small one for the first time.
+          - Write down exactly what the problem is, in one sentence, as if explaining it to someone else.
+          - List every way forward you can think of, including the silly ones. Don't judge them yet.
+          - Look at each option. What speaks for it, and what against?
+          - Choose one. It doesn't have to be perfect, only good enough to try.
+          - Decide on the first step. Make it small enough to do this week, and choose a day.
+          - Afterwards, look at how it went. If it didn't work, you have learned something and can try another option.
+        prompts:
+          - What is the problem, in one sentence?
+          - What could you try?
+          - Which option will you try first?
+          - What is the first small step, and on which day?
+
+  - id: CAL-27
+    name: Being kind to yourself
+    description: A few minutes of kindness for a hard moment.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [calm_programme, add_on]
+    recommendedFor: [low_self_acceptance]
+    evidence: [E31]
+    versions:
+      - id: phrases
+        minutes: 7
+        eyesOpen: true
+        steps:
+          - Think of something that is a bit hard at the moment. Choose something small.
+          - 'Say to yourself, silently or out loud: this is difficult right now.'
+          - Remind yourself that other people struggle with things like this too. You are not the only one.
+          - Now ask what you would say to someone you care about in the same place. Say it to yourself, in your own words.
+          - 'If nothing comes, try: I''m doing what I can. I can go easy on myself today.'
+          - Notice how it feels to hear that. It may feel warm, odd, or like nothing. All of that is fine.
+      - id: imagery
+        minutes: 8
+        imagery: true
+        steps:
+          - Think of something that is a bit hard at the moment. Choose something small.
+          - Picture someone, real or imagined, who wants the best for you. See their face as they listen to you.
+          - Imagine they understand how this is for you, and that they have had hard times too.
+          - What do they say? Hear it in their voice.
+          - Say the same thing to yourself, in your own words.
+          - Let the picture fade, and keep the words.
+
+  - id: LRN-01
+    name: What mindfulness is
+    description: What this programme is about, and what it isn't.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25, E27]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - Mindfulness means noticing what is happening while it happens, without rushing to judge it. You already do
+            this at times, for example when a song makes you stop and listen.
+          - It isn't about emptying your mind or feeling calm on demand. Minds wander. Noticing that yours has wandered
+            is the skill.
+          - 'Over eight weeks you will try different ways of practising: lying down, sitting, moving, and in the middle
+            of ordinary things. Some will suit you more than others.'
+          - Most people find it helpful or neutral. For some, a practice brings up unpleasant feelings. If that happens,
+            stop, open your eyes, or choose something with movement. You will find a stop control and more help on every
+            screen.
+          - There is no way to fall behind here. A session waits until you are ready.
+
+  - id: LRN-02
+    name: How we see things
+    description: Two people, one situation, two different stories.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - 'You wave at a friend across the street and they walk on. One person thinks: they didn''t see me. Another
+            thinks: they are angry with me. Same street, same friend, very different afternoon.'
+          - What we feel depends partly on what happens and partly on what we make of it. That second part goes so fast
+            that it looks like fact.
+          - You don't have to replace your first reading with a nicer one. It is enough to notice that it is a reading.
+          - 'This week, now and then, ask yourself: what did I actually see or hear, and what did I add?'
+
+  - id: LRN-03
+    name: Present in your body
+    description: Your body often knows first.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - Shoulders creep up, a jaw tightens, a stomach turns. The body often reacts to a busy day before we have found
+            words for it.
+          - 'If you notice these signals early, you have more room to choose what to do: a break, a glass of water, a
+            kind no.'
+          - The practices this week involve some gentle movement. The aim isn't to stretch further. It is to feel what
+            happens while you move.
+          - Work within what is comfortable for you. A small movement done with attention is the whole exercise.
+
+  - id: LRN-04
+    name: How stress works
+    description: What happens when things get too much, and why that is normal.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 5
+        eyesOpen: true
+        steps:
+          - Stress is your body getting ready for something that matters. The heart speeds up, breathing gets shallow,
+            attention narrows. For a short while that is useful.
+          - 'It becomes tiring when it doesn''t switch off: when one demand runs into the next, or when the mind keeps
+            replaying what happened and rehearsing what might.'
+          - Under stress we tend to run on habit. We snap, scroll, work late or go quiet. These habits often helped once,
+            and that is why they stay.
+          - Noticing the habit as it starts is the first bit of freedom you have. You don't need to get rid of stress
+            for that. You need a moment in between.
+          - You are halfway through the programme. Take a moment to think of one thing you have noticed that you wouldn't
+            have noticed before.
+
+  - id: LRN-05
+    name: Responding, not reacting
+    description: The small gap between what happens and what you do.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - Reacting is quick and automatic. Responding has a small gap in it, in which you notice what is going on and
+            choose.
+          - The gap can be one breath long. It is enough to turn a sharp reply into a question, or a third late email
+            into tomorrow's job.
+          - Difficult thoughts and feelings are easier to have around when you don't fight them or follow them. You can
+            let them be there and still decide what to do.
+          - You won't always find the gap, and nobody does. Noticing it afterwards counts too, because next time you may
+            notice it sooner.
+
+  - id: LRN-06
+    name: Communication under stress
+    description: Why talking gets harder when you are tense, and what helps.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - When we are tense we listen for threats. We hear criticism in a neutral sentence, and prepare an answer before
+            the other person has finished.
+          - Three things can help. First, notice your own state before you speak. Second, say what you see and what you
+            need, instead of what the other person is like. Third, check whether you understood them.
+          - 'Compare: you never listen, and: I''d like to finish what I was saying. The second one is easier to answer.'
+          - Not every conversation can be fixed. Knowing what you wanted from it is still worth something.
+
+  - id: LRN-07
+    name: Taking care of yourself
+    description: Kindness to yourself is practical.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - Think about how you talk to yourself after a mistake. Would you speak to anyone else like that?
+          - Being hard on yourself can look like discipline. More often it costs energy that you need for the next step.
+          - 'Taking care of yourself can be small: food, sleep, daylight, saying no, asking for help. Notice what fills
+            you up and what drains you.'
+          - This week, choose one thing that does you good and give it a place in your day before the day is full.
+
+  - id: LRN-08
+    name: Keeping it going
+    description: How to hold on to what helped.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 4
+        eyesOpen: true
+        steps:
+          - Habits last when they are small, tied to something you already do, and easy to pick up again after a gap.
+          - Look back at the past weeks. Which practice did you go back to, even when you didn't have to? Start with that
+            one.
+          - Decide on a smallest version, such as three breaths before you open your laptop. On good days you will do
+            more.
+          - There will be weeks when it slips. That isn't the end of it. The next breath is as good a place to start as
+            any.
+
+  - id: LRN-09
+    name: How money worries affect us
+    description: Why money takes up so much space in your head.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [add_on]
+    evidence: [E29, E30]
+    versions:
+      - id: standard
+        minutes: 8
+        eyesOpen: true
+        steps:
+          - Money worries are among the most common worries there are. They say nothing about how clever or careful you
+            are.
+          - They take up a lot of room. When part of your mind is always doing sums, there is less left for sleep, patience
+            and planning.
+          - 'Many people cope by not looking: letters stay closed, the banking app stays shut. That brings a moment of
+            relief and leaves the worry where it was.'
+          - Worry goes round in circles. Planning goes one step forward. Over the coming weeks you will practise telling
+            the two apart.
+          - Alice doesn't give financial advice. There are free and impartial services that do, such as MoneyHelper, StepChange
+            and Citizens Advice. You will find them again in week 4, and you don't have to wait until then.
+
+  - id: LRN-10
+    name: How work and job worries affect us
+    description: Why work follows you home.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [add_on]
+    evidence: [E29, E32]
+    versions:
+      - id: standard
+        minutes: 8
+        eyesOpen: true
+        steps:
+          - Work gives us income, structure and often a sense of who we are. No wonder it is hard to put down when it
+            feels uncertain or too much.
+          - 'Worry about work tends to turn up when work is over: in the evening, on Sunday, at four in the morning. Your
+            mind is trying to finish something that can''t be finished there.'
+          - Time away from work only helps you recover if your mind gets some time away too. That is a skill, and it can
+            be practised.
+          - Some worries need action, such as a conversation with a manager. Others need a place to wait. The coming weeks
+            are about sorting one from the other.
+          - If you have questions about your rights at work, Acas and Citizens Advice can help for free. Alice doesn't
+            give legal advice.
+
+  - id: LRN-11
+    name: Why uncertainty is hard
+    description: Why not knowing can feel worse than bad news.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [add_on]
+    evidence: [E29, E33]
+    versions:
+      - id: standard
+        minutes: 8
+        eyesOpen: true
+        steps:
+          - Most of us would like to know how things will turn out. When we can't, the mind fills the gap, usually with
+            the worst version.
+          - 'Then we look for certainty: checking, asking again, reading everything, putting off a decision. It helps
+            for a moment, and then the doubt is back.'
+          - The trouble is that the search never ends, because hardly anything in life is certain. You already live with
+            a lot of not knowing, each time you cross a road or make a plan.
+          - The coming weeks aren't about liking uncertainty. They are about needing a little less certainty before you
+            get on with your day.
+
+  - id: LRN-12
+    name: How health worries work
+    description: How attention and worry can feed each other.
+    pillars: [calm]
+    kind: learn
+    offeredIn: [add_on]
+    evidence: [E29, E34]
+    versions:
+      - id: standard
+        minutes: 8
+        eyesOpen: true
+        steps:
+          - Bodies are noisy. They ache, flutter, itch and rumble, and most of it passes without a cause we ever find
+            out.
+          - When we are worried about our health, we listen more closely. The closer we listen, the more we notice, and
+            the more there is to worry about.
+          - Checking and searching online feel like doing something. Often they add new things to worry about.
+          - 'This doesn''t mean that what you feel isn''t real, or that you should ignore it. If something is new, getting
+            worse or worrying you, ask a professional: your GP, or NHS 111.'
+          - Alice doesn't give medical advice. The coming weeks are about the worry around it. In these weeks we use sounds
+            instead of body scans, so that your attention can rest somewhere else.
+
+  - id: AOM-01
+    name: Small practical steps with money
+    description: Take one money worry one step further, and find free help.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [add_on]
+    evidence: [E30]
+    versions:
+      - id: standard
+        minutes: 15
+        eyesOpen: true
+        steps:
+          - Choose one money worry. Only one, and not necessarily the biggest.
+          - 'Write down what you know for certain about it: who, how much, by when. Mark what you don''t know yet.'
+          - Ask what the next step is. It may be opening a letter, making a phone call, or finding out one number.
+          - Make it small, and pick a day and time. If it helps, do it together with someone you trust.
+          - You don't have to work this out alone. These services are free and impartial, and they talk to people about
+            money every day.
+          - 'MoneyHelper: free guidance on money and pensions, backed by the government. moneyhelper.org.uk'
+          - 'StepChange: free debt advice from a charity. stepchange.org'
+          - 'Citizens Advice: free advice on debt, benefits, housing and more. citizensadvice.org.uk'
+          - Alice can't tell you what to do with your money. These people can go through it with you.
+        prompts:
+          - Which money worry do you choose?
+          - What do you know, and what do you need to find out?
+          - What is the next small step, and when will you take it?
+
+  - id: AOM-02
+    name: Switching off from work
+    description: Give your working day a clear ending.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [add_on]
+    evidence: [E32]
+    versions:
+      - id: standard
+        minutes: 15
+        eyesOpen: true
+        steps:
+          - Think back to a recent evening. When did work really stop, in your head?
+          - Give your day an ending you can repeat. Five minutes before you finish, write down what is done, what is open,
+            and where you will start tomorrow.
+          - 'Then do something that marks the change: close the laptop and put it away, change your clothes, walk round
+            the block.'
+          - Decide what happens to work messages after that. Could you turn off notifications, or look once at a set time?
+          - If your job doesn't allow that, look for the smallest boundary it does allow. Half an hour counts.
+          - When a work thought turns up in the evening, note it for tomorrow and return to what you were doing.
+          - For questions about your rights at work, such as hours, contracts or redundancy, Acas (acas.org.uk) and Citizens
+            Advice (citizensadvice.org.uk) offer free help. Alice doesn't give legal advice.
+        prompts:
+          - What will your end-of-day routine be?
+          - Which boundary on work messages would you like to try this week?
+
+  - id: AOM-03
+    name: Making room for uncertainty
+    description: Practise staying with not knowing, in small doses.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [add_on]
+    evidence: [E25, E33]
+    versions:
+      - id: standard
+        minutes: 5
+        eyesOpen: true
+        steps:
+          - Think of something small you are unsure about at the moment. Leave the biggest worries aside.
+          - 'Notice what you feel like doing about it: checking, asking someone, looking it up, going over it once more.'
+          - See whether you can feel that urge in your body. Where is it? Does it stay the same?
+          - 'Say to yourself: I don''t know yet. Let the sentence be unfinished.'
+          - Now choose one small thing to leave uncertain this week. Send a message without reading it three times, or
+            go somewhere without checking the reviews.
+          - Notice what happens, and what you feared would happen. After this, you will rest your attention on something
+            simple for a few minutes.
+        prompts:
+          - What will you leave uncertain this week?
+
+  - id: AOM-04
+    name: Health information that helps
+    description: Look things up less, and know who to ask.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [add_on]
+    evidence: [E34]
+    versions:
+      - id: standard
+        minutes: 15
+        eyesOpen: true
+        steps:
+          - Think of the last time you looked up a symptom. How did you feel before, and how did you feel an hour later?
+          - Searching rarely ends with an answer. One page leads to the next, and rare illnesses get as much space as
+            common ones.
+          - 'Choose a rule you can live with. For example: look something up once, for ten minutes, on one site, and not
+            in bed.'
+          - Use a source you can trust. The NHS website, nhs.uk, explains symptoms and says when to get help.
+          - Know who to ask. Contact your GP about anything new, anything that doesn't go away, or anything that worries
+            you. For something that can't wait, use NHS 111, online or by phone. In an emergency, call 999.
+          - Going to your GP isn't wasting anyone's time. Write down your questions beforehand, and what the answer was
+            afterwards. Read that note when the doubt comes back.
+          - Alice doesn't give medical advice and can't tell you what a symptom means.
+        prompts:
+          - What will your rule for looking things up be?
+          - Is there something you would like to ask your GP?
+
+  - id: REV-01
+    name: Looking back, planning ahead
+    description: See what the past weeks gave you, and choose what stays.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [calm_programme]
+    evidence: [E25]
+    versions:
+      - id: standard
+        minutes: 15
+        eyesOpen: true
+        steps:
+          - You have reached the last week. However many sessions you did, you gave this your time.
+          - Take a few minutes for these questions. Your answers stay on your device.
+        prompts:
+          - What do you notice now that you didn't notice eight weeks ago?
+          - Which practice would you like to keep?
+          - When does it fit into your week, and what is the smallest version of it?
+          - What could get in the way, and what would you tell yourself then?
+
+  - id: REV-02
+    name: Looking back at this add-on
+    description: See what helped with this worry, and what you want to keep.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [add_on]
+    evidence: [E29]
+    versions:
+      - id: standard
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - This is the last session. Take a moment to look back at the worry you started with.
+          - Your answers stay on your device.
+        prompts:
+          - What takes up less space now, and what still takes up a lot?
+          - Which of the exercises helped most?
+          - What will you do when this worry comes back?

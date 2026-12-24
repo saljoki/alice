@@ -1,0 +1,244 @@
+# The Calm Programme: 8 weeks with 3 core and 2 optional sessions each. Informed by mindfulness-based stress reduction,
+# but not that course: never present it as such. The name waits for legal (TBD-CALM-01).
+# "versions" lists the lengths that suit this point in the programme. The profile picks one of them (variants.yaml).
+# Group meditation is replaced by a solo practice until there are groups (DECISIONS.md, section 4).
+status: draft
+title: Calm Programme
+sessionsPerWeek: {standard: 5, gentler: 3}  # R07. The user may choose any number in between
+
+weeks:
+  - theme: Being present
+    sessions:
+      - id: CP-W1-S1
+        title: "Welcome: what mindfulness is"
+        evidence: [E25, E27]
+        parts: [{activity: LRN-01}, {activity: CAL-15}]
+      - id: CP-W1-S2
+        title: Body scan 1
+        titleIfReplaced: Resting with sounds 1
+        evidence: [E25]
+        parts: [{activity: CAL-12, versions: [short, standard]}]
+      - id: CP-W1-S3
+        title: The breath as an anchor
+        evidence: [E15, E17, E18]
+        parts: [{activity: CAL-01, versions: [short]}, {byProfile: breathing}]
+      - id: CP-W1-S4
+        title: Body scan 2
+        titleIfReplaced: Resting with sounds 2
+        optional: true
+        evidence: [E25]
+        parts: [{activity: CAL-12, versions: [short, standard]}]
+      - id: CP-W1-S5
+        title: Everyday mindfulness
+        optional: true
+        evidence: [E25]
+        parts: [{activity: CAL-16}]
+
+  - theme: Perception and responding
+    sessions:
+      - id: CP-W2-S1
+        title: How we see things
+        evidence: [E25]
+        parts: [{activity: LRN-02}, {activity: CAL-12, versions: [short]}]  # 15 minutes in all
+      - id: CP-W2-S2
+        title: Sitting with the breath
+        evidence: [E15, E25]
+        parts: [{activity: CAL-14, versions: [breath-short, breath]}]
+      - id: CP-W2-S3
+        title: Noticing pleasant moments
+        evidence: [E20, E25]
+        parts: [{activity: CAL-21}]
+      - id: CP-W2-S4
+        title: Everyday mindfulness 2
+        optional: true
+        evidence: [E25]
+        parts: [{activity: CAL-16}]
+      - id: CP-W2-S5
+        title: Noticing nature
+        optional: true
+        evidence: [E19]
+        parts: [{activity: CAL-07}]
+
+  - theme: Being present in the body
+    sessions:
+      - id: CP-W3-S1
+        title: Mindful movement
+        evidence: [E25]
+        parts: [{activity: LRN-03}, {activity: CAL-13, versions: [standing, chair]}]
+      - id: CP-W3-S2
+        title: Sitting with breath and body
+        evidence: [E15, E25]
+        parts: [{activity: CAL-14, versions: [body-short, body]}]
+      - id: CP-W3-S3
+        title: Noticing unpleasant moments
+        evidence: [E20, E25]
+        parts: [{activity: CAL-22}]
+      - id: CP-W3-S4
+        title: Body scan 3
+        titleIfReplaced: Resting with sounds 3
+        optional: true
+        evidence: [E25]
+        parts: [{activity: CAL-12, versions: [short, longer]}]
+      - id: CP-W3-S5
+        title: Walking meditation
+        optional: true
+        evidence: [E14, E15]
+        parts: [{activity: CAL-06, versions: [short, medium]}]
+
+  - theme: Stress and reactivity
+    sessions:
+      - id: CP-W4-S1
+        title: How stress works
+        evidence: [E01, E02, E25]
+        parts:
+          - {activity: LRN-04}
+          # Asked only if they are due: a user who answered them on Home isn't asked again (D-42, D-52).
+          # They are due from day 28 on, and this week can open on day 21, so the title doesn't promise them.
+          - questions: {measures: [PSS10, STICSA_STATE, ACTIVE_DAYS, LONELINESS, PERCEIVED_FITNESS], afterDays: 28}
+      - id: CP-W4-S2
+        title: Sitting with breath, body and sounds
+        evidence: [E15, E25]
+        parts: [{activity: CAL-14, versions: [sounds-short, sounds]}]
+      - id: CP-W4-S3
+        title: Breathing through stress
+        evidence: [E17, E18, E25]
+        parts: [{byProfile: breathing}, {activity: CAL-19}]
+      - id: CP-W4-S4
+        title: Mindful movement 2
+        optional: true
+        evidence: [E25]
+        parts: [{activity: CAL-13, versions: [standing-longer, chair-longer]}]
+      - id: CP-W4-S5
+        title: Walking meditation or just walk
+        optional: true
+        evidence: [E14]
+        parts: [{anyOf: [{activity: CAL-06}, {activity: MOV-05}]}]
+
+  - theme: Responding, not reacting
+    sessions:
+      - id: CP-W5-S1
+        title: Sitting with thoughts and feelings
+        evidence: [E15, E25]
+        parts: [{activity: LRN-05}, {activity: CAL-14, versions: [thoughts-short, thoughts]}]
+      - id: CP-W5-S2
+        title: Pausing in daily life
+        evidence: [E25]
+        parts: [{activity: CAL-19}, {activity: CAL-16}]
+      - id: CP-W5-S3
+        title: Body scan or movement
+        titleIfReplaced: Sounds or movement
+        evidence: [E25]
+        parts:
+          - anyOf:
+              - {activity: CAL-12, versions: [short, longer]}
+              - {activity: CAL-13, versions: [standing-longer, chair-longer]}
+      - id: CP-W5-S4
+        title: Mountain meditation or sounds
+        titleIfReplaced: Resting with sounds
+        optional: true
+        evidence: [E25, E28]
+        parts: [{anyOf: [{activity: CAL-17}, {activity: CAL-18}]}]
+      - id: CP-W5-S5
+        title: Journalling
+        optional: true
+        evidence: [E20, E22, E23]
+        parts: [{byProfile: journalling}]
+
+  - theme: Stress and communication
+    sessions:
+      - id: CP-W6-S1
+        title: Communication under stress
+        evidence: [E20, E25]
+        parts: [{activity: LRN-06}, {activity: CAL-23}]
+      - id: CP-W6-S2
+        title: Loving-kindness
+        evidence: [E16]
+        parts: [{activity: CAL-02}]
+      - id: CP-W6-S3
+        title: Open awareness
+        evidence: [E15, E25]
+        parts: [{activity: CAL-14, versions: [open-awareness-short, open-awareness]}]
+      - id: CP-W6-S4
+        title: Sitting at your own pace  # "Group meditation" once there are groups (CON-05)
+        optional: true
+        evidence: [E15]
+        parts: [{activity: CAL-14, versions: [body-short, body]}]
+      - id: CP-W6-S5
+        title: Extended practice
+        titleIfReplaced: A walk, or a longer practice
+        optional: true
+        evidence: [E25, E27]
+        parts: [{activity: CAL-20}]
+
+  - theme: Taking care of yourself
+    sessions:
+      - id: CP-W7-S1
+        title: Kindness to yourself
+        evidence: [E16, E25]
+        parts: [{activity: LRN-07}, {activity: CAL-02}]
+      - id: CP-W7-S2
+        title: Your own practice
+        evidence: [E25]
+        parts:
+          - anyOf:  # the practices of weeks 1 to 6, at their usual lengths
+              - {activity: CAL-14, versions: [breath-short, open-awareness-short, open-awareness]}
+              - {activity: CAL-12, versions: [short, longer]}
+              - {activity: CAL-13, versions: [standing-longer, chair-longer]}
+              - {activity: CAL-02}
+              - {activity: CAL-18}
+              - {activity: CAL-17}
+              - {activity: CAL-06}
+              - {activity: CAL-01}
+      - id: CP-W7-S3
+        title: Outside and present
+        evidence: [E14, E19]
+        parts: [{anyOf: [{activity: CAL-07}, {activity: CAL-06, versions: [short, medium]}]}]
+      - id: CP-W7-S4
+        title: Journalling 2
+        optional: true
+        evidence: [E20, E22, E23]
+        parts: [{byProfile: journalling}]
+      - id: CP-W7-S5
+        title: Mindful movement 3
+        optional: true
+        evidence: [E25]
+        parts: [{activity: CAL-13, versions: [standing-longer, chair-longer]}]
+
+  - theme: Keeping it going
+    sessions:
+      - id: CP-W8-S1
+        title: Body scan, lightly guided
+        titleIfReplaced: Resting with sounds, lightly guided
+        evidence: [E25]
+        parts: [{activity: LRN-08}, {activity: CAL-12, versions: [short, light]}]
+      - id: CP-W8-S2
+        title: Sitting with less guidance
+        evidence: [E15, E25]
+        parts: [{activity: CAL-14, versions: [minimal-short, minimal]}]
+      - id: CP-W8-S3
+        title: Looking back, planning ahead
+        evidence: [E01, E02, E04, E25]
+        parts:
+          - {activity: REV-01}
+          - questions:
+              measures: [PSS10, STICSA_STATE, SELF_ACCEPTANCE, ACTIVE_DAYS, LONELINESS, PERCEIVED_FITNESS]
+              afterDays: 28
+      - id: CP-W8-S4
+        title: Favourite practice
+        optional: true
+        evidence: [E25]
+        parts:
+          - anyOf:  # as CP-W7-S2
+              - {activity: CAL-14, versions: [breath-short, open-awareness-short, open-awareness]}
+              - {activity: CAL-12, versions: [short, longer]}
+              - {activity: CAL-13, versions: [standing-longer, chair-longer]}
+              - {activity: CAL-02}
+              - {activity: CAL-18}
+              - {activity: CAL-17}
+              - {activity: CAL-06}
+              - {activity: CAL-01}
+      - id: CP-W8-S5
+        title: Sitting with others in mind  # "Group meditation" once there are groups (CON-05)
+        optional: true
+        evidence: [E15]
+        parts: [{activity: CAL-14, versions: [open-awareness-short, open-awareness]}]

@@ -1,0 +1,21 @@
+# How sessions adapt to a profile. The profile itself comes from the allocation rules.
+status: draft
+shortestVersionsBelowMinutes: 20      # R23
+extendedPracticeMinutesAtLeast: 45    # R23
+exerciseDisclaimer: >-  # the same text as in plan.yaml. Legal to confirm
+  Go at a pace that feels comfortable and stop if you feel unwell, dizzy or in pain. If you have a health condition,
+  are pregnant, or haven't been active for a while, check with your GP or another health professional first.
+
+# Catalogue rules, D-50. The sessions with breathing are planned at 10 to 15 minutes, too short for 20 of resonance.
+breathing: {box: {activity: CAL-03}, resonance: {activity: CAL-04, versions: [short]}, cyclicSighing: {activity: CAL-05}}
+journalling: {expressive: CAL-08, gratitude: CAL-09, bestPossibleSelf: CAL-10, briefPrompted: CAL-11}  # R17
+
+# R17: people who like to write freely get one open question, the others get short prompts.
+logs: [CAL-21, CAL-22, CAL-23, CAL-25]
+logFormats: {expressive: open, bestPossibleSelf: open, gratitude: prompts, briefPrompted: prompts}
+
+# Applied wherever the activity appears. Without versions of its own, the replacement uses the same ones.
+substitutions:
+  - {activity: CAL-17, when: no_imagery, use: [{activity: CAL-18}]}                                       # R19
+  - {activity: CAL-12, when: health_add_on, use: [{activity: CAL-18}]}                                    # R22
+  - {activity: CAL-20, when: extended_practice_not_suggested, use: [{activity: CAL-06}, {activity: CAL-20}]}  # R21, R23
