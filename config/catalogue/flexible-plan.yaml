@@ -1,0 +1,320 @@
+# The activities of the Flexible Plan. All texts are first drafts, written for Alice and not yet reviewed.
+#
+# Format of every file in this folder:
+# - status, steps, prompts and rhythm can be set once for the file or activity, and overridden further down.
+# - rhythmFrom takes the breathing rhythm of another activity.
+# - eyesOpen, imagery and chair are false when left out. minutes is the true length and is shown to the user.
+# - Never remove or reuse an ID: people's history refers to it. Take an activity out of offeredIn instead.
+# When two activities are otherwise equal, the plan picks the one that comes first here.
+status: draft
+
+activities:
+  - id: MOV-05
+    name: Just walk
+    description: Walk for as long as you like. Any movement counts, and there is no target.
+    pillars: [move]
+    kind: away
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [low_activity, low_conscientiousness]
+    evidence: [E12, E14]
+    steps:
+      - Choose somewhere you feel safe and comfortable walking. Round the block is fine, and so is indoors.
+      - Set off at whatever pace suits you today. The time shown is only a suggestion.
+      - Turn back whenever you want to. A short walk is a walk.
+      - When you are back, note roughly how many minutes you walked.
+    versions:
+      - {id: short, minutes: 10, eyesOpen: true}
+      - {id: medium, minutes: 20, eyesOpen: true}
+      - {id: long, minutes: 30, eyesOpen: true}
+
+  - id: CAL-01
+    name: Breathing meditation
+    description: Sit quietly and keep your attention on your breath.
+    pillars: [calm]
+    kind: guided
+    offeredIn: [flexible_plan, calm_programme]
+    evidence: [E15]
+    versions:
+      - id: short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Find a seat where your back can be upright without effort. Rest your hands wherever they are comfortable.
+          - Keep your eyes open. Let them settle on one plain spot a little way in front of you, and leave them there softly.
+          - Notice where your body meets the chair and the floor. There is nothing to change.
+          - Now find your breath. Pick the place where it is easiest to feel, such as your nose, your chest or your belly.
+          - Stay with that place for one whole breath in and one whole breath out. Then the next one. Let your breath choose its own speed.
+          - Sooner or later you will notice that you have been thinking about something else. That is what minds do. Come back to the next breath.
+          - If staying with your breath feels uncomfortable, use the feeling of your feet on the floor instead. You can also stop.
+          - Carry on in your own time, one breath after another, coming back as often as you need to.
+          - For the last few breaths, take in the room around you as well, the light, the sounds and the space.
+          - Move your hands and feet, and get up when you are ready.
+      - id: long
+        minutes: 20
+        steps:
+          - Find a seat where your back can be upright without effort. Loosen anything that is tight.
+          - Close your eyes, or keep them open and looking gently downwards. You can change your mind at any point.
+          - Spend a minute noticing the weight of your body, from your feet up to your shoulders and head.
+          - Now find your breath. Pick the place where it is easiest to feel, such as your nose, your chest or your belly.
+          - Stay with one breath in and one breath out. Let your breath choose its own speed. It doesn't have to be deep.
+          - If it helps, count quietly. One for the first breath out, two for the next, up to ten, and then start again at one.
+          - When you notice your mind has gone elsewhere, there is no need to work out how. Come back to the next breath.
+          - After a while, let go of the counting. See whether you can notice the small pause where one breath ends and another begins.
+          - If staying with your breath feels uncomfortable, use the feeling of your feet on the floor instead. You can also stop.
+          - Now let your attention widen from that one place to your whole body breathing as you sit here.
+          - Thoughts, sounds and feelings can come and go in the background. Your breath is there each time you return.
+          - For the last few breaths, take in the room around you, the light, the sounds and the space.
+          - Move your hands and feet, open your eyes if they were closed, and get up when you are ready.
+
+  - id: CAL-02
+    name: Loving-kindness meditation
+    description: Quietly repeat a few kind wishes, for yourself and for other people.
+    pillars: [connect, calm]
+    kind: guided
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [low_positive_relations, lonely]
+    evidence: [E16]
+    versions:
+      # Built on phrases only, so it needs no mental pictures (R19).
+      - id: phrases-short
+        minutes: 10
+        steps:
+          - Sit or lie down comfortably. Close your eyes or leave them open, whichever you prefer.
+          - Take a few ordinary breaths and let your shoulders drop.
+          - You are going to repeat some short wishes silently. You don't have to feel anything in particular. Saying the words is enough.
+          - Start with yourself. "May I be safe. May today be kind to me. May I find some ease." Repeat the three wishes slowly, leaving a breath between them.
+          - If wishing yourself well feels strange, try "May I give myself a chance", or choose words of your own.
+          - Now think of anyone who has been good to you, recently or long ago. A name is enough. "May you be safe. May today be kind to you. May you find some ease."
+          - Next, choose someone you see but hardly know, such as a neighbour or a person in a shop. Repeat the same wishes for them.
+          - When your mind wanders, pick up the next phrase where you left off.
+          - To finish, include everyone, yourself too. "May we be safe. May today be kind to us. May we find some ease."
+          - Let the words go, take a breath, and notice the room around you again.
+      - id: phrases-long
+        minutes: 20
+        steps:
+          - Sit or lie down comfortably. Close your eyes or leave them open, whichever you prefer.
+          - Take a few ordinary breaths and let your shoulders drop.
+          - You are going to repeat some short wishes silently. You don't have to feel anything in particular. Saying the words is enough.
+          - Start with yourself. "May I be safe. May today be kind to me. May I find some ease." Repeat the three wishes slowly, leaving a breath between them.
+          - If wishing yourself well feels strange, try "May I give myself a chance", or choose words of your own.
+          - Stay with these wishes for a few minutes. Let each one have a whole breath to itself.
+          - Now think of anyone who has been good to you, recently or long ago. A name is enough. "May you be safe. May today be kind to you. May you find some ease."
+          - Next, choose someone you see but hardly know, such as a neighbour or a person in a shop. Repeat the same wishes for them.
+          - If you would like to, choose someone you find a little difficult. Pick a small difficulty, not a painful one. You can also stay with the person before.
+          - Offer them the same words, as far as you are willing. If it becomes too much, go back to the wishes for yourself.
+          - When your mind wanders, pick up the next phrase where you left off.
+          - Now widen the wishes to the people in your street, your town and beyond. "May we be safe. May today be kind to us. May we find some ease."
+          - Come back to yourself for the last round, and say the three wishes once more.
+          - Let the words go, take a breath, and notice the room around you again.
+
+  # Breathing rhythms. Clinical reviewer to confirm all of them.
+  # CAL-03: the specification describes equal phases and gives 4 seconds as an example (E17, Balban et al. 2023).
+  # CAL-04: the specification asks for about 6 breaths a minute (E18, Goessl et al. 2017). 5 in and 5 out makes 6.
+  # CAL-05: the specification describes a double inhale and a long exhale (E17) but gives no seconds. Ours are a
+  #         working default.
+  - id: CAL-03
+    name: Box breathing
+    description: Breathe in, hold, breathe out and hold, each for the same time.
+    pillars: [calm]
+    kind: breathing
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [higher_anxiety]
+    evidence: [E17]
+    steps:
+      - Sit or stand comfortably. Your eyes can stay open.
+      - Follow the four equal parts. Breathe in, hold, breathe out, hold.
+      - Keep it light. If a hold feels too long, skip it and keep breathing.
+      - If you feel dizzy or uncomfortable, stop and breathe normally.
+    rhythm:
+      - {label: Breathe in, seconds: 4}
+      - {label: Hold, seconds: 4}
+      - {label: Breathe out, seconds: 4}
+      - {label: Hold, seconds: 4}
+    versions:
+      - {id: standard, minutes: 5, eyesOpen: true}
+
+  - id: CAL-04
+    name: Resonance breathing
+    description: Slow, even breathing at about six breaths a minute.
+    pillars: [calm]
+    kind: breathing
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [lower_fitness]
+    evidence: [E18]
+    steps:
+      - Sit or lie down comfortably. Your eyes can stay open.
+      - Breathe in and out for the same time, without a pause between them.
+      - Keep each breath soft rather than deep.
+      - If you feel dizzy or uncomfortable, stop and breathe normally.
+    rhythm:
+      - {label: Breathe in, seconds: 5}
+      - {label: Breathe out, seconds: 5}
+    versions:
+      - {id: short, minutes: 10, eyesOpen: true}
+      - {id: long, minutes: 20, eyesOpen: true}
+
+  - id: CAL-05
+    name: Cyclic sighing
+    description: Two breaths in through your nose, then one long breath out.
+    pillars: [calm]
+    kind: breathing
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [high_daily_stress]
+    evidence: [E17]
+    steps:
+      - Sit or stand comfortably. Your eyes can stay open.
+      - Breathe in through your nose. Before you breathe out, take a second, smaller breath in.
+      - Then let all the air go slowly through your mouth.
+      - If you feel dizzy or uncomfortable, stop and breathe normally.
+    rhythm:
+      - {label: Breathe in, seconds: 3}
+      - {label: And a little more, seconds: 1}
+      - {label: Long breath out, seconds: 6}
+    versions:
+      - {id: standard, minutes: 5, eyesOpen: true}
+
+  - id: CAL-06
+    name: Walking meditation
+    description: Walk slowly and pay attention to each step.
+    pillars: [move, calm]
+    kind: guided
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [low_activity]
+    evidence: [E14, E15]
+    versions:
+      - id: short
+        minutes: 10
+        eyesOpen: true
+        steps:
+          - Choose a clear, level stretch of about ten to twenty steps, indoors or out. Keep your eyes open and stay aware of what is around you.
+          - Stand still first. Feel both feet on the ground and let your arms hang loosely.
+          - Start walking, slower than usual but still steady. Hold on to something if that helps you balance.
+          - Notice one foot lift, move forward and come down. Then the other.
+          - At the end of your stretch, stop. Take a breath, turn round, and walk back.
+          - When you find yourself planning or remembering, come back to the foot that is touching the ground.
+          - For the last few minutes, notice your breath as well, moving along with your steps.
+          - Come to a stop. Stand for a moment before you go on with your day.
+      - id: medium
+        minutes: 20
+        eyesOpen: true
+        steps:
+          - Choose a clear, level stretch or a quiet route you know. Keep your eyes open and stay aware of what is around you.
+          - Stand still first. Feel both feet on the ground and let your arms hang loosely.
+          - Start walking, slower than usual but still steady. Hold on to something if that helps you balance.
+          - For the first few minutes, notice one foot lift, move forward and come down. Then the other.
+          - Then notice more of your body as you walk. Your knees, your hips, the swing of your arms.
+          - When you find yourself planning or remembering, come back to the foot that is touching the ground.
+          - Now let in what is around you. The air on your face, the sounds, the light. Keep walking.
+          - Try a slightly different pace for a minute, and notice what changes.
+          - Return to your steps and your breath for the last few minutes.
+          - Come to a stop. Stand for a moment before you go on with your day.
+      - id: long
+        minutes: 30
+        eyesOpen: true
+        steps:
+          - Choose a quiet route you know, or a clear, level stretch to walk up and down. Keep your eyes open and stay aware of what is around you.
+          - Stand still first. Feel both feet on the ground and let your arms hang loosely.
+          - Start walking, slower than usual but still steady. Hold on to something if that helps you balance.
+          - For the first five minutes, notice one foot lift, move forward and come down. Then the other.
+          - For the next five, notice more of your body as you walk. Your knees, your hips, the swing of your arms.
+          - When you find yourself planning or remembering, come back to the foot that is touching the ground.
+          - Then turn to sounds. Let them arrive without looking for where they come from. Keep walking.
+          - Next, turn to what you can see. Colours, shapes, movement. There is no need to name them.
+          - If you feel tired, sit down or stop here. You have done enough.
+          - Come back to your steps and your breath for the last five minutes.
+          - Come to a stop. Stand for a moment before you go on with your day.
+
+  - id: CAL-07
+    name: Noticing nature
+    description: Spend at least ten minutes somewhere green, sitting or walking.
+    pillars: [calm]
+    kind: away
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [high_daily_stress]
+    evidence: [E19]
+    steps:
+      - Go to a park, a garden or any green space you can reach easily. Sit down or walk, whichever you prefer.
+      - Put your phone away once you have read this.
+      - Look for something small first, such as a leaf, some bark or an insect. Stay with it for a minute.
+      - Then listen. See how many different sounds you can pick out, near and far.
+      - Notice the air. Is it still or moving, warm or cool?
+      - Look up and take in the whole place. Stay for as long as you like.
+      - Before you leave, choose one thing you want to remember.
+    versions:
+      - {id: short, minutes: 10, eyesOpen: true}
+      - {id: medium, minutes: 20, eyesOpen: true}
+
+  - id: CAL-08
+    name: Expressive writing
+    description: Write freely about something that is on your mind.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [flexible_plan, calm_programme]
+    evidence: [E20]
+    steps:
+      - Choose something that is bothering you at the moment. Leave out anything that feels too painful to write about on your own.
+      - Write without stopping to correct anything. Spelling doesn't matter, and nobody else will read it.
+      - Writing about something difficult can stir up feelings for a while. You can stop, or change the subject, at any point.
+    prompts:
+      - What has been on your mind, and what happened?
+      - What did you think and feel about it, then and now?
+      - Is there anything about it that you see differently now that it is written down?
+    versions:
+      - {id: standard, minutes: 15, eyesOpen: true}
+      - {id: long, minutes: 20, eyesOpen: true}
+
+  - id: CAL-09
+    name: Gratitude journal
+    description: Note three things you are grateful for, and why.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [low_positive_relations, low_self_acceptance]
+    evidence: [E22]
+    steps:
+      - Think back over the last few days. Small things count as much as big ones.
+      - If nothing comes to mind today, that is fine. One thing is enough.
+    prompts:
+      - What is one thing you are grateful for, and why?
+      - What is a second thing, however small, and why?
+      - What is a third thing, and who or what made it possible?
+    versions:
+      - {id: short, minutes: 5, eyesOpen: true}
+      - {id: long, minutes: 10, eyesOpen: true}
+
+  - id: CAL-10
+    name: Best possible self
+    description: Write about a future in which things have gone as well as they could for you.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [flexible_plan, calm_programme]
+    evidence: [E23]
+    steps:
+      - Choose a point in the future, perhaps a year or five years from now.
+      - Suppose you worked at what matters to you and it went as well as it realistically could. Write about your life then.
+      - Lists and half sentences are fine. You don't have to picture it to write about it.
+    prompts:
+      - What does an ordinary day look like for you then?
+      - What did you do that helped you get there?
+      - What matters most to you in that life?
+      - What is one small step towards it that you could take this week?
+    versions:
+      - {id: standard, minutes: 15, eyesOpen: true}
+      - {id: long, minutes: 20, eyesOpen: true}
+
+  - id: CAL-11
+    name: Three quick prompts
+    description: Answer three short questions about your day.
+    pillars: [calm]
+    kind: journal
+    offeredIn: [flexible_plan, calm_programme]
+    recommendedFor: [low_conscientiousness]
+    evidence: [E20]
+    steps:
+      - One line for each question is enough.
+    prompts:
+      - What is one thing that went well?
+      - What is one thing that was hard?
+      - What is one thing you would like to do tomorrow?
+    versions:
+      - {id: standard, minutes: 5, eyesOpen: true}
