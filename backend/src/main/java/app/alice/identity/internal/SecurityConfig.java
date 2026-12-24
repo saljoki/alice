@@ -1,34 +1,105 @@
 package app.alice.identity.internal;
 
+import java.util.Optional;
+import java.util.UUID;
+
+import app.alice.common.ApiException;
+import app.alice.identity.AccountAccess;
+import app.alice.identity.AccountAccess.Lock;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/** Everything under {@code /api} needs a signed-in user unless it is listed here. */
+/** Everything under {@code /api} needs a signed-in user whose account isn't locked, unless it is listed here. */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
 
+    /** For a page served from the same origin, without inline scripts or styles and without third parties. */
+    private static final String CONTENT_SECURITY_POLICY = "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+            + "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+    private static final String PERMISSIONS_POLICY =
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()";
+
     @Bean
-    SecurityFilterChain api(HttpSecurity http) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, Sessions sessions, IdentityValues values, AccountAccess access,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/actuator/**", "/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/account").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/safety/resources").permitAll()
-                        .requestMatchers("/api/**").authenticated()
+                        // What a locked account can still do (D-33). Without /api/me the app couldn't tell it is locked.
+                        .requestMatchers("/api/consents").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/me", "/api/privacy/export").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/privacy/account-deletion").authenticated()
+                        .requestMatchers("/api/**").access(signedInAndOpen(access))
                         .anyRequest().permitAll())
                 .csrf(csrf -> csrf.spa())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .addFilterBefore(new SessionFilter(sessions, values.session().fresh()), AnonymousAuthenticationFilter.class)
+                .exceptionHandling(handling -> handling
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        .accessDeniedHandler((request, response, denied) ->
+                                errors.resolveException(request, response, null, refusal(denied))))
+                .headers(headers -> headers
+                        .contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_SECURITY_POLICY))
+                        .referrerPolicy(policy -> policy.policy(ReferrerPolicy.NO_REFERRER))
+                        .permissionsPolicyHeader(policy -> policy.policy(PERMISSIONS_POLICY)))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout.disable())
                 .build();
+    }
+
+    private record Locked(Lock lock) implements AuthorizationResult {
+
+        @Override
+        public boolean isGranted() {
+            return false;
+        }
+    }
+
+    private static AuthorizationManager<RequestAuthorizationContext> signedInAndOpen(AccountAccess access) {
+        return (user, request) -> {
+            if (!(user.get().getPrincipal() instanceof UUID userId)) {
+                return new AuthorizationDecision(false);
+            }
+            Optional<Lock> lock = access.lock(userId);
+            return lock.isPresent() ? new Locked(lock.get()) : new AuthorizationDecision(true);
+        };
+    }
+
+    private static ApiException refusal(AccessDeniedException denied) {
+        if (denied instanceof AuthorizationDeniedException refused
+                && refused.getAuthorizationResult() instanceof Locked(Lock lock)) {
+            return lock == Lock.DELETION
+                    ? forbidden("account_locked", "The account is waiting to be deleted")
+                    : forbidden("consent_required", "The user has withdrawn a consent that this needs");
+        }
+        if (denied instanceof CsrfException) {
+            return forbidden("invalid_csrf_token", "Copy the XSRF-TOKEN cookie into the X-XSRF-TOKEN header");
+        }
+        return forbidden("forbidden", "Not allowed");
+    }
+
+    private static ApiException forbidden(String code, String message) {
+        return new ApiException(HttpStatus.FORBIDDEN, code, message);
     }
 }

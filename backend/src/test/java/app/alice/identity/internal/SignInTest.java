@@ -1,0 +1,215 @@
+package app.alice.identity.internal;
+
+import java.util.List;
+import java.util.stream.IntStream;
+
+import app.alice.BackendTest;
+import app.alice.Browser;
+import app.alice.LocalMailConfiguration.LocalMail;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@BackendTest
+@ExtendWith(OutputCaptureExtension.class)
+class SignInTest {
+
+    @Autowired
+    MockMvcTester mvc;
+
+    @Autowired
+    LocalMail mail;
+
+    @Autowired
+    @IdentityDb
+    JdbcClient identity;
+
+    @Test
+    void aNewAddressGetsASignUpTokenAndAKnownOneASession() {
+        String address = Browser.newAddress();
+        Browser first = new Browser(mvc, mail);
+        assertThat(first.get("/api/auth/session")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"signedIn\": false}");
+
+        assertThat(first.signUp(address)).hasStatus(HttpStatus.CREATED);
+        assertThat(first.get("/api/auth/session")).bodyJson().isStrictlyEqualTo("{\"signedIn\": true}");
+
+        Browser second = new Browser(mvc, mail);
+        assertThat(second.verify(address.toUpperCase(), second.requestCode("  " + address.toUpperCase())))
+                .hasStatusOk().bodyJson().isStrictlyEqualTo("{\"status\": \"signed_in\"}");
+        assertThat(second.get("/api/identity")).hasStatusOk().bodyJson()
+                .isStrictlyEqualTo("{\"email\": \"%s\"}".formatted(address));
+    }
+
+    @Test
+    void theCookieCanNotBeReadByScriptsOrSentByOtherSites() {
+        MvcTestResult signedUp = new Browser(mvc, mail).signUp(Browser.newAddress());
+
+        assertThat(signedUp.getResponse().getHeader(HttpHeaders.SET_COOKIE))
+                .startsWith("__Host-alice_session=")
+                .contains("Path=/;", "Max-Age=7776000", "Secure", "HttpOnly", "SameSite=Strict")
+                .doesNotContain("Domain");
+    }
+
+    @Test
+    void askingForACodeGivesTheSameAnswerForKnownAndUnknownAddresses() {
+        String known = Browser.newAddress();
+        new Browser(mvc, mail).signUp(known);
+        String unknown = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+
+        for (String address : List.of(known, unknown)) {
+            assertThat(browser.post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address)))
+                    .hasStatus(HttpStatus.ACCEPTED).body().isEmpty();
+        }
+        assertThat(mail.to(known).getFirst().text().replaceAll("\\d{6}", ""))
+                .isEqualTo(mail.to(unknown).getFirst().text().replaceAll("\\d{6}", ""));
+    }
+
+    @Test
+    void aCodeWorksOnceAndOnlyForItsAddress() {
+        String address = Browser.newAddress();
+        String other = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        String code = browser.requestCode(address);
+        browser.requestCode(other);
+
+        assertInvalidCode(browser.verify(other, code.equals(browser.lastCode(other)) ? "x" : code));
+        assertThat(browser.verify(address, code.substring(0, 3) + " " + code.substring(3))).hasStatusOk();
+        assertInvalidCode(browser.verify(address, code));
+        assertInvalidCode(browser.verify(Browser.newAddress(), code));
+    }
+
+    @Test
+    void aNewCodeReplacesTheFormerOne() {
+        String address = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        String former = browser.requestCode(address);
+        String latest = browser.requestCode(address);
+
+        if (!former.equals(latest)) {
+            assertInvalidCode(browser.verify(address, former));
+        }
+        assertThat(browser.verify(address, latest)).hasStatusOk();
+    }
+
+    @Test
+    void theFifthTryStillWorksAndTheSixthDoesNot() {
+        Browser browser = new Browser(mvc, mail);
+        String patient = Browser.newAddress();
+        String patientCode = browser.requestCode(patient);
+        IntStream.range(0, 4).forEach(i -> assertInvalidCode(browser.verify(patient, wrong(patientCode))));
+        assertThat(browser.verify(patient, patientCode)).hasStatusOk();
+
+        String unlucky = Browser.newAddress();
+        String unluckyCode = browser.requestCode(unlucky);
+        IntStream.range(0, 5).forEach(i -> assertInvalidCode(browser.verify(unlucky, wrong(unluckyCode))));
+        assertInvalidCode(browser.verify(unlucky, unluckyCode));
+    }
+
+    @Test
+    void requestsAtTheSameMomentCanNotUseACodeTwice() {
+        String address = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        String code = browser.requestCode(address);
+
+        long successes = IntStream.range(0, 4).parallel()
+                .filter(i -> new Browser(mvc, mail).verify(address, code).getResponse().getStatus() == 200).count();
+
+        assertThat(successes).isEqualTo(1);
+    }
+
+    @Test
+    void onlyThreeCodesPerQuarterOfAnHourGoToOneAddress() {
+        String address = Browser.newAddress();
+        IntStream.range(0, 3).forEach(i -> new Browser(mvc, mail).requestCode(address));
+
+        assertThat(new Browser(mvc, mail).post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address)))
+                .hasStatus(HttpStatus.TOO_MANY_REQUESTS).bodyJson().extractingPath("$.code").isEqualTo("too_many_requests");
+        assertThat(mail.to(address)).hasSize(3);
+    }
+
+    @Test
+    void oneClientCanNotTryManyCodes() {
+        Browser browser = new Browser(mvc, mail);
+        IntStream.range(0, 30).forEach(i -> assertInvalidCode(browser.verify(Browser.newAddress(), "123456")));
+
+        assertThat(browser.verify(Browser.newAddress(), "123456")).hasStatus(HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"email\": \"not an address\"}", "{\"email\": null}", "{}", "nonsense"})
+    void refusesARequestWithoutAnAddress(String body) {
+        assertThat(new Browser(mvc, mail).post("/api/auth/code", body)).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void refusesARequestWithoutTheCsrfToken() {
+        assertThat(mvc.post().uri("/api/auth/code").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"%s\"}".formatted(Browser.newAddress())))
+                .hasStatus(HttpStatus.FORBIDDEN).bodyJson().extractingPath("$.code").isEqualTo("invalid_csrf_token");
+    }
+
+    @Test
+    void signingOutEndsTheSessionAndCanBeRepeated() {
+        Browser browser = new Browser(mvc, mail);
+        browser.signUp(Browser.newAddress());
+        String token = browser.sessionToken();
+
+        assertThat(browser.post("/api/auth/sign-out", null)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(browser.post("/api/auth/sign-out", null)).hasStatus(HttpStatus.NO_CONTENT);
+        browser.useSessionToken(token);
+
+        assertThat(browser.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED).body().isEmpty();
+    }
+
+    @Test
+    void signingInAgainReplacesTheSessionOfThisBrowser() {
+        String address = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        browser.signUp(address);
+        String former = browser.sessionToken();
+
+        browser.verify(address, browser.requestCode(address));
+        assertThat(browser.sessionToken()).isNotEqualTo(former);
+        assertThat(browser.get("/api/me")).hasStatusOk();
+        browser.useSessionToken(former);
+        assertThat(browser.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    void nothingThatSignsSomeoneInIsStoredOrLoggedInTheClear(CapturedOutput output) {
+        String address = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        String code = browser.requestCode(address);
+        browser.verify("Not An Address " + address, code);
+        byte[] stored = identity.sql("SELECT code_hash FROM one_time_code WHERE holder = ?").param(address)
+                .query(byte[].class).single();
+        assertThat(stored).hasSize(32).isNotEqualTo(Tokens.hash(code));
+
+        browser.signUp(address);
+        assertThat(identity.sql("SELECT COUNT(*) FROM user_session WHERE token_hash = ?")
+                .param(Tokens.hash(browser.sessionToken())).query(Integer.class).single()).isEqualTo(1);
+        assertThat(output).doesNotContain(address).doesNotContain(browser.sessionToken());
+    }
+
+    private static String wrong(String code) {
+        return code.equals("000000") ? "000001" : "000000";
+    }
+
+    private static void assertInvalidCode(MvcTestResult result) {
+        assertThat(result).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
+                .extractingPath("$.code").isEqualTo("invalid_code");
+    }
+}

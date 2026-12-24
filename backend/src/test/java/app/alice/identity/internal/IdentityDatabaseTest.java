@@ -38,8 +38,8 @@ class IdentityDatabaseTest {
 
     @Test
     void eachDatabaseRunsItsOwnMigrations() {
-        assertThat(tablesSeenBy(identity)).containsExactlyInAnyOrder("account_identity", "flyway_schema_history");
-        assertThat(tablesSeenBy(service)).containsExactlyInAnyOrder("account", "flyway_schema_history");
+        assertThat(tablesSeenBy(identity)).contains("account_identity", "flyway_schema_history").doesNotContain("account");
+        assertThat(tablesSeenBy(service)).contains("account", "flyway_schema_history").doesNotContain("account_identity");
     }
 
     @Test
@@ -76,8 +76,8 @@ class IdentityDatabaseTest {
         UUID userId = UUID.randomUUID();
         byte[] id = ByteBuffer.allocate(16).putLong(userId.getMostSignificantBits())
                 .putLong(userId.getLeastSignificantBits()).array();
-        identity.sql("INSERT INTO account_identity (user_id, email, created_at) VALUES (?, ?, ?)")
-                .params(id, email, LocalDateTime.of(2026, 1, 1, 0, 0)).update();
+        identity.sql("INSERT INTO account_identity (user_id, email, created_at, last_active_at) VALUES (?, ?, ?, ?)")
+                .params(id, email, LocalDateTime.of(2026, 1, 1, 0, 0), LocalDateTime.of(2026, 1, 1, 0, 0)).update();
     }
 
     private static List<String> tablesSeenBy(JdbcClient client) {
