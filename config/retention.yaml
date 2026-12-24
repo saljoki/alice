@@ -1,0 +1,228 @@
+# How long Alice keeps what, and why. Every table of both database schemas is listed here, and a test fails when one is
+# missing. Based on the Data Management sheet and D-62 to D-66. Draft until legal review.
+status: draft
+
+limits:                        # ISO-8601. How long a locked account waits for its deletion is in account.yaml
+  inactiveAfter: P24M
+  inactivityNotice: P30D
+  proofKeptAfterDeletion: P6Y  # consent records and the deletion marker. Legal to confirm
+
+# purpose      plain words: users read this in their export
+# sensitivity  none | personal | health
+# basis        none | contract | explicit_consent | legal_obligation
+# keep         account_life, unlimited (only without personal data) or a period such as P12M, which needs a Purge component
+# then         plain words: what happens at the end. Users read this too
+# outlivesAccount  true: kept for proofKeptAfterDeletion after the account is gone
+tables:
+  - name: flyway_schema_history
+    schema: service
+    purpose: Which database changes have been applied
+    sensitivity: none
+    basis: none
+    keep: unlimited
+    then: Kept
+  - name: account
+    schema: service
+    purpose: Your account and what you told us about yourself
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: account_deletion
+    schema: service
+    purpose: Proof that your account was deleted
+    sensitivity: personal
+    basis: legal_obligation
+    keep: account_life
+    then: Deleted
+    outlivesAccount: true
+  - name: inactivity_notice
+    schema: service
+    purpose: When we told you that your unused account will be deleted
+    sensitivity: personal
+    basis: contract
+    keep: account_life
+    then: Deleted, also as soon as you use Alice again
+  - name: flyway_schema_history
+    schema: identity
+    purpose: Which database changes have been applied
+    sensitivity: none
+    basis: none
+    keep: unlimited
+    then: Kept
+  - name: account_identity
+    schema: identity
+    purpose: Your email address, to sign you in and to contact you about your account
+    sensitivity: personal
+    basis: contract
+    keep: account_life
+    then: Deleted
+  - name: consent_entry
+    schema: identity
+    purpose: What you agreed to and when, as proof
+    sensitivity: personal
+    basis: legal_obligation
+    keep: account_life
+    then: Deleted
+    outlivesAccount: true
+  - name: user_session
+    schema: identity
+    purpose: Where you are signed in, and when you last used Alice there
+    sensitivity: personal
+    basis: contract
+    keep: P90D  # not shorter than session.absoluteDays in identity.yaml
+    then: Deleted
+  - name: one_time_code
+    schema: identity
+    purpose: The code we emailed you to sign in or to change your address
+    sensitivity: personal
+    basis: contract
+    keep: P1D
+    then: Deleted
+  - name: pending_signup
+    schema: identity
+    purpose: Your confirmed email address, until you finish signing up
+    sensitivity: personal
+    basis: contract
+    keep: P1D
+    then: Deleted
+  - name: rate_limit
+    schema: identity
+    purpose: Counts sign-in attempts to stop abuse, without a readable email or IP address
+    sensitivity: none
+    basis: none
+    keep: P1D
+    then: Deleted
+  - name: checkin
+    schema: service
+    purpose: Your daily stress and mood, to show your trend, adjust suggestions and notice when to offer help
+    sensitivity: health
+    basis: explicit_consent
+    keep: P12M
+    then: Replaced by weekly averages
+  - name: checkin_week
+    schema: service
+    purpose: Weekly averages of check-ins older than 12 months
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: safety_event
+    schema: service
+    purpose: When and why Alice showed you where to find support
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: analytics_event
+    schema: service
+    purpose: Which parts of Alice you used, to find out what works
+    sensitivity: health
+    basis: explicit_consent
+    keep: P12M
+    then: Counted per day without you in it, then deleted
+  - name: analytics_day
+    schema: service
+    purpose: How often each part of Alice was used per day, by everyone together
+    sensitivity: none
+    basis: none
+    keep: unlimited
+    then: Kept
+  - name: assessment_progress
+    schema: service
+    purpose: Which set of questionnaires you finished last, and when the next one opens
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: questionnaire_draft
+    schema: service
+    purpose: Answers to a questionnaire you haven't finished yet
+    sensitivity: health
+    basis: explicit_consent
+    keep: P1D
+    then: Deleted once you can no longer continue the questionnaire
+  - name: questionnaire_response
+    schema: service
+    purpose: Which questionnaires you answered, when, and your answers
+    sensitivity: health
+    basis: explicit_consent
+    keep: P12M
+    then: Your answers are deleted. That you answered, and your scores, are kept
+  - name: questionnaire_score
+    schema: service
+    purpose: The scores worked out from your answers, to suggest a plan and to point you to help
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: allocation
+    schema: service
+    purpose: Which plan Alice suggested to you, why, and what you answered
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: allocation_choice
+    schema: service
+    purpose: The plan settings you chose, and when you changed them
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: flexible_plan
+    schema: service
+    purpose: Whether you follow the weekly plan, and since when
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: plan_week
+    schema: service
+    purpose: The weeks of your plan
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: plan_slot
+    schema: service
+    purpose: The activities in each week of your plan, and why each one was picked
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: activity_session
+    schema: service
+    purpose: The activities you did, for how long, and how you rated them
+    sensitivity: personal
+    basis: contract
+    keep: account_life
+    then: Deleted
+  - name: sos_use
+    schema: service
+    purpose: When you used an SOS exercise, and how you felt before and after
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: programme_enrolment
+    schema: service
+    purpose: The programmes you started, and how far you got
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted
+  - name: programme_completion
+    schema: service
+    purpose: The programme sessions you finished
+    sensitivity: personal
+    basis: contract
+    keep: account_life
+    then: Deleted
+  - name: add_on_decline
+    schema: service
+    purpose: When you turned down an extra programme, so that we don't ask again too soon
+    sensitivity: health
+    basis: explicit_consent
+    keep: account_life
+    then: Deleted

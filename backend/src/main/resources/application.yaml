@@ -9,14 +9,28 @@ spring:
         forceConnectionTimeZoneToSession: true
   flyway:
     locations: classpath:db/service
-  # Enum values are lower_snake_case in JSON, and accepted in any case.
+  # Enum values are lower_snake_case in JSON, and accepted in any case. 2.7 for a whole number is refused, not cut to 2.
   jackson:
+    deserialization:
+      accept-float-as-int: false
     mapper:
       accept-case-insensitive-enums: true
     datatype:
       enum:
         write-enums-to-lowercase: true
 
+# The client's IP address and scheme come from the load balancer. Tomcat only believes a proxy with a private address.
+server:
+  forward-headers-strategy: native
+
+# A mail server that is down must not take the whole application down.
+management:
+  health:
+    mail:
+      enabled: false
+
+# Also required, without a default: spring.mail.host, alice.identity.secret (at least 32 random characters) and
+# alice.identity.mail-from.
 alice:
   identity:
     datasource:

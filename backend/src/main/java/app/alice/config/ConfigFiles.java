@@ -10,6 +10,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -51,6 +53,15 @@ public class ConfigFiles {
         return Arrays.stream(find(pattern)).map(resource -> read(resource, type)).toList();
     }
 
+    /** Every file as plain maps and lists, by its path below {@code config}. For checks that must see everything. */
+    Map<String, Object> trees() {
+        Map<String, Object> trees = new TreeMap<>();
+        for (Resource resource : find("**/*.yaml")) {
+            trees.put(nameOf(resource), read(resource, Object.class));
+        }
+        return trees;
+    }
+
     /** Identifies every value in force. Store it with each decision, safety event and plan. */
     public String releaseId() {
         return releaseId;
@@ -61,6 +72,15 @@ public class ConfigFiles {
             return yaml.readValue(in, type);
         } catch (IOException e) {
             throw new UncheckedIOException("Can't read config file " + resource, e);
+        }
+    }
+
+    private static String nameOf(Resource resource) {
+        try {
+            String url = resource.getURL().toString();
+            return url.substring(url.lastIndexOf("/config/") + "/config/".length());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
