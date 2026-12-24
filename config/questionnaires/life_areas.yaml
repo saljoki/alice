@@ -1,0 +1,57 @@
+# Life-area stressors (M10). Only asked when add-ons or the full profile are offered.
+id: life_areas
+version: "1"
+status: draft
+title: What weighs on you
+instruction: >-
+  How much is each of these stressing you at the moment?
+recall: At the moment
+evidence: []
+licence: >-
+  Alice's own question. Wording to be confirmed (L-2).
+
+scale:
+  type: slider
+  min: 0
+  max: 10
+  minLabel: Not at all
+  maxLabel: A great deal
+
+items:
+  - {id: money, number: 1, topic: Money, text: Money}
+  - {id: work, number: 2, topic: Work or job security, text: Work or job security}
+  - {id: uncertainty, number: 3, topic: Uncertainty about the future, text: Uncertainty about the future}
+  - {id: health, number: 4, topic: Health, text: Health}
+  - {id: other, number: 5, topic: Something else, text: Something else}
+
+scores:
+  - key: life_money
+    name: "Stress about: money"
+    meaning: "0 to 10. Higher means more stress."
+    items: [money]
+    lowest: 0
+    highest: 10
+  - key: life_work
+    name: "Stress about: work or job security"
+    meaning: "0 to 10. Higher means more stress."
+    items: [work]
+    lowest: 0
+    highest: 10
+  - key: life_uncertainty
+    name: "Stress about: uncertainty about the future"
+    meaning: "0 to 10. Higher means more stress."
+    items: [uncertainty]
+    lowest: 0
+    highest: 10
+  - key: life_health
+    name: "Stress about: health"
+    meaning: "0 to 10. Higher means more stress."
+    items: [health]
+    lowest: 0
+    highest: 10
+  - key: life_other
+    name: "Stress about: something else"
+    meaning: "0 to 10. Higher means more stress."
+    items: [other]
+    lowest: 0
+    highest: 10

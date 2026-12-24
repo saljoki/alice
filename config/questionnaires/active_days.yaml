@@ -1,0 +1,35 @@
+# Milton single-item measure of physical activity (M12).
+id: active_days
+version: "1"
+status: draft
+title: Your active days
+instruction: >-
+  Count the days with 30 minutes or more of activity that made you breathe faster. Leave out your job and
+  housework.
+recall: The past 7 days
+evidence: [E07]
+licence: >-
+  Published research item. Permission to be confirmed (L-3). The wording is loaded from outside the
+  repository.
+
+scale:
+  type: choice
+  options:
+    - {value: 0, label: "0 days"}
+    - {value: 1, label: "1 day"}
+    - {value: 2, label: "2 days"}
+    - {value: 3, label: "3 days"}
+    - {value: 4, label: "4 days"}
+    - {value: 5, label: "5 days"}
+    - {value: 6, label: "6 days"}
+    - {value: 7, label: "7 days"}
+
+items:
+  - {id: q1, number: 1, topic: Active days in the past week}
+
+scores:
+  - key: active_days
+    name: Active days in the past week
+    meaning: "0 to 7. Higher means more active."
+    lowest: 0
+    highest: 7

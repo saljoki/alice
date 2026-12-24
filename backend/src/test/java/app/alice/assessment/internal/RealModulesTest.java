@@ -1,0 +1,100 @@
+package app.alice.assessment.internal;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+
+import app.alice.BackendTest;
+import app.alice.TestUsers;
+import app.alice.common.Uuids;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Needs the safety, account and analytics modules. */
+@BackendTest
+class RealModulesTest {
+
+    @Autowired
+    MockMvcTester mvc;
+    @Autowired
+    JdbcClient db;
+    @Autowired
+    JsonMapper json;
+
+    private UUID user;
+
+    @BeforeEach
+    void setUp() {
+        user = TestUsers.create(db);
+    }
+
+    @Test
+    void aWholeOnboardingWithRealSafetyEventsAndAnalytics() throws Exception {
+        String next = reply(mvc.get().uri("/api/assessments/due").with(TestUsers.signedIn(user)).exchange()).at("/next").asString();
+        while (next != null) {
+            Questionnaire questionnaire = RealConfig.QUESTIONNAIRES.get(next);
+            Map<String, Integer> answers = ScoringTest.answers(questionnaire, number -> questionnaire.scale().highest());
+            JsonNode first = reply(complete(next, answers));
+            assertThat(reply(complete(next, answers))).as(next).isEqualTo(first);
+            assertThat(first.at("/safety/trigger").asStringOpt().orElse("")).as(next)
+                    .isEqualTo(next.equals("sticsa_trait") ? "s3" : next.equals("safety_question") ? "s1" : "");
+            next = first.at("/next").asStringOpt().orElse(null);
+        }
+        assertThat(count("safety_event WHERE user_id = ?")).isEqualTo(2);
+        assertThat(count("analytics_event WHERE user_id = ? AND name = 'measure_completed'")).isEqualTo(9);
+        assertThat(count("analytics_event WHERE user_id = ? AND name = 'onboarding_completed'")).isEqualTo(1);
+    }
+
+    @Test
+    void fourSimultaneousYesAnswersMakeOneSafetyEvent() throws Exception {
+        try (var threads = Executors.newFixedThreadPool(4)) {
+            Callable<JsonNode> yes = () -> reply(complete("safety_question", new HashMap<>(Map.of("q1", 1))));
+            for (var each : threads.invokeAll(List.of(yes, yes, yes, yes))) {
+                assertThat(each.get().at("/safety/trigger").asString()).isEqualTo("s1");
+            }
+        }
+        assertThat(count("safety_event WHERE user_id = ?")).isEqualTo(1);
+        assertThat(count("questionnaire_response WHERE user_id = ?")).isEqualTo(1);
+    }
+
+    @Test
+    void aYesIsOnRecordEvenWhenThePlanCannotBeWorkedOut() throws Exception {
+        String next = reply(mvc.get().uri("/api/assessments/due").with(TestUsers.signedIn(user)).exchange()).at("/next").asString();
+        while (!next.equals("safety_question")) {
+            Questionnaire questionnaire = RealConfig.QUESTIONNAIRES.get(next);
+            next = reply(complete(next, ScoringTest.answers(questionnaire, number -> questionnaire.scale().lowest()))).at("/next").asString();
+        }
+        db.sql("DELETE FROM questionnaire_score WHERE user_id = ?").param(Uuids.toBytes(user)).update();
+
+        assertThat(complete("safety_question", Map.of("q1", 1))).hasStatus(500);
+
+        assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).isEqualTo(1);
+        assertThat(count("allocation WHERE user_id = ?")).isZero();
+    }
+
+    private int count(String fromWhere) {
+        return db.sql("SELECT COUNT(*) FROM " + fromWhere).param(Uuids.toBytes(user)).query(Integer.class).single();
+    }
+
+    private MvcTestResult complete(String id, Map<String, Integer> answers) {
+        return mvc.post().uri("/api/assessments/questionnaires/" + id + "/complete").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("answers", answers))).with(TestUsers.signedIn(user)).exchange();
+    }
+
+    private JsonNode reply(MvcTestResult result) throws Exception {
+        assertThat(result).hasStatusOk();
+        return json.readTree(result.getResponse().getContentAsString());
+    }
+}

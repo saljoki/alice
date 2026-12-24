@@ -1,0 +1,48 @@
+# Vividness of Visual Imagery Questionnaire (M09), one pass. Here 5 is the most vivid, so a high score means vivid
+# imagery. The 1973 original is numbered the other way round: never load its answer numbers without turning them,
+# or people who see no images would get the imagery exercises. Only asked when the Calm Programme or the full
+# profile is offered.
+id: vviq
+version: "1"
+status: draft
+title: Pictures in your mind
+instruction: >-
+  Bring each scene to mind and choose how clear and lifelike the picture is.
+recall: As you picture it
+evidence: [E06]
+licence: >-
+  Free for research. Commercial use to be confirmed (L-3). The wording is loaded from outside the repository.
+
+scale:
+  type: choice
+  options:
+    - {value: 1, label: No picture at all}
+    - {value: 2, label: Faint and unclear}
+    - {value: 3, label: Neither clear nor faint}
+    - {value: 4, label: Fairly clear and lifelike}
+    - {value: 5, label: Like really seeing it}
+
+items:
+  - {id: q1, number: 1, topic: "Familiar person: overall shape"}
+  - {id: q2, number: 2, topic: "Familiar person: posture"}
+  - {id: q3, number: 3, topic: "Familiar person: gait"}
+  - {id: q4, number: 4, topic: "Familiar person: clothes"}
+  - {id: q5, number: 5, topic: Early-morning sun}
+  - {id: q6, number: 6, topic: Weather brightening}
+  - {id: q7, number: 7, topic: Bad weather arriving}
+  - {id: q8, number: 8, topic: Rainbow scene}
+  - {id: q9, number: 9, topic: Shop exterior from a distance}
+  - {id: q10, number: 10, topic: Shop window}
+  - {id: q11, number: 11, topic: Shop entrance}
+  - {id: q12, number: 12, topic: Buying something in the shop}
+  - {id: q13, number: 13, topic: Shape of a landscape}
+  - {id: q14, number: 14, topic: Trees in the landscape}
+  - {id: q15, number: 15, topic: Lake in the landscape}
+  - {id: q16, number: 16, topic: Windy weather on the scene}
+
+scores:
+  - key: imagery
+    name: Imagery
+    meaning: "16 to 80. Higher means more vivid pictures in your mind."
+    lowest: 16
+    highest: 80

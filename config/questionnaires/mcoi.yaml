@@ -1,0 +1,64 @@
+# Multidimensional Competitive Orientation Inventory (M08). Not asked unless the release asks for the full
+# profile. The published order of the items and the labels for 2 to 5 are not confirmed. Scores go by subscale,
+# never by number.
+id: mcoi
+version: "1"
+status: draft
+title: You and competition
+instruction: >-
+  Choose how true each of these is of you.
+recall: In general
+evidence: [E05]
+licence: >-
+  Orosz et al. (2018), Frontiers in Psychology 9:779, reported as CC BY 4.0. To be confirmed on the article
+  page before the wording is used (L-3).
+
+scale:
+  type: choice
+  options:
+    - {value: 1, label: Not true to me at all}
+    - {value: 2, label: "2"}
+    - {value: 3, label: "3"}
+    - {value: 4, label: "4"}
+    - {value: 5, label: "5"}
+    - {value: 6, label: Completely true to me}
+
+items:
+  - {id: q1, number: 1, topic: Low drive to compete, subscale: lack_of_interest}
+  - {id: q2, number: 2, topic: Preference for non-competitive activities, subscale: lack_of_interest}
+  - {id: q3, number: 3, topic: Indifference towards contests, subscale: lack_of_interest}
+  - {id: q4, number: 4, topic: Priority placed on victory, subscale: hypercompetitive}
+  - {id: q5, number: 5, topic: Extreme effort to win, subscale: hypercompetitive}
+  - {id: q6, number: 6, topic: Unkind behaviour as a tactic, subscale: hypercompetitive}
+  - {id: q7, number: 7, topic: Avoidance because of distress, subscale: anxiety_driven_avoidance}
+  - {id: q8, number: 8, topic: Strain while competing, subscale: anxiety_driven_avoidance}
+  - {id: q9, number: 9, topic: Nerves in minor contests, subscale: anxiety_driven_avoidance}
+  - {id: q10, number: 10, topic: Performing better through competition, subscale: self_developmental}
+  - {id: q11, number: 11, topic: Competition as a personal test, subscale: self_developmental}
+  - {id: q12, number: 12, topic: Learning about own abilities, subscale: self_developmental}
+
+scores:
+  - key: lack_of_interest
+    name: Little interest in competition
+    meaning: "3 to 18. Higher means this fits you more."
+    subscale: lack_of_interest
+    lowest: 3
+    highest: 18
+  - key: hypercompetitive
+    name: Winning against others
+    meaning: "3 to 18. Higher means this fits you more."
+    subscale: hypercompetitive
+    lowest: 3
+    highest: 18
+  - key: anxiety_driven_avoidance
+    name: Avoiding competition
+    meaning: "3 to 18. Higher means this fits you more."
+    subscale: anxiety_driven_avoidance
+    lowest: 3
+    highest: 18
+  - key: self_developmental
+    name: Competing to improve yourself
+    meaning: "3 to 18. Higher means this fits you more."
+    subscale: self_developmental
+    lowest: 3
+    highest: 18

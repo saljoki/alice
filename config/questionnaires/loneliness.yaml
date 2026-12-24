@@ -1,0 +1,30 @@
+# Three-Item Loneliness Scale (M13).
+id: loneliness
+version: "1"
+status: draft
+title: You and other people
+instruction: >-
+  Choose how often each of these applies to you.
+recall: In general
+evidence: [E08]
+licence: >-
+  Permission to be confirmed (L-3). The wording is loaded from outside the repository.
+
+scale:
+  type: choice
+  options:
+    - {value: 1, label: Hardly ever or never}
+    - {value: 2, label: Some of the time}
+    - {value: 3, label: Often}
+
+items:
+  - {id: q1, number: 1, topic: Wanting company}
+  - {id: q2, number: 2, topic: Social exclusion}
+  - {id: q3, number: 3, topic: Social disconnection}
+
+scores:
+  - key: loneliness
+    name: Loneliness
+    meaning: "3 to 9. Higher means lonelier."
+    lowest: 3
+    highest: 9

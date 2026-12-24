@@ -1,0 +1,107 @@
+# Ryff Scales of Psychological Well-Being, 42 items (M07). Higher is better. Item 8 is reversed: many copied
+# scoring keys leave it out. The science lead still has to confirm item 8 and the four middle answer labels on the
+# official form. Never mix this with the other published 42-item layout, which has another order and a scale from
+# 1 to 7.
+id: ryff42
+version: "1"
+status: draft
+title: You and your life
+instruction: >-
+  Choose how strongly you agree or disagree that each of these describes you and your life.
+recall: In general
+evidence: [E04]
+licence: >-
+  Not openly licensed. Written permission from the author is needed (L-3). The wording is loaded from outside
+  the repository.
+
+scale:
+  type: choice
+  options:
+    - {value: 1, label: Strongly disagree}
+    - {value: 2, label: Disagree somewhat}
+    - {value: 3, label: Disagree slightly}
+    - {value: 4, label: Agree slightly}
+    - {value: 5, label: Agree somewhat}
+    - {value: 6, label: Strongly agree}
+
+items:
+  - {id: q1, number: 1, topic: Speaking out, subscale: autonomy}
+  - {id: q2, number: 2, topic: Sense of control over circumstances, subscale: environmental_mastery}
+  - {id: q3, number: 3, topic: Low appetite for broadening oneself, subscale: personal_growth, reversed: true}
+  - {id: q4, number: 4, topic: Reputation for warmth, subscale: positive_relations}
+  - {id: q5, number: 5, topic: Short time horizon, subscale: purpose_in_life, reversed: true}
+  - {id: q6, number: 6, topic: Satisfaction with own past, subscale: self_acceptance}
+  - {id: q7, number: 7, topic: Independence in decision-making, subscale: autonomy}
+  - {id: q8, number: 8, topic: Strain from daily pressures, subscale: environmental_mastery, reversed: true}
+  - {id: q9, number: 9, topic: Value of perspective-changing experiences, subscale: personal_growth}
+  - {id: q10, number: 10, topic: Trouble sustaining closeness, subscale: positive_relations, reversed: true}
+  - {id: q11, number: 11, topic: Feeling purposeful, subscale: purpose_in_life}
+  - {id: q12, number: 12, topic: Self-confidence and positivity, subscale: self_acceptance}
+  - {id: q13, number: 13, topic: Concern about others' judgement, subscale: autonomy, reversed: true}
+  - {id: q14, number: 14, topic: Not belonging locally, subscale: environmental_mastery, reversed: true}
+  - {id: q15, number: 15, topic: Lack of personal progress, subscale: personal_growth, reversed: true}
+  - {id: q16, number: 16, topic: Shortage of people to confide in, subscale: positive_relations, reversed: true}
+  - {id: q17, number: 17, topic: Routine seems meaningless, subscale: purpose_in_life, reversed: true}
+  - {id: q18, number: 18, topic: Others seem better off, subscale: self_acceptance, reversed: true}
+  - {id: q19, number: 19, topic: Swayed by forceful people, subscale: autonomy, reversed: true}
+  - {id: q20, number: 20, topic: Handling obligations well, subscale: environmental_mastery}
+  - {id: q21, number: 21, topic: Sense of growth so far, subscale: personal_growth}
+  - {id: q22, number: 22, topic: Rewarding talks with close people, subscale: positive_relations}
+  - {id: q23, number: 23, topic: Unclear aims, subscale: purpose_in_life, reversed: true}
+  - {id: q24, number: 24, topic: Fondness for own character, subscale: self_acceptance}
+  - {id: q25, number: 25, topic: Trusting own judgement, subscale: autonomy}
+  - {id: q26, number: 26, topic: Too much to handle, subscale: environmental_mastery, reversed: true}
+  - {id: q27, number: 27, topic: Dislike of change, subscale: personal_growth, reversed: true}
+  - {id: q28, number: 28, topic: Reputation for generosity, subscale: positive_relations}
+  - {id: q29, number: 29, topic: Enthusiasm for planning ahead, subscale: purpose_in_life}
+  - {id: q30, number: 30, topic: Regret about life results, subscale: self_acceptance, reversed: true}
+  - {id: q31, number: 31, topic: Holding back in debates, subscale: autonomy, reversed: true}
+  - {id: q32, number: 32, topic: Trouble shaping own life, subscale: environmental_mastery, reversed: true}
+  - {id: q33, number: 33, topic: Ongoing learning, subscale: personal_growth}
+  - {id: q34, number: 34, topic: Few deep bonds, subscale: positive_relations, reversed: true}
+  - {id: q35, number: 35, topic: "Having aims, not drifting", subscale: purpose_in_life}
+  - {id: q36, number: 36, topic: Lower self-regard than peers, subscale: self_acceptance, reversed: true}
+  - {id: q37, number: 37, topic: Using personal standards, subscale: autonomy}
+  - {id: q38, number: 38, topic: Suitable living arrangements, subscale: environmental_mastery}
+  - {id: q39, number: 39, topic: No longer seeking change, subscale: personal_growth, reversed: true}
+  - {id: q40, number: 40, topic: Reliable friendships, subscale: positive_relations}
+  - {id: q41, number: 41, topic: Sense that life's work is finished, subscale: purpose_in_life, reversed: true}
+  - {id: q42, number: 42, topic: Favourable comparison with peers, subscale: self_acceptance}
+
+scores:
+  - key: autonomy
+    name: Autonomy
+    meaning: "7 to 42. Higher is better."
+    subscale: autonomy
+    lowest: 7
+    highest: 42
+  - key: environmental_mastery
+    name: Environmental mastery
+    meaning: "7 to 42. Higher is better."
+    subscale: environmental_mastery
+    lowest: 7
+    highest: 42
+  - key: personal_growth
+    name: Personal growth
+    meaning: "7 to 42. Higher is better."
+    subscale: personal_growth
+    lowest: 7
+    highest: 42
+  - key: positive_relations
+    name: Positive relations
+    meaning: "7 to 42. Higher is better."
+    subscale: positive_relations
+    lowest: 7
+    highest: 42
+  - key: purpose_in_life
+    name: Purpose in life
+    meaning: "7 to 42. Higher is better."
+    subscale: purpose_in_life
+    lowest: 7
+    highest: 42
+  - key: self_acceptance
+    name: Self acceptance
+    meaning: "7 to 42. Higher is better."
+    subscale: self_acceptance
+    lowest: 7
+    highest: 42

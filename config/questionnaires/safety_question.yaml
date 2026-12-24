@@ -1,0 +1,20 @@
+# Safety question (M11, S1). It has no score and the answer is never stored (D-41). It is always asked. Clinical
+# sign-off is required (L-4).
+id: safety_question
+version: "1"
+status: draft
+title: One important question
+instruction: >-
+  Take your time. There is no right or wrong answer.
+recall: The past two weeks
+evidence: []
+licence: >-
+  Alice's own question. Draft wording from the specification.
+
+scale:
+  type: yes_no
+
+items:
+  - {id: q1, number: 1, topic: Safety, text: "In the past two weeks, have you had thoughts of harming yourself, or that you'd be better off not here?"}
+
+scores: []

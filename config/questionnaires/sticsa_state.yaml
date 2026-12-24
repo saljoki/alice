@@ -1,0 +1,62 @@
+# STICSA, state form (M04). No item is reversed: every item describes a symptom.
+id: sticsa_state
+version: "1"
+status: draft
+title: Right now
+instruction: >-
+  Answer for this moment, not for a typical day.
+recall: Right now
+evidence: [E02]
+licence: >-
+  Copyrighted by its authors. Written permission is needed (L-3). The wording is loaded from outside the
+  repository.
+
+scale:
+  type: choice
+  options:
+    - {value: 1, label: Not at all}
+    - {value: 2, label: A little}
+    - {value: 3, label: Moderately}
+    - {value: 4, label: Very much so}
+
+items:
+  - {id: q1, number: 1, topic: Racing heart, subscale: somatic}
+  - {id: q2, number: 2, topic: Bodily tightness, subscale: somatic}
+  - {id: q3, number: 3, topic: Painful worry about difficulties, subscale: cognitive}
+  - {id: q4, number: 4, topic: Fear of social judgement, subscale: cognitive}
+  - {id: q5, number: 5, topic: Slow decision-making, subscale: cognitive}
+  - {id: q6, number: 6, topic: Light-headedness sensation, subscale: somatic}
+  - {id: q7, number: 7, topic: Lack of bodily strength, subscale: somatic}
+  - {id: q8, number: 8, topic: Tremor in the body, subscale: somatic}
+  - {id: q9, number: 9, topic: Negative mental pictures of what's ahead, subscale: cognitive}
+  - {id: q10, number: 10, topic: Persistent unwanted thinking, subscale: cognitive}
+  - {id: q11, number: 11, topic: "Forgetfulness, memory problems", subscale: cognitive}
+  - {id: q12, number: 12, topic: "Flushing, facial heat", subscale: somatic}
+  - {id: q13, number: 13, topic: Catastrophic expectations, subscale: cognitive}
+  - {id: q14, number: 14, topic: Rigidity in the limbs, subscale: somatic}
+  - {id: q15, number: 15, topic: Throat discomfort, subscale: somatic}
+  - {id: q16, number: 16, topic: Distraction as avoidance, subscale: cognitive}
+  - {id: q17, number: 17, topic: Poor focus, subscale: cognitive}
+  - {id: q18, number: 18, topic: Altered breathing, subscale: somatic}
+  - {id: q19, number: 19, topic: Doubts about mastering one's thinking, subscale: cognitive}
+  - {id: q20, number: 20, topic: Nervous stomach, subscale: somatic}
+  - {id: q21, number: 21, topic: Perspiring hands, subscale: somatic}
+
+scores:
+  - key: sticsa_state
+    name: "Anxiety, at the moment"
+    meaning: "21 to 84. Higher means more anxiety."
+    lowest: 21
+    highest: 84
+  - key: sticsa_state_cognitive
+    name: Of which thoughts
+    meaning: "10 to 40. Higher means more anxiety."
+    subscale: cognitive
+    lowest: 10
+    highest: 40
+  - key: sticsa_state_somatic
+    name: Of which body
+    meaning: "11 to 44. Higher means more anxiety."
+    subscale: somatic
+    lowest: 11
+    highest: 44
