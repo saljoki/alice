@@ -16,6 +16,7 @@ public class MySqlTestConfiguration {
     MySQLContainer mysql() {
         return new MySQLContainer("mysql:8.4")
                 .withTmpFs(Map.of("/var/lib/mysql", "rw"))
+                .withCommand("--performance-schema=OFF", "--innodb-buffer-pool-size=64M", "--disable-log-bin")
                 .withCopyFileToContainer(
                         MountableFile.forClasspathResource("mysql/schemas-and-users.sql"),
                         "/docker-entrypoint-initdb.d/schemas-and-users.sql");

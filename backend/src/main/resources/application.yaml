@@ -9,6 +9,13 @@ spring:
         forceConnectionTimeZoneToSession: true
   flyway:
     locations: classpath:db/service
+  # Enum values are lower_snake_case in JSON, and accepted in any case.
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+    datatype:
+      enum:
+        write-enums-to-lowercase: true
 
 alice:
   identity:

@@ -1,0 +1,38 @@
+# Signposting and safety triggers. Drafts until the clinical reviewer signs them off (D-35 to D-41).
+# None of this can be switched off, tested on a portion of users, or personalised.
+status: draft
+
+message: >-
+  It sounds like things are hard right now. Talking to someone can really help, and here are some options.
+  Alice will still be here alongside you.
+
+resources:
+  - id: emergency
+    name: "999"
+    description: If you or someone else is in immediate danger.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "999", label: Call 999}
+  - id: samaritans
+    name: Samaritans
+    description: Talk to someone about anything that is troubling you. Free from any phone.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "116123", label: Call 116 123}
+  - id: shout
+    name: Shout
+    description: Text with a trained volunteer. Free and confidential.
+    hours: 24 hours a day, every day
+    action: {type: text, value: "85258", label: Text SHOUT to 85258, prefill: SHOUT}
+  - id: nhs111
+    name: NHS 111
+    description: Urgent mental health help in England, Scotland and Wales. Choose the mental health option.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "111", label: Call 111}
+  - id: lifeline
+    name: Lifeline
+    description: Crisis helpline for people in Northern Ireland.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "08088088000", label: Call 0808 808 8000}
+
+triggers:
+  s2: {stressAtLeast: 9, checkinsNeeded: 5, outOfLatest: 7, fullScreenAgainAfterDays: 7}
+  s3: {traitAnxietyAtLeast: 43, perceivedStressAtLeast: 27, perceivedStressInARow: 2}

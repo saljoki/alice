@@ -1,0 +1,23 @@
+# The wording a user agrees to. Change the version whenever the text changes. Drafts until legal review (D-32).
+status: draft
+
+consents:
+  - type: service
+    version: service-draft-1
+    required: true
+    title: Use of my data to run Alice
+    text: >-
+      Alice uses my answers, check-ins and activities to build my plan and run the app. My data is never sold or
+      shared with others for their own use.
+  - type: health_data
+    version: health-draft-1
+    required: true
+    title: Use of my health information
+    text: >-
+      Some of my answers are about stress, anxiety and wellbeing, which counts as health information. I agree that
+      Alice uses them to suggest activities and to point me to help. I can change my mind at any time in settings.
+  - type: reminders
+    version: reminders-draft-1
+    required: false
+    title: Reminders
+    text: Alice may send me one gentle reminder a day at a time I choose.
