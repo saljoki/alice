@@ -1,0 +1,73 @@
+package app.alice.architecture;
+
+import com.tngtech.archunit.core.domain.Dependency;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMember;
+import com.tngtech.archunit.core.domain.properties.HasName;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+
+/**
+ * The rules between modules. A module is a package directly under the root. Other modules may use the types in that
+ * package, but nothing in a package below it.
+ */
+final class ModuleRules {
+
+    private ModuleRules() {
+    }
+
+    static ArchRule modulesUseOnlyEachOthersPublicTypes(String root) {
+        return classes().that().resideInAPackage(root + "..").should(new ArchCondition<>("not reach into another module") {
+            @Override
+            public void check(JavaClass origin, ConditionEvents events) {
+                for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
+                    JavaClass target = dependency.getTargetClass().getBaseComponentType();
+                    if (isInsideAModule(root, target) && !moduleOf(root, origin).equals(moduleOf(root, target))) {
+                        events.add(SimpleConditionEvent.violated(origin, dependency.getDescription()));
+                    }
+                }
+            }
+        });
+    }
+
+    static ArchRule modulesHaveNoCycles(String root) {
+        return slices().matching(root + ".(*)..").should().beFreeOfCycles();
+    }
+
+    /** Covers the public types of identity too, so that it can't offer an email address to other modules. */
+    static ArchRule onlyIdentityHandlesEmail(String root) {
+        return classes().that().resideInAPackage(root + "..").and().resideOutsideOfPackage(root + ".identity.*..")
+                .should(new ArchCondition<>("not declare anything named after an email address") {
+                    @Override
+                    public void check(JavaClass type, ConditionEvents events) {
+                        rejectEmailName(type, type.getSimpleName(), events);
+                        for (JavaMember member : type.getMembers()) {
+                            rejectEmailName(member, member.getName(), events);
+                        }
+                    }
+                });
+    }
+
+    private static <T extends HasName.AndFullName> void rejectEmailName(T named, String name, ConditionEvents events) {
+        if (name.toLowerCase().replace("_", "").contains("email")) {
+            events.add(SimpleConditionEvent.violated(named, named.getFullName() + " is outside identity's own code"));
+        }
+    }
+
+    private static boolean isInsideAModule(String root, JavaClass type) {
+        return type.getPackageName().startsWith(root + ".") && !type.getPackageName().equals(root + "." + moduleOf(root, type));
+    }
+
+    private static String moduleOf(String root, JavaClass type) {
+        String packageName = type.getPackageName();
+        if (!packageName.startsWith(root + ".")) {
+            return "";
+        }
+        return packageName.substring(root.length() + 1).split("\\.")[0];
+    }
+}

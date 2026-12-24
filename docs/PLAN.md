@@ -75,11 +75,13 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 
 **Exit:** a build on a real iPhone and Android phone calls the staging API, and the spike confirms the client framework.
 
+**Done:** M0-1, M0-2.
+
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|
 | M0-1 | Monorepo and CI: `backend/`, `app/`, `config/`, `infra/` | Every pull request builds and tests the backend, validates the config and scans for secrets. App builds join in M0-4 | S | — | — |
 | M0-2 | Backend skeleton: modules, `identity` and `service` schemas, Flyway | ArchUnit fails the build if a module reaches into another, or if anything outside `identity` reads an email. Tests run on real MySQL | M | M0-1 | — |
-| M0-3 | Infrastructure as code: staging and production, Cloud Run, Cloud SQL, storage, secrets, scheduler, all in London | Staging deploys from the main branch. Nobody has standing access to production data, and emergency access is logged. Backups expire within 35 days | L | M0-1 | L-1 |
+| M0-3 | Infrastructure as code: staging and production, Cloud Run, Cloud SQL, storage, secrets, scheduler, all in London | Staging deploys from the main branch. A check on staging proves that neither database user can read the other schema (see D-15). Nobody has standing access to production data, and emergency access is logged. Backups expire within 35 days | L | M0-1 | L-1 |
 | M0-4 | App skeleton: navigation, theme tokens, API client generated from OpenAPI | Installs on both platforms and shows data from staging. CI compiles iOS, Android and web | M | M0-2, M0-3, M0-5 | — |
 | M0-5 | **Client spike, go or no-go. Do this first.** Throwaway code on real phones | Proven: offline check-in opened from a reminder, audio with the screen locked, an encrypted database kept out of cloud backup, a 21-item questionnaire with VoiceOver and TalkBack, and the web build. Result recorded in D-10 | M | — | — |
 | M0-6 | Config module: measures, thresholds, safety, tone, catalogue as YAML with a schema and one release ID | R1 values transcribed from the spreadsheet, validated in CI, and shown as a readable table for science | L | M0-2 | — |

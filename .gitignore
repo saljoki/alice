@@ -1,0 +1,16 @@
+# Build output
+target/
+node_modules/
+dist/
+.expo/
+
+# Local settings and secrets
+.env
+.env.*
+*.local.yaml
+
+# Editors and operating systems
+.idea/
+*.iml
+.vscode/
+.DS_Store

@@ -1,0 +1,10 @@
+# Checks syntax and duplicate keys. The style rules that only cause noise are off.
+extends: default
+ignore-from-file: .gitignore
+rules:
+  document-start: disable
+  line-length: disable
+  comments:
+    min-spaces-from-content: 1
+  truthy:
+    check-keys: false
