@@ -1,0 +1,47 @@
+# Which tone suits whom (R18, tone rules T01 to T25, D-56) and the words no interface text may contain.
+# All of it is an educated guess until engagement data says more.
+status: draft
+evidence: [E03, E04, E05, E24]
+
+# Each style belongs to one dimension (see ToneProfile). Between the two limits nothing applies and the text is neutral.
+rules:
+  - {id: T01, score: conscientiousness, atLeast: 15, style: structured}
+  - {id: T02, score: conscientiousness, atMost: 9, style: understanding}
+  - {id: T03, score: neuroticism, atLeast: 15, style: reassuring}
+  - {id: T04, score: extraversion, atLeast: 15, style: lively}
+  - {id: T05, score: extraversion, atMost: 9, style: quiet}
+  - {id: T06, score: openness, atLeast: 15, style: explaining}
+  - {id: T07, score: openness, atMost: 9, style: practical}
+  - {id: T08, score: agreeableness, atLeast: 15, style: together}
+  - {id: T09, score: agreeableness, atMost: 9, style: you_decide}
+  - {id: T14, score: autonomy, atMost: 21, style: one_suggestion}
+  - {id: T15, score: autonomy, atLeast: 35, style: options}
+  - {id: T16, score: environmental_mastery, atMost: 21, style: small_steps}
+  - {id: T17, score: environmental_mastery, atLeast: 35, style: whole_week}
+  - {id: T18, score: personal_growth, atMost: 21, style: small_wins}
+  - {id: T19, score: personal_growth, atLeast: 35, style: learning}
+  - {id: T20, score: positive_relations, atMost: 21, style: welcoming}
+  - {id: T21, score: positive_relations, atLeast: 35, style: sharing}
+  - {id: T22, score: purpose_in_life, atMost: 21, style: what_matters}
+  - {id: T24, score: self_acceptance, atMost: 21, style: self_kind}
+  - {id: T25, score: self_acceptance, atLeast: 35, style: direct_feedback}
+
+# Off in this release (D-56), so everyone gets T12: no comparison. Each MCOI subscale runs from 3 to 18, so its top
+# third starts at 13.
+switchedOff:
+  - {id: T10, score: hypercompetitive, atLeast: 13, style: comparison}
+  - {id: T11, score: self_developmental, atLeast: 13, style: personal_best}
+  - {id: T23, score: purpose_in_life, atLeast: 35, style: own_goals}
+
+# No text in texts.yaml may contain these (technical specification 10.2). Whole words, in any case. A star stands for
+# any ending. The final list is TBD-DES-03.
+bannedWords:
+  clinical: [disorder*, symptom*, patient, patients, treat, treated, treats, treatment*, therap*, diagnos*, clinical*, illness*,
+             depress*, anxi*, mental health,
+             medical*, medicat*, cure*, healing, at risk, screening]
+  traits: [neurotic*, conscientious*, extrover*, extraver*, introver*, agreeable*, openness, personality, trait*,
+           competitive*, lonely, loneliness, score*, percentile*, profile*, your type]
+  failure: [fail*, missed, behind, lazy, should have, must, give up, gave up, broke your, streak*, disappoint*, only managed]
+  urgency: [urgent*, hurry, act now, start now, last chance, don't miss, immediately, right now, asap, deadline*]
+  # Nobody is assumed to have friends or family, and there are no groups in this release (D-56).
+  assumptions: [friend, friends, family, partner, group*, leaderboard*, rank*, compet*]

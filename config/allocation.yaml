@@ -1,0 +1,109 @@
+# Thresholds and mappings of the allocation rules R01 to R13 and R17, R19 to R23. R18 (tone) is in tone.yaml.
+# The shape of each rule is Java: AllocationRules (D-16). Every value is a starting estimate (E11) until science signs
+# it off. "At least" and "at most" include the number itself.
+# R05, R06, R10, R11 and R23 have no evidence ID in the specification. An empty list means exactly that.
+
+needBand:                      # R01, R02, R03
+  status: draft
+  evidence: [E01, E02, E10]
+  moderatePerceivedStressAtLeast: 14
+  elevatedPerceivedStressAtLeast: 27
+  elevatedStateAnxietyAtLeast: 44
+
+structureFit:                  # R04. Also needs the user's own yes to following a plan. R05 and R06 build on it
+  status: draft
+  evidence: [E03]
+  conscientiousnessAtLeast: 15
+
+gentlerPace:                   # R07
+  status: draft
+  evidence: [E03, E09]
+  neuroticismAtLeast: 15
+  traitAnxietyAtLeast: 40
+
+focusArea:                     # R08, R09. R10: Calm when neither applies
+  status: draft
+  evidence: [E04, E07, E08]
+  moveActiveDaysAtMost: 1
+  connectLonelinessAtLeast: 6
+  connectPositiveRelationsAtMost: 21
+
+addOn:                         # R11, R22
+  status: draft
+  evidence: [E29, E34]
+  lifeAreaAtLeast: 7
+  standard: {sessionsPerWeek: 2, weeks: 4}
+  gentler: {sessionsPerWeek: 1, weeks: 8}
+
+reallocation:                  # R12
+  status: draft
+  evidence: [E01]
+  perceivedStressChangeAtLeast: 5
+  dailyStressChangeAtLeast: 2.0
+  dailyStressDays: 14
+  waitDaysAfterDecline: 28     # D-53
+
+startToRun:                    # R13. Worked out and logged, not offered before R4
+  status: draft
+  evidence: [E13, E14]
+  walkBmiAtLeast: 30
+  walkFitnessAtMost: 2
+  shortDistanceFitnessAtMost: 4
+  shortDistanceActiveDaysAtMost: 1
+  daysPerWeekAtLeast: 3        # R23: fewer days means Just walk instead
+  minutesPerDayAtLeast: 30     # DECISIONS section 4
+
+journalling:                   # R17, with the tie rule in D-51
+  status: draft
+  evidence: [E20, E22, E23]
+  expressiveOpennessAtLeast: 15
+  expressiveNeuroticismAtMost: 14
+  gratitudeNeuroticismAtLeast: 15
+  gratitudePositiveRelationsAtMost: 21
+  gratitudeSelfAcceptanceAtMost: 21
+  bestSelfPurposeAtMost: 21
+  bestSelfGrowthAtMost: 21
+  bestSelfFavouredConscientiousnessAtLeast: 15
+  briefConscientiousnessAtMost: 9
+  briefOpennessAtMost: 9
+
+breathing:                     # D-50 and the catalogue's rules for CAL-03 to CAL-05
+  status: draft
+  evidence: [E17, E18]
+  boxStateAnxietyAtLeast: 44
+  boxTraitAnxietyAtLeast: 40
+  resonanceFitnessAtMost: 3
+
+imagery:                       # R19. Without an answer, no imagery (D-43)
+  status: draft
+  evidence: [E06, E28]
+  imageryAtLeast: 33
+
+chairMovement:                 # R20
+  status: draft
+  evidence: [E25]
+  fitnessAtMost: 3
+  bmiAtLeast: 30
+
+shorterMeditations:            # R21, D-70
+  status: draft
+  evidence: [E09, E27]
+  traitAnxietyAtLeast: 40
+
+timeCommitment:                # R23, and D-46 for the Flexible Plan
+  status: draft
+  evidence: []
+  flexibleSessionsAtMost: 3
+  calmStandardSessions: 5
+  calmGentlerSessions: 3       # also the fewest sessions a week in the Calm Programme
+  gentlerDaysAtMost: 3
+  shortestVersionsBelowMinutes: 20
+  extendedPracticeMinutesAtLeast: 45
+  whenNotGiven: {daysPerWeek: 3, minutesPerDay: 15}  # only if the questionnaires were finished without this answer
+
+catalogueConditions:           # Named in the catalogue's "Recommended for" column and not set by a rule above
+  status: draft
+  evidence: [E03, E04, E17, E19]
+  lowConscientiousnessAtMost: 9
+  lowSelfAcceptanceAtMost: 21
+  highDailyStressAtLeast: 7.0  # the specification gives no number for "high daily stress". Average of the last 14 days
