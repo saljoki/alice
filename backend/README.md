@@ -18,7 +18,15 @@ Start it locally on port 8080 with a throwaway database:
 ./mvnw spring-boot:test-run
 ```
 
-`http://localhost:8080/actuator/health` then answers `UP`. The database is empty again after each restart.
+`http://localhost:8080/actuator/health` then answers `UP`. The database is empty again after each restart. Emails aren't sent: read them, with the sign-in codes, at `http://localhost:8080/local/emails`.
+
+Production also needs these settings and doesn't start without them:
+
+| Setting | What it is |
+|---|---|
+| `SPRING_MAIL_HOST` (and `_PORT`, `_USERNAME`, `_PASSWORD`) | The SMTP server of the email provider (D-25) |
+| `ALICE_IDENTITY_MAILFROM` | The sender's address |
+| `ALICE_IDENTITY_SECRET` | At least 32 random characters. Changing it only cancels the codes sent in the last 10 minutes and restarts the rate limits |
 
 ## Modules
 
@@ -35,13 +43,13 @@ A module is a package directly under `app.alice`.
 |---|---|---|
 | `identity` | Email address, sign-in, consent records | Exists |
 | `config` | Loading the YAML values and their release ID | M0-6 |
-| `safety` | Safety events, S3, the nightly S2 check, help resources | M0-8 |
+| `safety` | Triggers S1 to S4, safety events, help resources | M0-8 |
 | `account` | Account status, time zone, deletion | M1-1 |
-| `checkin` | Daily check-ins and SOS uses | M1-5 |
+| `checkin` | Daily check-ins | M1-5 |
 | `analytics` | First-party events | M1-10 |
 | `assessment` | Questionnaires and scoring | M2-1 |
 | `allocation` | The allocation rules and their decision log | M2-6 |
-| `plan` | Catalogue, weekly plan, ratings | M3-1 |
+| `plan` | Catalogue, weekly plan, ratings and SOS uses | M3-1 |
 
 ## Databases
 

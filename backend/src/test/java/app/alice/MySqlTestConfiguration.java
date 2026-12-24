@@ -31,6 +31,8 @@ public class MySqlTestConfiguration {
             registry.add("alice.identity.datasource.url", () -> url(mysql, "identity"));
             registry.add("alice.identity.datasource.username", () -> "identity_app");
             registry.add("alice.identity.datasource.password", () -> "test-only");
+            registry.add("alice.release.allow-draft", () -> true);
+            registry.add("alice.analytics.strict", () -> true);
         };
     }
 
