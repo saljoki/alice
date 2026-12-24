@@ -16,7 +16,8 @@ import org.springframework.jdbc.support.JdbcTransactionManager;
  * Second database, with its own user and its own migrations.
  *
  * <p>Spring Boot configures the service database from {@code spring.datasource}. {@code defaultCandidate = false}
- * keeps that in place and hides these beans from every injection point without {@link IdentityDb}.
+ * keeps that in place, and means that injecting a database bean by type alone gives the service one. Asking for one of
+ * these beans by name would still work anywhere, so an architecture rule forbids that outside identity.
  */
 @Configuration(proxyBeanMethods = false)
 class IdentityDatabaseConfig {

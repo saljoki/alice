@@ -1,5 +1,8 @@
 package app.alice.architecture;
 
+import java.lang.reflect.Executable;
+import java.lang.reflect.Parameter;
+
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMember;
@@ -8,8 +11,11 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /**
@@ -39,15 +45,32 @@ final class ModuleRules {
         return slices().matching(root + ".(*)..").should().beFreeOfCycles();
     }
 
-    /** Covers the public types of identity too, so that it can't offer an email address to other modules. */
+    /**
+     * Spring hands out identity's database beans to anyone who asks for them by name. Outside identity, nothing needs
+     * to choose a bean that way yet. Narrow this rule if that changes.
+     */
+    static ArchRule onlyIdentityChoosesBeansByName(String root) {
+        return noClasses().that().resideInAPackage(root + "..").and().resideOutsideOfPackage(root + ".identity..")
+                .should().dependOnClassesThat().belongToAnyOf(Qualifier.class, Resource.class);
+    }
+
+    /**
+     * Checks the names of types, fields, methods and parameters. Covers the public types of identity too, so that it
+     * can't offer an email address to other modules.
+     */
     static ArchRule onlyIdentityHandlesEmail(String root) {
         return classes().that().resideInAPackage(root + "..").and().resideOutsideOfPackage(root + ".identity.*..")
                 .should(new ArchCondition<>("not declare anything named after an email address") {
                     @Override
                     public void check(JavaClass type, ConditionEvents events) {
                         rejectEmailName(type, type.getSimpleName(), events);
-                        for (JavaMember member : type.getMembers()) {
+                        for (JavaMember member : type.getAllMembers()) {
                             rejectEmailName(member, member.getName(), events);
+                            if (member.reflect() instanceof Executable executable) {
+                                for (Parameter parameter : executable.getParameters()) {
+                                    rejectEmailName(member, parameter.getName(), events);
+                                }
+                            }
                         }
                     }
                 });

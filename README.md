@@ -6,7 +6,7 @@ A wellbeing app for the UK: short questionnaires, a daily check-in, SOS breathin
 |---|---|
 | [`backend/`](backend/README.md) | Spring Boot application |
 | [`app/`](app/README.md) | iOS, Android and web client. Starts with M0-4 |
-| [`config/`](config/README.md) | Thresholds, rules, safety values, catalogue and texts. Starts with M0-6 |
+| [`config/`](config/README.md) | Thresholds, mappings, safety values, catalogue and texts. Starts with M0-6 |
 | [`infra/`](infra/README.md) | Google Cloud set-up. Starts with M0-3 |
 | [`docs/`](docs/PLAN.md) | [Plan](docs/PLAN.md), [decisions](docs/DECISIONS.md), [open questions](docs/QUESTIONS.md) and the [original specification](docs/spec) |
 

@@ -26,9 +26,10 @@ A module is a package directly under `app.alice`.
 
 - Other modules may use the types in that package. Everything below it, such as `identity.internal`, is private.
 - Modules may not depend on each other in a circle.
-- Only `identity` handles email addresses. Nothing else may even be named after one, including the types `identity` offers to other modules.
+- Only `identity` handles email addresses. Outside its private code, no type, field, method or parameter may even be named after one.
+- Only `identity` may ask Spring for a bean by name (`@Qualifier`, `@Resource`), because that is how its database could be reached.
 
-`ModuleBoundaryTest` fails the build when one of these is broken. The email rule goes by name, so `identity` could still hand out an address under another name. Reviewers have to catch that. Reading it straight from the database is blocked by the grants below.
+`ModuleBoundaryTest` fails the build when one of these is broken. Reviewers still have to catch two things: `identity` handing out an address under another name, and `getBean("identityJdbcClient")` outside `identity`.
 
 | Module | Owns | Starts with |
 |---|---|---|

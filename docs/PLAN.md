@@ -75,7 +75,7 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 
 **Exit:** a build on a real iPhone and Android phone calls the staging API, and the spike confirms the client framework.
 
-**Done:** M0-1, M0-2.
+**Built:** M0-1, M0-2. They count as done once their first pull request is green.
 
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|

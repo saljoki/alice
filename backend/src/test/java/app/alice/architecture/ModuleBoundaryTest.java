@@ -24,6 +24,7 @@ class ModuleBoundaryTest {
         ModuleRules.modulesUseOnlyEachOthersPublicTypes(ALICE).check(alice);
         ModuleRules.modulesHaveNoCycles(ALICE).check(alice);
         ModuleRules.onlyIdentityHandlesEmail(ALICE).check(alice);
+        ModuleRules.onlyIdentityChoosesBeansByName(ALICE).check(alice);
     }
 
     @Test
@@ -49,7 +50,18 @@ class ModuleBoundaryTest {
         assertThat(violations(ModuleRules.onlyIdentityHandlesEmail(root), root))
                 .anyMatch(violation -> violation.contains("IdentityApi.emailOf"))
                 .anyMatch(violation -> violation.contains("PlanReminder.user_email"))
+                .anyMatch(violation -> violation.contains("PlanReminder.sendTo"))
+                .anyMatch(violation -> violation.contains("HasEmail.email"))
                 .noneMatch(violation -> violation.contains("StoredIdentity"));
+    }
+
+    @Test
+    void askingForABeanByNameOutsideIdentityIsCaught() {
+        String root = FIXTURES + "beanname";
+
+        assertThat(violations(ModuleRules.onlyIdentityChoosesBeansByName(root), root))
+                .anyMatch(violation -> violation.contains("AsksByName.field"))
+                .anyMatch(violation -> violation.contains("AsksByName.<init>"));
     }
 
     private static List<String> violations(ArchRule rule, String root) {

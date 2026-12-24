@@ -7,7 +7,7 @@ dist/
 # Local settings and secrets
 .env
 .env.*
-*.local.yaml
+application-local.*
 
 # Editors and operating systems
 .idea/

@@ -16,12 +16,15 @@ class HealthEndpointTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness"})
-    void reportsUpAndNothingElse(String path) {
-        assertThat(mvc.get().uri(path)).hasStatusOk().bodyJson().extractingPath("$.status").isEqualTo("UP");
+    void reportsUpWithoutDetails(String path) {
+        assertThat(mvc.get().uri(path)).hasStatusOk().bodyJson()
+                .doesNotHavePath("$.components")
+                .extractingPath("$.status").isEqualTo("UP");
     }
 
     @Test
     void otherActuatorEndpointsAreNotExposed() {
-        assertThat(mvc.get().uri("/actuator/env")).hasStatus(404);
+        assertThat(mvc.get().uri("/actuator")).hasStatusOk().bodyJson()
+                .extractingPath("$._links").asMap().containsOnlyKeys("self", "health", "health-path");
     }
 }

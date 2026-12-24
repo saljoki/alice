@@ -52,6 +52,7 @@ class IdentityDatabaseTest {
     void withoutAQualifierEverythingUsesTheServiceDatabase() {
         assertThat(service.sql("SELECT DATABASE()").query(String.class).single()).isEqualTo("service");
         assertThat(context.getBean(PlatformTransactionManager.class)).isNotSameAs(identityTransactions);
+        assertThat(identityTransactions.getDataSource()).isSameAs(context.getBean("identityDataSource"));
     }
 
     @Test
