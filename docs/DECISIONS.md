@@ -1,6 +1,6 @@
 # Decisions and working defaults
 
-Based on Technical Specification v0.1 (`Alice_TechSpecs.docx`) and its companion spreadsheet (`Alice_MegaMega.xlsx`), reviewed 24 December 2026. The rule, activity and trigger IDs used here come from those two files. [PLAN.md](PLAN.md#ids) has a short key.
+Based on Technical Specification v0.1 ([`Alice_TechSpecs.docx`](spec/Alice_TechSpecs.docx)) and its companion spreadsheet ([`Alice_MegaMega.xlsx`](spec/Alice_MegaMega.xlsx)), reviewed 24 December 2026. The rule, activity and trigger IDs used here come from those two files. [PLAN.md](PLAN.md#ids) has a short key.
 The work items are in the same plan. Questions that need someone else's answer are in [QUESTIONS.md](QUESTIONS.md).
 
 A **default** is what we build unless someone objects. It fills a point the spec leaves open or states two ways. "Confirm" names who must agree, and by when it matters. **Science** means Eva Feredoes, the author of the spec.

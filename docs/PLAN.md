@@ -1,6 +1,6 @@
 # Alice: build plan
 
-Based on Technical Specification v0.1 (`Alice_TechSpecs.docx`) and its companion spreadsheet (`Alice_MegaMega.xlsx`), reviewed 24 December 2026. Neither file is in this repo yet (M0-6 needs them).
+Based on Technical Specification v0.1 ([`Alice_TechSpecs.docx`](spec/Alice_TechSpecs.docx)) and its companion spreadsheet ([`Alice_MegaMega.xlsx`](spec/Alice_MegaMega.xlsx)), reviewed 24 December 2026. M0-6 copies the values from the spreadsheet into the repo; after that, the repo holds the live values (D-17).
 [DECISIONS.md](DECISIONS.md) holds the choices behind this plan (D-nn). [QUESTIONS.md](QUESTIONS.md) holds the 12 open questions (Qn).
 
 ## In short
