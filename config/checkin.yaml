@@ -1,0 +1,7 @@
+# Daily check-in (D-60).
+status: draft
+
+# A check-in made offline can still arrive this many days after its own day.
+lateSyncDays: 14
+# A device's clock may be this much ahead of midnight: its check-in for the new day is then already accepted.
+clockToleranceMinutes: 5

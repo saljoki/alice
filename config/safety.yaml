@@ -33,6 +33,18 @@ resources:
     hours: 24 hours a day, every day
     action: {type: call, value: "08088088000", label: Call 0808 808 8000}
 
+# How long clients may reuse the list before asking again. Kept short so that a corrected number reaches everyone (D-67).
+cacheMinutes: 10
+
+# SafetyFile holds the bounds these values must stay within. The application doesn't start outside them.
 triggers:
   s2: {stressAtLeast: 9, checkinsNeeded: 5, outOfLatest: 7, fullScreenAgainAfterDays: 7}
-  s3: {traitAnxietyAtLeast: 43, perceivedStressAtLeast: 27, perceivedStressInARow: 2}
+  # The help card stays on Home for this long after S3: until the next perceived stress questionnaire (D-52).
+  s3: {traitAnxietyAtLeast: 43, perceivedStressAtLeast: 27, perceivedStressInARow: 2, cardForDays: 28}
+
+# Shown next to each safety event in a user's own data export (D-64).
+explanations:
+  s1: You answered yes to the safety question, so Alice showed you where to find support.
+  s2: Your stress was very high in most of your recent check-ins, so Alice showed you where to find support.
+  s3: A questionnaire pointed to a high level of stress or anxiety, so Alice showed you where to find support.
+  s4: You opened the help screen.
