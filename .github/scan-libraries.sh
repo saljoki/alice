@@ -2,7 +2,7 @@
 # Looks up our libraries in the public list of known vulnerabilities (osv.dev): the Java libraries we ship, in the versions
 # Maven picks, and all npm packages. Everything found is listed. The scan fails for
 # - a malicious package, and
-# - a library we ship with a severe vulnerability (7.0 or more of 10) that a newer version fixes.
+# - a library we ship with a severe vulnerability (7.0 or more of 10, or not rated yet) that a newer version fixes.
 # Exceptions are in osv-scanner.toml. Run this first, in backend/:
 #   ./mvnw org.cyclonedx:cyclonedx-maven-plugin:makeBom -DoutputFormat=json
 set -euo pipefail
@@ -32,11 +32,15 @@ echo '{"results":[{"packages":[{"package":{"name":"org.apache.logging.log4j:log4
 scan --format json --lockfile osv-scanner:backend/target/log4shell.json | jq --raw-output "$blocking" | grep CVE-2021-44228 > /dev/null \
   || { echo "The scan doesn't find Log4Shell in an old Log4j, so its results can't be trusted."; exit 1; }
 
-exceptions=$(grep -c '^\[\[' osv-scanner.toml || true)
-if [ "$(grep -c '^reason = ".' osv-scanner.toml)" != "$exceptions" ] || [ "$(grep -c '^effectiveUntil = 2' osv-scanner.toml)" != "$exceptions" ]; then
-  echo "Every exception in osv-scanner.toml needs a reason and an end date (effectiveUntil)."
-  exit 1
-fi
+# Read as TOML, so that an exception can't slip through because it is written in another way.
+python3 -c '
+import datetime, tomllib
+latest = str(datetime.date.today() + datetime.timedelta(days=92))
+for exceptions in tomllib.load(open("osv-scanner.toml", "rb")).values():
+    for exception in exceptions:
+        if not exception.get("reason") or str(exception.get("effectiveUntil", "never")) > latest:
+            raise SystemExit("Every exception in osv-scanner.toml needs a reason and an end date (effectiveUntil) within three months.")
+'
 
 set -- --config osv-scanner.toml --lockfile backend/target/bom.json --lockfile web/package-lock.json
 scan --format markdown "$@" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
