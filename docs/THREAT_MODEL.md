@@ -7,7 +7,7 @@ Who could harm the people who use Alice, how, what stops them today, and what is
 - **Nothing is deployed.** Everything below is about the app and its configuration. What hosting has to add is [listed at the end](#before-the-test).
 - **The most likely attacker is someone close:** a partner, a parent, a flatmate. Whoever can read the person's email can open the account (P-146), and a browser that was only closed stays signed in (P-147).
 - **A stranger got nowhere near anyone's data** in what we tried. But a few requests were enough to slow the app down, block it for everyone or end it. The ways we found are fixed (P-140, P-145).
-- **An approval doesn't notice a later change.** An approved text or threshold can be edited and still counts as approved (P-149).
+- **An approval doesn't notice a later change.** An approved text or threshold can be edited and still counts as approved (P-110, P-149).
 - **The law can open every door.** A court or the police may demand answers to the self-harm question, and nobody has decided yet how we answer (TM-18).
 
 ## The system
@@ -59,9 +59,9 @@ The numbers show who is in charge: the person, Google, the email provider, GitHu
 | TM-01 | **Has the unlocked phone or an open browser.** Reads, exports, deletes, takes over the account, or answers in the person's name | Export, deletion and a new email address need a sign-in from the last 10 minutes (`SignedIn`). Deleting, withdrawing consent and changing the address each send an email | `PrivacyApiTest`, `EmailChangeTest`, `AccountDeletionTest`, `LockedAccountTest`, tried | Everything on the screens can be read. Check-ins entered by someone else can keep help from opening. An export sends no email. There is no PIN and no button to leave the page quickly | Us: P-146, app lock with mobile |
 | TM-02 | **Can read the person's email,** also as an employer or university that runs the mailbox, or sees a code on the locked phone | Nothing. The mailbox is the key (D-19). "Sign out on all devices" ends their session, and a change of address tells the former one | `SignInTest`, `EmailChangeTest` | The person can't see where they are signed in. An account taken over by changing its address can't be given back | Us: P-146. Legal: DPIA |
 | TM-03 | **Wants to know whether someone has an account** | Known and unknown addresses go through the same steps (`SignIn`) and get the same answer | `SignInTest`, `EmailChangeTest`, tried | The limit on codes shows that somebody asked for one in the last 15 minutes (P-148). Emails and browser history name Alice | Us |
-| TM-04 | **Forces the person to delete or to hand over the export** | Deletion starts only after 28 days, and support can stop it until then ([runbook](RUNBOOK.md)) | `AccountDeletionTest`, tried | Support has no name and no mailbox yet (Q10, Q11). No software prevents a forced export. The help list has no service for domestic abuse | Owner. Clinical: the help list |
+| TM-04 | **Forces the person to delete or to hand over the export** | Deletion starts only after 28 days, and support can stop it until then ([runbook](RUNBOOK.md)) | `AccountDeletionTest`, tried | Support has no name and no mailbox yet (Q10, Q11). No software prevents a forced export. The help list has no service for domestic abuse (P-39) | Owner. Clinical: the help list |
 | TM-05 | **Uses a shared computer next** | Signing out ends the session on the server, empties every tab and makes it forget what it had loaded (`startSession`). Answers of the API are never stored (`no-store`, `sw.js`) | `account.spec.ts`, `activities.spec.ts`, `outbox.test.ts`, tried | Closing the browser isn't signing out (P-147). Browser history, an email address the browser remembers and a downloaded export stay. So do unsaved words in a journal that is open in another tab, until someone chooses Leave | Us: P-147 |
-| TM-06 | **Pretends to be the person** and asks support for the data, or to stop a deletion | Support believes only a reply to an email that we sent to the account's own address ([runbook](RUNBOOK.md)) | Nothing to try yet | Whoever reads the mailbox passes. Someone who has lost theirs can't prove anything | Owner: who does support (Q10, Q11) |
+| TM-06 | **Pretends to be the person** and asks support for the data, or to stop a deletion | Support believes only a reply to an email that we sent to the account's own address ([runbook](RUNBOOK.md)) | Nothing to try yet | Whoever reads the mailbox passes. Someone who has lost theirs can't prove anything (P-160) | Owner: who does support (Q10, Q11) |
 
 ### Strangers
 
@@ -90,14 +90,14 @@ The numbers show who is in charge: the person, Google, the email provider, GitHu
 | ID | Who, and what they try | What stops them today | Proof | What is left | Who |
 |---|---|---|---|---|---|
 | TM-19 | **Uses the local tools** that show codes and move time | They live with the tests, so the packaged app doesn't contain them | Tried | `spring-boot:test-run` shows everyone on the same network all codes. Never use it for staging or for real addresses | Us |
-| TM-20 | **Gets a changed library or CI step in** | Checksums for all web libraries and for Maven itself. CI can only read the repository, has no secrets and can't deploy. The browser refuses connections to other servers | `lockfile.test.ts`, tried | Base images (P-20) and CI steps are named by version, which their owner can move to other content. Nothing scans the Java libraries (P-18) | Us, before CI may deploy |
-| TM-21 | **Changes a text, threshold or help number without sign-off,** on purpose or not | Production refuses drafts and everything without a status. Safety values have fixed bounds and no switch. Each decision stores a fingerprint of the configuration | `ReleaseGateTest`, `ConfigFilesTest`, `SafetyFileTest`, `ModuleBoundaryTest`, tried | An approval isn't tied to what was approved, and texts and values carry no name (P-149). One setting, `alice.release.allow-draft`, turns the gate off | Us. Clinical and science: who signs |
+| TM-20 | **Gets a changed library or CI step in** | Checksums for all web libraries and for Maven itself. CI can only read the repository, has no secrets and can't deploy. The browser refuses connections to other servers | `lockfile.test.ts`, tried | Base images (P-20) and CI steps are named by version, which their owner can move to other content. CI checks our libraries for known vulnerabilities, but not the base image or Java itself (P-122) | Us, before CI may deploy |
+| TM-21 | **Changes a text, threshold or help number without sign-off,** on purpose or not | Production refuses drafts and everything without a status. Safety values have fixed bounds and no switch. Each decision stores a fingerprint of the configuration | `ReleaseGateTest`, `ConfigFilesTest`, `SafetyFileTest`, `ModuleBoundaryTest`, tried | An approval isn't tied to what was approved, and texts and values carry no name (P-110, P-149). One setting, `alice.release.allow-draft`, turns the gate off | Us. Clinical and science: who signs |
 
 ### Not an attack, but a risk
 
 | ID | Who | What we do today | Proof | What is left | Who |
 |---|---|---|---|---|---|
-| TM-22 | **Is under 18 and says otherwise** | The year of birth comes first, before anything leaves the browser, and the server checks it again (D-30) | `AgeCheckTest`, `join.spec.ts`, tried | Nobody checks the answer. Whoever is refused can enter another year. The help list names no service for young people (P-39) | Legal, clinical |
+| TM-22 | **Is under 18 and says otherwise** | The year of birth comes before the address, and the server checks it again (D-30). An address that someone tried to sign in with before is deleted at once | `AgeCheckTest`, `SignInTest`, `join.spec.ts`, tried | Nobody checks the answer. Whoever is refused can enter another year. The help list names no service for young people (P-39) | Legal, clinical |
 
 ### How much is left
 
@@ -175,6 +175,6 @@ A test without these would test something else than production. All of it belong
 - [ ] Google's request logs leave out the path or the IP address, or aren't kept.
 - [ ] The database insists on encrypted connections, has no public address, and neither of the app's users has `cloudsqlsuperuser` (D-15). A user of its own changes tables, so that the app can't drop them.
 - [ ] Nobody has standing access, and every access is logged. Backups expire after 35 days, and one restore has been rehearsed (M4-3).
-- [ ] Email comes from our own domain with SPF, DKIM and DMARC, the provider keeps messages only briefly, and someone reads the replies: two of our emails ask people to reply straight away.
+- [ ] Email comes from our own domain with SPF, DKIM and DMARC, the provider keeps messages only briefly, and someone reads the replies: two of our emails ask people to reply straight away (P-114).
 - [ ] Nothing else runs under Alice's domain or its subdomains.
 - [ ] Changes to `main` need a review, CI steps and base images are pinned to exact versions (P-20), and only CI can deploy.

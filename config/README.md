@@ -14,5 +14,6 @@ The people who approve don't read these files. They get [`docs/sign-off`](../doc
 | Found | How to solve it |
 |---|---|
 | `status is draft` | Once every answer for that place is a yes, change the status to `approved` and note who and when: `status: approved  # Full Name, 2027-01-31` |
+| `no status, so nobody has approved it` | Give every value of that file a status, its own or one above it. It starts as `draft` |
 | `evidence E01 isn't signed off` | Fill in `signedOffBy` and `signedOffOn` for that entry in `evidence.yaml` |
 | `no evidence and no agreed exemption` | Add the evidence, or record under `exemptions` in `evidence.yaml` what can go without, why, who agreed and when |
