@@ -18,7 +18,30 @@ Start it locally on port 8080 with a throwaway database:
 ./mvnw spring-boot:test-run
 ```
 
-`http://localhost:8080/actuator/health` then answers `UP`. The database is empty again after each restart.
+`http://localhost:8080/actuator/health` then answers `UP`. To see the web app there too, run `npm ci && npm run build` in `web/` first. The database is empty again after each restart.
+
+### Try things out
+
+These only exist in local runs and tests, never in the packaged application.
+
+| What | How |
+|---|---|
+| Read the emails, with the sign-in codes | `http://localhost:8080/local/emails` |
+| Jump ahead, for example to the questions of week 4 | `http://localhost:8080/local/time?forwardDays=28`. The browser keeps its own time, so some dates on screen are then wrong |
+| Switch on the Calm Programme and the add-ons | `./mvnw spring-boot:test-run -Dspring-boot.run.arguments=--alice.local.offer-programmes=true` |
+
+### In production
+
+It doesn't start without the [database settings](#databases) and these:
+
+| Setting | What it is |
+|---|---|
+| `SPRING_MAIL_HOST` (and `_PORT`, `_USERNAME`, `_PASSWORD`) | The SMTP server of the email provider (D-25). It must offer STARTTLS, which is port 587 at most providers. For port 465, also set `SPRING_MAIL_SSL_ENABLED=true` |
+| `ALICE_IDENTITY_MAILFROM` | The sender's address |
+| `ALICE_IDENTITY_SECRET` | At least 32 random characters. Changing it only cancels the codes sent in the last 10 minutes and restarts the rate limits |
+| `ALICE_QUESTIONNAIRETEXTS` | Path of the private file with the licensed questionnaire wording (D-72), see [`config/questionnaires`](../config/questionnaires/README.md) |
+
+It also refuses to start while anything in `config/` that the release uses is a draft or has no sign-off (D-73). Staging sets `ALICE_RELEASE_ALLOWDRAFT=true` to get a warning instead. The [runbook](../docs/RUNBOOK.md) has the settings for every environment and the nightly jobs.
 
 ## Modules
 
@@ -31,17 +54,19 @@ A module is a package directly under `app.alice`.
 
 `ModuleBoundaryTest` fails the build when one of these is broken. Reviewers still have to catch two things: `identity` handing out an address under another name, and `getBean("identityJdbcClient")` outside `identity`.
 
-| Module | Owns | Starts with |
-|---|---|---|
-| `identity` | Email address, sign-in, consent records | Exists |
-| `config` | Loading the YAML values and their release ID | M0-6 |
-| `safety` | Safety events, S3, the nightly S2 check, help resources | M0-8 |
-| `account` | Account status, time zone, deletion | M1-1 |
-| `checkin` | Daily check-ins and SOS uses | M1-5 |
-| `analytics` | First-party events | M1-10 |
-| `assessment` | Questionnaires and scoring | M2-1 |
-| `allocation` | The allocation rules and their decision log | M2-6 |
-| `plan` | Catalogue, weekly plan, ratings | M3-1 |
+| Module | Owns |
+|---|---|
+| `identity` | Email address, sign-in codes, sessions, consent records |
+| `account` | Profile, time zone, time commitment, locks |
+| `assessment` | Questionnaires, scoring, the reassessment schedule |
+| `allocation` | The allocation rules, plan offers, tone and the texts that depend on it |
+| `plan` | Activities, the weekly plan, ratings, history and SOS uses |
+| `programme` | Calm Programme and add-ons. Switched off |
+| `checkin` | Daily check-ins and the 14-day trend |
+| `safety` | Triggers S1 to S4, safety events, help resources |
+| `analytics` | Usage events and reports |
+| `privacy` | Export, deletion, retention jobs |
+| `config` | Loading `config/`, its release ID and the release gate |
 
 ## Databases
 

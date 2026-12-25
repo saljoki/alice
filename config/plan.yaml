@@ -1,0 +1,56 @@
+# How the weekly Flexible Plan is put together, and which SOS exercise is suggested first. Every number here is a
+# working default (D-44 to D-51, D-70) until science, and for the clinical points the clinical reviewer, sign it off.
+status: draft
+
+week:
+  maxSlots: 3
+  firstWeekMinDays: 4   # A plan accepted with fewer days left before Monday runs an extra week
+
+# An activity finished offline can still arrive this many days after its own day, like a check-in (D-60).
+lateSyncDays: 14
+
+# The order in which slots are filled. People with fewer days get the first ones. With two focus areas and one slot,
+# the two take turns. The rules only ever combine Move and Connect. The other pairs exist because a user can pick them.
+slots:
+  - focusAreas: [move]
+    order: [{pillar: move}, {pillar: calm}, {pillar: move}]
+  - focusAreas: [connect]
+    order: [{pillar: connect}, {pillar: calm}, {pillar: move, activity: MOV-05}]
+  - focusAreas: [calm]
+    order: [{pillar: calm}, {pillar: move, activity: MOV-05}, {pillar: calm}]
+  - focusAreas: [move, connect]
+    order: [{pillar: move}, {pillar: connect}, {pillar: calm}]
+  - focusAreas: [move, calm]
+    order: [{pillar: move}, {pillar: calm}, {pillar: move}]
+  - focusAreas: [connect, calm]
+    order: [{pillar: connect}, {pillar: calm}, {pillar: move, activity: MOV-05}]
+
+# A user has one type of each at a time (D-50, D-51).
+breathing: {box: CAL-03, resonance: CAL-04, cyclic_sighing: CAL-05}
+journalling: {expressive: CAL-08, gratitude: CAL-09, best_possible_self: CAL-10, brief_prompted: CAL-11}
+
+# Gratitude journalling also counts as Connect for people with low Positive Relations (D-44).
+extraPillars:
+  - {activity: CAL-09, pillar: connect, when: low_positive_relations}
+
+length:
+  shortestBelowMinutes: 20        # R23, D-48
+  shorterForHigherAnxiety: [CAL-01]   # R21, D-70. Evidence E09, E27
+
+# Learning from ratings (D-47)
+learning:
+  startingRatings: 2
+  startingRating: 3
+  startingRatingWhenRecommended: 3.5
+  minimumScore: 2.5
+  stressAfterCompletions: 3   # Counts completions with a check-in on that day and on the next
+  stressLimit: 0.5
+  checkinsConsidered: 366     # Daily values are kept for 12 months
+
+sos: {box: SOS-01, resonance: SOS-03, cyclic_sighing: SOS-02}
+
+exerciseDisclaimer:
+  status: draft   # Legal to confirm
+  text: >-
+    Go at a pace that feels comfortable and stop if you feel unwell, dizzy or in pain. If you have a health condition,
+    are pregnant, or haven’t been active for a while, check with your GP or another health professional first.

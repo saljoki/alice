@@ -1,0 +1,77 @@
+# Sign-in by one-time code, sessions, and the emails Alice sends (D-19, D-25). Drafts until the wording is approved.
+status: draft
+
+code:
+  validMinutes: 10
+  tries: 5
+
+# How long a confirmed address may take to finish signing up.
+signup:
+  validMinutes: 60
+
+session:
+  idleDays: 30       # signed out after this long without use
+  absoluteDays: 90   # signed out after this long in any case
+  touchMinutes: 60   # how often use is written down
+  freshMinutes: 10   # an export, a deletion request or a new email address needs a sign-in this recent
+
+# Every limit in a list applies. Addresses count alike whether or not they have an account.
+limits:
+  codesPerAddress:
+    - {max: 3, perMinutes: 15}
+    - {max: 10, perMinutes: 1440}
+  # Whole households, offices and mobile networks can share one IP address.
+  codesPerClient:
+    - {max: 30, perMinutes: 15}
+  triesPerClient:
+    - {max: 30, perMinutes: 15}
+
+# Plain text. {code} and {minutes} are filled in.
+emails:
+  signInCode:
+    subject: Your sign-in code for Alice
+    text: |
+      Hello,
+
+      Your code for Alice is {code}
+
+      Type it into the page where you asked for it. It works once, for {minutes} minutes.
+
+      If you didn’t ask for this code, you can ignore this email. Never give the code to anyone.
+  emailChangeCode:
+    subject: Confirm your new email address for Alice
+    text: |
+      Hello,
+
+      Your code to use this address with Alice is {code}
+
+      Type it into the page where you asked for it. It works once, for {minutes} minutes.
+
+      If you didn’t ask for this code, you can ignore this email. Never give the code to anyone.
+  emailChanged:
+    subject: Your email address for Alice has changed
+    text: |
+      Hello,
+
+      Your Alice account now uses a different email address, and this one no longer signs you in. You were signed out
+      on your other devices.
+
+      If this wasn’t you, reply to this email straight away.
+  inactiveAccountWillBeDeleted:
+    subject: Your Alice account will be deleted in 30 days
+    text: |
+      Hello,
+
+      You haven’t used Alice for a long time. We don’t keep data longer than we need it, so your account and everything
+      in it will be deleted in 30 days.
+
+      To keep your account, sign in once before then. If you no longer need it, you don’t have to do anything.
+  accountDeletionRequested:
+    subject: Your Alice account will be deleted
+    text: |
+      Hello,
+
+      You asked us to delete your Alice account. It is locked now, and your data will be deleted within 30 days. We only
+      keep a record of what you agreed to, because the law asks us to be able to show it.
+
+      If you didn’t ask for this, reply to this email straight away.

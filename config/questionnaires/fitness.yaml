@@ -1,0 +1,28 @@
+# Perceived fitness (M15).
+id: fitness
+version: "1"
+status: draft
+title: How fit you feel
+instruction: >-
+  Move the slider to where you feel you are.
+recall: Right now
+evidence: []
+licence: >-
+  Alice’s own question. Wording to be confirmed (L-2).
+
+scale:
+  type: slider
+  min: 1
+  max: 7
+  minLabel: Not fit at all
+  maxLabel: Very fit
+
+items:
+  - {id: q1, number: 1, topic: Perceived fitness, text: "How fit do you feel right now?"}
+
+scores:
+  - key: perceived_fitness
+    name: How fit you feel
+    meaning: "1 to 7. Higher means fitter."
+    lowest: 1
+    highest: 7

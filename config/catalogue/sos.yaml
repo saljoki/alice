@@ -1,0 +1,38 @@
+# SOS: short versions of the breathing activities. The rhythm comes from the activity named in rhythmFrom, so there is
+# only one place to change it. plan.yaml says which one is suggested to whom. The specification allows 1 to 5 minutes. 3 is
+# a working default.
+status: draft
+
+activities:
+  - id: SOS-01
+    name: Box breathing
+    description: Breathe in, hold, breathe out and hold, each for the same time.
+    pillars: [calm]
+    kind: breathing
+    offeredIn: [sos]
+    evidence: [E17]
+    rhythmFrom: CAL-03
+    versions:
+      - {id: standard, minutes: 3, eyesOpen: true}
+
+  - id: SOS-02
+    name: Cyclic sighing
+    description: Two breaths in through your nose, then one long breath out.
+    pillars: [calm]
+    kind: breathing
+    offeredIn: [sos]
+    evidence: [E17]
+    rhythmFrom: CAL-05
+    versions:
+      - {id: standard, minutes: 3, eyesOpen: true}
+
+  - id: SOS-03
+    name: Resonance breathing
+    description: Slow, even breaths, about six a minute.
+    pillars: [calm]
+    kind: breathing
+    offeredIn: [sos]
+    evidence: [E18]
+    rhythmFrom: CAL-04
+    versions:
+      - {id: standard, minutes: 3, eyesOpen: true}

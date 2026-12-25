@@ -1,0 +1,106 @@
+@layer features {
+  .trend-plots {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .trend-plot {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: var(--space-3) var(--space-2);
+  }
+  .trend-name {
+    grid-column: 1 / -1;
+    font: 620 var(--text-m) / 1.2 var(--font-text);
+  }
+  .trend-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-block: -0.6em;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .trend-area {
+    position: relative;
+    display: flex;
+    height: 5.5rem;
+    border-block: 1px solid var(--line);
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  }
+  .trend-area svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .trend-area polyline {
+    fill: none;
+    stroke: var(--action);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .trend-day {
+    position: relative;
+    flex: 1;
+  }
+  .trend-day b {
+    position: absolute;
+    left: 50%;
+    width: 0.625rem;
+    height: 0.625rem;
+    translate: -50% 50%;
+    border-radius: 50%;
+    background: var(--action);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  @media (forced-colors: active) {
+    .trend-day b {
+      forced-color-adjust: none;
+      background: CanvasText;
+      box-shadow: none;
+    }
+  }
+  .trend-day-active {
+    background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat;
+  }
+  .trend-day-active b {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .trend-dates {
+    display: flex;
+    justify-content: space-between;
+    padding-inline-start: 2rem;
+  }
+  .trend-reading {
+    min-height: 1.5em;
+  }
+  .trend-table summary {
+    width: fit-content;
+    padding-block: var(--space-2);
+    color: var(--action);
+    font-weight: 620;
+    cursor: pointer;
+  }
+  .trend-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .trend-table th,
+  .trend-table td {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-top: 1px solid var(--line);
+    font-weight: inherit;
+    text-align: start;
+  }
+  .trend-table thead th {
+    border-top: 0;
+    font-weight: 620;
+  }
+}

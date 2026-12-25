@@ -25,6 +25,7 @@ class ModuleBoundaryTest {
         ModuleRules.modulesHaveNoCycles(ALICE).check(alice);
         ModuleRules.onlyIdentityHandlesEmail(ALICE).check(alice);
         ModuleRules.onlyIdentityChoosesBeansByName(ALICE).check(alice);
+        ModuleRules.safetyDependsOnNothingThatCanSwitchItOff(ALICE).check(alice);
     }
 
     @Test
@@ -62,6 +63,15 @@ class ModuleBoundaryTest {
         assertThat(violations(ModuleRules.onlyIdentityChoosesBeansByName(root), root))
                 .anyMatch(violation -> violation.contains("AsksByName.field"))
                 .anyMatch(violation -> violation.contains("AsksByName.<init>"));
+    }
+
+    @Test
+    void safetyThatLooksAtAReleaseSwitchIsCaughtButReadingItsConfigIsNot() {
+        String root = FIXTURES + "safetyswitch";
+
+        assertThat(violations(ModuleRules.safetyDependsOnNothingThatCanSwitchItOff(root), root))
+                .isNotEmpty()
+                .allMatch(violation -> violation.contains("Release"));
     }
 
     private static List<String> violations(ArchRule rule, String root) {

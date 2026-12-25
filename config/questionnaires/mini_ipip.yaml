@@ -1,0 +1,76 @@
+# Mini-IPIP (M06). Openness is published as Intellect/Imagination and has three reversed items, the other traits
+# two. High neuroticism means more neurotic: it is not turned into emotional stability.
+id: mini_ipip
+version: "1"
+status: draft
+title: About you
+instruction: >-
+  Describe yourself as you generally are now, not as you wish to be in the future. Choose how accurately each
+  statement describes you.
+recall: In general
+evidence: [E03]
+licence: >-
+  Public domain, including commercial use, so the exact wording is here.
+
+scale:
+  type: choice
+  options:
+    - {value: 1, label: Very inaccurate}
+    - {value: 2, label: Moderately inaccurate}
+    - {value: 3, label: Neither accurate nor inaccurate}
+    - {value: 4, label: Moderately accurate}
+    - {value: 5, label: Very accurate}
+
+items:
+  - {id: q1, number: 1, topic: Being lively at social events, text: I am the life of the party, subscale: extraversion}
+  - {id: q2, number: 2, topic: Sympathy for other people, text: I sympathize with others’ feelings, subscale: agreeableness}
+  - {id: q3, number: 3, topic: Doing chores promptly, text: I get chores done right away, subscale: conscientiousness}
+  - {id: q4, number: 4, topic: Mood swings, text: I have frequent mood swings, subscale: neuroticism}
+  - {id: q5, number: 5, topic: Vivid imagination, text: I have a vivid imagination, subscale: openness}
+  - {id: q6, number: 6, topic: Being quiet, text: I don’t talk a lot, subscale: extraversion, reversed: true}
+  - {id: q7, number: 7, topic: Lack of interest in others’ problems, text: I am not interested in other people’s problems, subscale: agreeableness, reversed: true}
+  - {id: q8, number: 8, topic: Not putting things away, text: I often forget to put things back in their proper place, subscale: conscientiousness, reversed: true}
+  - {id: q9, number: 9, topic: Being relaxed, text: I am relaxed most of the time, subscale: neuroticism, reversed: true}
+  - {id: q10, number: 10, topic: Lack of interest in abstract ideas, text: I am not interested in abstract ideas, subscale: openness, reversed: true}
+  - {id: q11, number: 11, topic: Talking to many people at parties, text: I talk to a lot of different people at parties, subscale: extraversion}
+  - {id: q12, number: 12, topic: Feeling what others feel, text: I feel others’ emotions, subscale: agreeableness}
+  - {id: q13, number: 13, topic: Liking order, text: I like order, subscale: conscientiousness}
+  - {id: q14, number: 14, topic: Getting upset easily, text: I get upset easily, subscale: neuroticism}
+  - {id: q15, number: 15, topic: Difficulty with abstract ideas, text: I have difficulty understanding abstract ideas, subscale: openness, reversed: true}
+  - {id: q16, number: 16, topic: Staying in the background, text: I keep in the background, subscale: extraversion, reversed: true}
+  - {id: q17, number: 17, topic: Little interest in other people, text: I am not really interested in others, subscale: agreeableness, reversed: true}
+  - {id: q18, number: 18, topic: Making a mess, text: I make a mess of things, subscale: conscientiousness, reversed: true}
+  - {id: q19, number: 19, topic: Rarely feeling low, text: I seldom feel blue, subscale: neuroticism, reversed: true}
+  - {id: q20, number: 20, topic: Lack of imagination, text: I do not have a good imagination, subscale: openness, reversed: true}
+
+scores:
+  - key: extraversion
+    name: Extraversion
+    meaning: "4 to 20. Higher means more extraversion."
+    subscale: extraversion
+    lowest: 4
+    highest: 20
+  - key: agreeableness
+    name: Agreeableness
+    meaning: "4 to 20. Higher means more agreeableness."
+    subscale: agreeableness
+    lowest: 4
+    highest: 20
+  - key: conscientiousness
+    name: Conscientiousness
+    meaning: "4 to 20. Higher means more conscientiousness."
+    subscale: conscientiousness
+    lowest: 4
+    highest: 20
+  - key: neuroticism
+    name: Neuroticism
+    meaning: "4 to 20. Higher means more neuroticism."
+    subscale: neuroticism
+    lowest: 4
+    highest: 20
+  - key: openness
+    name: Openness
+    meaning: "4 to 20. Higher means more openness."
+    subscale: openness
+    lowest: 4
+    highest: 20

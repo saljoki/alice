@@ -1,0 +1,42 @@
+@layer features {
+  .home-greeting {
+    margin-top: calc(-1 * var(--space-4));
+  }
+  .checkin-state {
+    display: flex;
+    gap: var(--space-2);
+    /* Room for two lines, so that nothing moves when it is saved. */
+    min-height: 3.1em;
+  }
+  .checkin-state svg {
+    margin-top: 0.1em;
+    color: var(--good);
+  }
+  .home,
+  .home-part {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+  .home-part {
+    min-width: 0;
+  }
+  /* The lines are as wide as their card. */
+  .home-part .field {
+    max-width: none;
+  }
+  .home-part:empty {
+    display: none;
+  }
+  @media (min-width: 72rem) {
+    .home {
+      grid-template-columns: 5fr 6fr;
+      grid-template-rows: auto 1fr;
+      gap: var(--space-5) var(--space-6);
+    }
+    .home-week {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+  }
+}

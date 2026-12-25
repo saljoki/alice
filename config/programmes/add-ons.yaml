@@ -1,0 +1,115 @@
+# Add-ons: 8 sessions about one stressful part of life. Six are shared, two belong to the life area.
+# At the gentler pace each week is spread over two (R22).
+status: draft
+offerAtRating: 7  # R11. Keep equal to addOn.lifeAreaAtLeast in allocation.yaml
+sessionsPerWeek: {standard: 2, gentler: 1}
+ratingAtStart: {afterDays: 7}  # M10, before the learn piece. Skipped when the user rated the area in the last few days
+
+weeks:
+  - theme: Understanding the worry
+    startsWith: learn
+    sessions:
+      - id: AO-W1-S2
+        title: Setting up worry time
+        evidence: [E29]
+        parts: [{activity: CAL-24}]
+  - theme: What you can and can’t act on
+    sessions:
+      - id: AO-W2-S1
+        title: Can I act on this?
+        evidence: [E29, E30]
+        parts: [{activity: CAL-25}]
+      - id: AO-W2-S2
+        title: Breathing through worry
+        evidence: [E17, E25]
+        parts: [{byProfile: breathing}, {activity: CAL-19}]
+  - theme: Small steps, kindly
+    sessions:
+      - id: AO-W3-S1
+        title: "One step at a time: solving a practical worry"
+        evidence: [E30]
+        parts: [{activity: CAL-26}]
+      - id: AO-W3-S2
+        title: Being kind to yourself under pressure
+        evidence: [E31]
+        parts: [{activity: CAL-27}]
+  - theme: Keeping it going
+    startsWith: module
+    sessions:
+      - id: AO-W4-S2
+        title: Looking back, keeping it going
+        evidence: [E29]
+        parts:
+          - {areaRating: {afterDays: 1}}  # M10 again (R22)
+          - {activity: REV-02}
+
+areas:
+  - area: money
+    title: Money worries
+    description: Eight short sessions to take some of the weight off money worries, with free places to turn to.
+    learn:
+      id: AO-M-W1-S1
+      title: How money worries affect us
+      evidence: [E29, E30]
+      parts: [{activity: LRN-09}]
+    module:
+      id: AO-M-W4-S1
+      title: Small practical steps and free money help
+      evidence: [E30]
+      parts: [{activity: AOM-01}]
+  - area: work
+    title: Work and job security
+    description: Eight short sessions to help you worry less about work and switch off from it.
+    learn:
+      id: AO-J-W1-S1
+      title: How work and job worries affect us
+      evidence: [E29, E32]
+      parts: [{activity: LRN-10}]
+    module:
+      id: AO-J-W4-S1
+      title: Switching off from work
+      evidence: [E32]
+      parts: [{activity: AOM-02}]
+  - area: uncertainty
+    title: Living with uncertainty
+    description: Eight short sessions for when you don’t know what is coming.
+    learn:
+      id: AO-U-W1-S1
+      title: Why uncertainty is hard
+      evidence: [E29, E33]
+      parts: [{activity: LRN-11}]
+    module:
+      id: AO-U-W4-S1
+      title: Making room for uncertainty
+      evidence: [E25, E33]
+      parts:
+        - {activity: AOM-03}
+        - {anyOf: [{activity: CAL-18, versions: [short]}, {activity: CAL-14, versions: [open-awareness-short]}]}
+  - area: health
+    title: Health worries
+    description: Eight short sessions to help health worries take up less of your day.
+    learn:
+      id: AO-H-W1-S1
+      title: How health worries work
+      evidence: [E29, E34]
+      parts: [{activity: LRN-12}]
+    module:
+      id: AO-H-W4-S1
+      title: Healthy information habits and when to see a GP
+      evidence: [E34]
+      parts: [{activity: AOM-04}]
+  - area: other
+    title: Worry and uncertainty
+    description: Eight short sessions for whatever is on your mind.
+    learn:
+      id: AO-G-W1-S1
+      title: Why uncertainty is hard
+      evidence: [E29, E33]
+      parts: [{activity: LRN-11}]
+    module:
+      id: AO-G-W4-S1
+      title: Making room for uncertainty
+      evidence: [E25, E33]
+      parts:
+        - {activity: AOM-03}
+        - {anyOf: [{activity: CAL-18, versions: [short]}, {activity: CAL-14, versions: [open-awareness-short]}]}

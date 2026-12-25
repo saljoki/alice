@@ -1,0 +1,52 @@
+# Which questionnaires are asked, when, and in which order (D-42, D-43, D-52). Drafts until science signs them off.
+status: draft
+
+# A half-finished questionnaire can be resumed this long after its first saved answer. After that it starts again.
+resumeWithinHours: 24
+
+# One clock for everyone. It starts on the local day of the first PSS-10, and an occasion opens every 28 days.
+daysBetweenOccasions: 28
+
+# Answers from an earlier occasion that still count, so that the questionnaire is never asked again sooner than this.
+# The PSS-10 asks about the past month, so this must not go below 28.
+reuseForDays:
+  pss10: 28
+
+# offeredWith: only asked when release.yaml offers at least one of these.
+# askAgainAfterDays: asked again if the set is still unfinished more than this many days after it was answered.
+# once: only asked if the user has never answered it, because they joined before a release that needs it.
+occasions:
+  onboarding:
+    - {id: active_days}
+    - {id: fitness}
+    - {id: loneliness}
+    - {id: pss10}
+    - {id: sticsa_state, askAgainAfterDays: 7}
+    - {id: sticsa_trait}
+    - {id: mini_ipip}
+    - {id: ryff42}
+    - {id: life_areas, offeredWith: [add_ons, full_profile]}
+    - {id: vviq, offeredWith: [calm_programme, full_profile]}
+    - {id: mcoi, offeredWith: [full_profile]}
+    - {id: safety_question, askAgainAfterDays: 7}  # must stay, and can move earlier (D-36)
+  week_4:
+    - {id: active_days}
+    - {id: fitness}
+    - {id: loneliness}
+    - {id: pss10}
+    - {id: sticsa_state}
+    - {id: life_areas, offeredWith: [add_ons, full_profile]}
+    - {id: vviq, offeredWith: [calm_programme, full_profile], once: true}
+  week_8:
+    - {id: active_days}
+    - {id: fitness}
+    - {id: loneliness}
+    - {id: pss10}
+    - {id: sticsa_state}
+    - {id: ryff42}
+    - {id: life_areas, offeredWith: [add_ons, full_profile]}
+    - {id: vviq, offeredWith: [calm_programme, full_profile], once: true}
+  monthly:
+    - {id: pss10}
+    - {id: life_areas, offeredWith: [add_ons, full_profile], once: true}
+    - {id: vviq, offeredWith: [calm_programme, full_profile], once: true}

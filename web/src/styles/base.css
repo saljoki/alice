@@ -1,0 +1,164 @@
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    font: 400 100%/1.55 var(--font-text);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-block: 6rem;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-size: var(--text-m);
+    color: var(--ink);
+    background: var(--ground);
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-synthesis: none;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--title-l);
+  }
+  h2 {
+    font-size: var(--title-m);
+  }
+  h3 {
+    font-size: var(--title-s);
+    letter-spacing: 0;
+  }
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure {
+    margin: 0;
+  }
+  p {
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+  ul[class],
+  ol[class] {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    color: var(--action);
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 0.08em;
+  }
+  a:hover {
+    text-decoration-thickness: 0.14em;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  svg {
+    display: block;
+    flex: none;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  /* Headings get focus after a change of screen, so that a screen reader starts there. */
+  :is(h1, h2)[tabindex='-1']:focus {
+    outline: none;
+  }
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+}
+
+@layer utilities {
+  /* The one way to put space between things: a stack. */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+  .stack-s {
+    gap: var(--space-2);
+  }
+  .stack-l {
+    gap: var(--space-6);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .soft {
+    color: var(--ink-soft);
+  }
+  .small {
+    font-size: var(--text-s);
+  }
+  .lead {
+    font-size: var(--text-l);
+    line-height: 1.45;
+  }
+  .visually-hidden:not(:focus, :active, :focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* For keeping a copy of the notices or the list of people to talk to: only the text, dark on white. */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --ground: #fff;
+    --surface: #fff;
+  }
+  .skip-link,
+  .nav,
+  .focus-scene,
+  .top-controls,
+  .top-bar .help-control,
+  .top-bar .sos-control,
+  .top-bar .button,
+  .public-nav {
+    display: none !important;
+  }
+  .button {
+    border-color: currentColor !important;
+    color: var(--ink) !important;
+  }
+  :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+  :is(li, .keeps > div, .card) {
+    break-inside: avoid;
+  }
+}

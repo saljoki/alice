@@ -1,0 +1,39 @@
+@layer features {
+  .offer-title,
+  .offer-why {
+    font-size: var(--title-s);
+  }
+  .offer-facts {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+  .offer-fact {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .offer-fact dt {
+    color: var(--ink-soft);
+  }
+  /* Its text lines up with the text above, not its padding. */
+  .offer-change {
+    margin-block: calc(-1 * var(--space-2));
+    margin-inline-start: calc(-1 * var(--space-2));
+  }
+  .offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  @media (max-width: 30rem) {
+    .offer-actions .button {
+      width: 100%;
+    }
+    .offer-fact {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+}

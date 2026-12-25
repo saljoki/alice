@@ -1,0 +1,47 @@
+@layer features {
+  .history {
+    display: grid;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .past-list {
+    padding: 0;
+    list-style: none;
+  }
+  .past {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+  }
+  .past:first-child {
+    padding-top: 0;
+  }
+  .past:last-child {
+    padding-bottom: 0;
+  }
+  .past + .past {
+    border-top: 1px solid var(--line);
+  }
+  .past-name {
+    font: 620 var(--text-m) / 1.35 var(--font-text);
+  }
+  @media (max-width: 30rem) {
+    .past {
+      row-gap: 0;
+    }
+    .past > svg {
+      grid-row: span 2;
+    }
+    .past > span {
+      grid-column: 2;
+    }
+  }
+  @media (min-width: 72rem) {
+    .history {
+      grid-template-columns: 6fr 5fr;
+      gap: var(--space-6);
+    }
+  }
+}

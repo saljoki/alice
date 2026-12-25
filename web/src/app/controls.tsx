@@ -1,0 +1,78 @@
+import { createContext, type ReactNode, type RefObject, use } from 'react'
+import { Link, type Location, Navigate, useLocation, useNavigate } from 'react-router'
+import { isOpenToAll } from '../domain/standing.ts'
+import { HelpIcon } from '../ui/icons.tsx'
+
+type Below = { pathname: string; search: string; hash: string; state: unknown; key: string }
+
+/** Help and SOS open on top of the current screen, which keeps its state. Closing returns to it. */
+export type OverlayState = {
+  background?: Below
+  /** A safety check opened help, not the user. It is already logged, and the button says Continue (D-35). */
+  notice?: boolean
+}
+
+/** The path a control was pressed on, seen through an open overlay. */
+export const useScreenBelow = (): string => {
+  const location = useLocation()
+  return (location.state as OverlayState | null)?.background?.pathname ?? location.pathname
+}
+
+/** Where the user is at this moment. A screen that they have left only knows where they were. */
+export const CurrentLocation = createContext<RefObject<Location | null>>({ current: null })
+
+/** The screen that help or SOS would lie on. When one of them is open already, it's the one below. */
+const belowOf = (location: Location): Below | undefined =>
+  isOpenToAll(location.pathname) ? (location.state as OverlayState | null)?.background : { ...location }
+
+/**
+ * Shows the help screen because the backend answered with a safety notice whose display is `screen`. The answer can
+ * come after the user has moved on, so help opens over the screen they are on by then.
+ * `over` is the path to continue on, when that isn't the current one.
+ */
+export function useShowHelp(): (options?: { over?: string }) => Promise<void> {
+  const navigate = useNavigate()
+  const current = use(CurrentLocation)
+  return async ({ over } = {}) => {
+    if (over) await navigate(over, { replace: true })
+    const background = over ? { pathname: over, search: '', hash: '', state: null, key: 'default' } : current.current && belowOf(current.current)
+    await navigate('/help', { state: { ...(background ? { background } : {}), notice: true } satisfies OverlayState, preventScrollReset: true })
+  }
+}
+
+export function OverlayLink({ to, className, children }: { to: '/help' | '/sos'; className: string; children: ReactNode }) {
+  const location = useLocation()
+  const background = belowOf(location)
+  return (
+    <Link
+      to={to}
+      state={background ? ({ background } satisfies OverlayState) : null}
+      replace={isOpenToAll(location.pathname)}
+      preventScrollReset
+      className={className}
+    >
+      {children}
+    </Link>
+  )
+}
+
+/** On every screen (S4, D-39). Its words and its place never change. */
+export const HelpControl = () => (
+  <OverlayLink to="/help" className="help-control">
+    <HelpIcon size={18} />I need more help
+  </OverlayLink>
+)
+
+export const SosControl = () => (
+  <OverlayLink to="/sos" className="sos-control">
+    SOS<span className="visually-hidden"> breathing exercises</span>
+  </OverlayLink>
+)
+
+export const CoveredContext = createContext(false)
+
+/** True while help or SOS lies on top of this screen. A player pauses then. */
+export const useCovered = (): boolean => use(CoveredContext)
+
+/** Sends the user elsewhere, but not while help or SOS lies on top: a new address would close it. */
+export const Redirect = ({ to }: { to: string }) => (useCovered() ? null : <Navigate to={to} replace />)

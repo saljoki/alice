@@ -1,0 +1,11 @@
+# Staging and production set SPRING_PROFILES_ACTIVE=production. One JSON object per line, as Cloud Logging reads it.
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      rename:
+        level: severity
+      exclude: "@version,level_value,thread_name"
+      stacktrace:
+        printer: app.alice.common.internal.MessageFreeStackTracePrinter

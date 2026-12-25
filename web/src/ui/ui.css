@@ -1,0 +1,491 @@
+@layer components {
+  /* ---------- Button ---------- */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 3rem;
+    padding: 0.625rem 1.375rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 620;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--quick) var(--ease);
+  }
+  .button-primary {
+    background: var(--action);
+    color: var(--on-action);
+  }
+  .button-primary:hover {
+    background: var(--action-hover);
+  }
+  .button-secondary {
+    border-color: var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+  }
+  .button-secondary:hover {
+    background: var(--sunken);
+    border-color: var(--ink);
+  }
+  .button-quiet {
+    border-inline: 0;
+    padding-inline: var(--space-2);
+    background: transparent;
+    color: var(--action);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.08em;
+  }
+  .button-quiet:hover {
+    text-decoration-thickness: 0.14em;
+  }
+  .button-danger {
+    border-color: var(--help);
+    background: transparent;
+    color: var(--help);
+  }
+  .button-danger:hover {
+    background: var(--help-tint);
+  }
+  .button[aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.75;
+  }
+  .button-wide {
+    width: 100%;
+  }
+
+  /* ---------- Fields ---------- */
+  /* Between the fields of a form, and between the parts of a question. */
+  .form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    max-width: var(--text-width);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .field-label {
+    padding: 0;
+    font-weight: 620;
+  }
+  .field-hint {
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+  .field-error {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    color: var(--help);
+    font-weight: 620;
+    font-size: var(--text-s);
+  }
+  .field-error svg {
+    margin-top: 0.15em;
+  }
+  .input {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: var(--space-1);
+    padding: 0.625rem 0.875rem;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--help);
+  }
+  .input-short {
+    max-width: 9rem;
+  }
+  .input-code {
+    max-width: 13rem;
+    font-size: var(--title-s);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.28em;
+  }
+  textarea.input {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  /* ---------- Choices: a real radio button or checkbox with a large target ---------- */
+  .choices {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+  .choice .pillar {
+    display: flex;
+    margin-block: -0.0625rem;
+    font-size: inherit;
+  }
+  /* The whole box answers, not only the words. */
+  .choice > .choice-text > label::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding: 0.8125rem 1rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color var(--quick) var(--ease), background-color var(--quick) var(--ease);
+  }
+  .choice:hover {
+    border-color: var(--line-strong);
+  }
+  .choice:has(:checked) {
+    border-color: var(--action);
+    background: var(--calm-tint);
+  }
+  .choice:has(:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .choice input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: 0.125rem 0 0;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    outline: none;
+  }
+  .choice input[type='checkbox'] {
+    border-radius: 0.3125rem;
+  }
+  .choice input:checked {
+    border-color: var(--action);
+    background: var(--action);
+  }
+  .choice input:checked::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--on-action);
+  }
+  .choice input[type='checkbox']:checked::after {
+    width: 0.4rem;
+    height: 0.7rem;
+    margin-top: -0.12rem;
+    border: solid var(--on-action);
+    border-width: 0 0.17rem 0.17rem 0;
+    border-radius: 0;
+    background: none;
+    rotate: 42deg;
+  }
+  .choice-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* Short answers side by side, such as 1 to 7. The box itself shows the choice. */
+  .choices-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .choices-row .choice {
+    flex: 1 1 2.25rem;
+    justify-content: center;
+    padding-inline: 0.375rem;
+    border-color: var(--line-strong);
+    text-align: center;
+  }
+  .choices-row .choice:has(:checked) {
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 620;
+  }
+  .choices-row .choice input {
+    position: absolute;
+    opacity: 0;
+  }
+  @media (forced-colors: active) {
+    .choice input:checked,
+    .choices-row .choice:has(:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* ---------- Slider ---------- */
+  .slider {
+    --thumb: 2.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .slider-control {
+    position: relative;
+    height: 3.5rem;
+  }
+  .slider-control input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .slider-control input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+  }
+  .slider-control input::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0;
+  }
+  .slider-track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: calc(var(--thumb) / 2 - 0.1875rem);
+    pointer-events: none;
+  }
+  .slider-track::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1.25rem;
+    translate: 0 -50%;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-round);
+    background: var(--surface);
+  }
+  .slider-track i {
+    position: relative;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .slider-fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: calc(var(--thumb) / 2 + var(--part) * (100% - var(--thumb)));
+    height: 1.25rem;
+    translate: 0 -50%;
+    border-radius: var(--radius-round) 0 0 var(--radius-round);
+    background: var(--calm);
+    pointer-events: none;
+  }
+  .slider-thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--part) * (100% - var(--thumb)));
+    display: grid;
+    place-items: center;
+    width: var(--thumb);
+    height: var(--thumb);
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--action);
+    color: var(--on-action);
+    font: var(--weight-display) 1.25rem/1 var(--font-display);
+    font-synthesis: none;
+    pointer-events: none;
+  }
+  .slider-control input:focus-visible ~ .slider-track::before {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .slider-control input:focus-visible ~ .slider-thumb {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .slider-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+  .slider-ends span:last-child {
+    text-align: end;
+  }
+
+  /* ---------- Progress ---------- */
+  .progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .progress-bar {
+    height: 0.625rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-round);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .progress-bar > div {
+    height: 100%;
+    background: var(--action);
+    transition: width var(--settle) var(--ease);
+  }
+
+  /* Windows' high contrast leaves out backgrounds. These are the ones that say something. */
+  @media (forced-colors: active) {
+    .slider-fill,
+    .slider-thumb,
+    .slider-track i,
+    .progress-bar > div {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* ---------- Card: only for something that stands on its own ---------- */
+  .card {
+    padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+  .card-help {
+    background: var(--help-tint);
+  }
+
+  /* ---------- Pillars ---------- */
+  .pillar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-s);
+    font-weight: 620;
+  }
+  .pillar-move {
+    color: var(--move-ink);
+  }
+  .pillar-connect {
+    color: var(--connect-ink);
+  }
+  .pillar-calm {
+    color: var(--calm-ink);
+  }
+
+  /* ---------- Status message ---------- */
+  .status {
+    max-width: var(--text-width);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-control);
+    background: var(--calm-tint);
+    color: var(--ink);
+  }
+  .status > svg {
+    margin-top: 0.125em;
+  }
+  .status-text {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .status-success {
+    background: var(--good-tint);
+  }
+  .status-success > svg {
+    color: var(--good);
+  }
+  .status-error {
+    background: var(--help-tint);
+  }
+  .status-error > svg {
+    color: var(--help);
+  }
+  .status-draft {
+    background: transparent;
+    outline: 2px dashed var(--line-strong);
+    outline-offset: -2px;
+  }
+
+  /* ---------- Loading ---------- */
+  .loading {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-3);
+    min-height: 12rem;
+    color: var(--ink-soft);
+    /* Quick answers never show it. */
+    animation: appear 1ms 450ms both;
+  }
+  .loading svg {
+    width: 4.5rem;
+    height: auto;
+  }
+  @keyframes appear {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  /* ---------- Dialog ---------- */
+  .dialog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .dialog h2 {
+    text-wrap: pretty;
+  }
+  .dialog::backdrop {
+    background: rgb(14 24 34 / 0.62);
+  }
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+  @media (max-width: 30rem) {
+    .dialog {
+      margin-bottom: 1rem;
+    }
+    .dialog-actions .button {
+      width: 100%;
+    }
+  }
+}

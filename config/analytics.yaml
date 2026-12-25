@@ -1,0 +1,146 @@
+# Every usage event Alice records, with the only properties each may carry (D-21). Nothing else is stored.
+#
+# revealsHealth  marks events that say something about a person's health, so that access and extracts can leave them out
+# clientMaySend  the web app or phone reports it. All other events are recorded by the backend itself
+#
+# Property types: integer (min, max), choice (values) and code, an identifier from our own config, never something a
+# user typed. A code in an event that a client may send needs its own pattern, which must not leave room for text.
+# "optional: true" lets an event leave a property out.
+#
+# Left out on purpose:
+#   checkin_missed        worked out when read (D-61)
+#   safety_trigger_fired  safety_event is the only record of a trigger (D-41)
+#   consent_given, consent_withdrawn  the consent records already hold them, and nothing is tracked after a withdrawal
+#   group, chat, leaderboard and wearable events: not in this release (D-01, D-24)
+status: draft
+
+client:
+  acceptedForDays: 14
+  clockToleranceMinutes: 5
+
+reports:
+  # Results about fewer people than this are hidden.
+  minimumGroupSize: 10
+  # In the order a new user meets them. A name that isn't an event is a questionnaire, taken from measure_completed.
+  onboardingSteps:
+    - onboarding_started
+    - active_days
+    - fitness
+    - loneliness
+    - pss10
+    - sticsa_state
+    - sticsa_trait
+    - mini_ipip
+    - ryff42
+    - safety_question
+    - onboarding_completed
+    - allocation_shown
+    - allocation_accepted
+
+events:
+  # Onboarding and questionnaires
+  onboarding_started:
+    revealsHealth: false
+    clientMaySend: false
+    properties: {}
+  onboarding_completed:
+    revealsHealth: false
+    clientMaySend: false
+    properties:
+      duration_s: {type: integer, min: 0, optional: true}
+  measure_completed:
+    revealsHealth: false
+    clientMaySend: false
+    properties:
+      instrument_id: {type: code}
+      duration_s: {type: integer, min: 0, optional: true}
+
+  # Allocation
+  allocation_shown:
+    revealsHealth: true
+    clientMaySend: false
+    properties:
+      tier: {type: choice, values: [core_only, flexible, calm]}
+      pace: {type: choice, values: [standard, gentler], optional: true}
+      lead_pillars: {type: code, pattern: "(move|connect|calm)([+](move|connect|calm)){0,2}"}
+      add_on: {type: code, pattern: "(money|work|uncertainty|health|other)([+](money|work|uncertainty|health|other)){0,4}", optional: true}
+      rule_version: {type: code}
+  allocation_accepted:
+    revealsHealth: false
+    clientMaySend: false
+    properties: {}
+  allocation_changed:
+    revealsHealth: true
+    clientMaySend: false
+    properties:
+      # Plan, focus areas and pace, such as "flexible, move+calm, standard"
+      from: {type: code, pattern: "(core_only|flexible|calm), ((move|connect|calm)([+](move|connect|calm)){0,2})?, (standard|gentler)"}
+      to: {type: code, pattern: "(core_only|flexible|calm), ((move|connect|calm)([+](move|connect|calm)){0,2})?, (standard|gentler)"}
+  tier_changed:
+    revealsHealth: true
+    clientMaySend: false
+    properties:
+      from: {type: choice, values: [core_only, flexible, calm]}
+      to: {type: choice, values: [core_only, flexible, calm]}
+      initiated_by: {type: choice, values: [user, offer]}
+  reallocation_offered:
+    revealsHealth: true
+    clientMaySend: false
+    properties:
+      reason: {type: code}
+  time_commitment_changed:
+    revealsHealth: false
+    clientMaySend: false
+    properties:
+      days_per_week: {type: integer, min: 1, max: 7}
+      minutes_per_day: {type: integer, min: 15, max: 120}
+
+  # Everyday use
+  checkin_completed:
+    revealsHealth: false
+    clientMaySend: false
+    properties: {}
+  sos_opened:
+    revealsHealth: true
+    clientMaySend: true
+    properties:
+      entry_screen: {type: choice, values: [home, plan, session, history, programme, onboarding, settings, help]}
+  sos_completed:
+    revealsHealth: true
+    clientMaySend: false
+    properties:
+      exercise_id: {type: code}
+      before: {type: integer, min: 0, max: 10, optional: true}
+      after: {type: integer, min: 0, max: 10, optional: true}
+  activity_started:
+    revealsHealth: false
+    clientMaySend: true
+    properties:
+      activity_id: {type: code, pattern: "[A-Z]{3}-[0-9]{2}"}
+  activity_completed:
+    revealsHealth: false
+    clientMaySend: false
+    properties:
+      activity_id: {type: code}
+      duration_s: {type: integer, min: 0, optional: true}
+  activity_rated:
+    revealsHealth: false
+    clientMaySend: false
+    properties:
+      activity_id: {type: code}
+      rating: {type: integer, min: 1, max: 5}
+  session_started:
+    revealsHealth: true
+    clientMaySend: true
+    properties:
+      session_id: {type: code, pattern: "[A-Z]{2}(-[A-Z])?-W[0-9]-S[0-9]"}  # such as CP-W1-S1 and AO-M-W1-S1
+  session_completed:
+    revealsHealth: true
+    clientMaySend: false
+    properties:
+      session_id: {type: code}
+  journal_entry_saved:
+    revealsHealth: false
+    clientMaySend: true
+    properties:
+      journal_type: {type: choice, values: [expressive, gratitude, best_possible_self, brief_prompted]}

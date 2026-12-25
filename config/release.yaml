@@ -1,0 +1,7 @@
+# Raise the version for a release. A single change doesn't need it: the release ID also has a fingerprint of all files here.
+version: 0.1.0
+
+offered:
+  calmProgramme: false  # R2. Needs content, a name agreed with legal, and clinical sign-off
+  addOns: false         # R3. Needs content
+  fullProfile: false    # Open question Q3

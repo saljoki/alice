@@ -1,0 +1,50 @@
+# Signposting and safety triggers. Drafts until the clinical reviewer signs them off (D-35 to D-41).
+# None of this can be switched off, tested on a portion of users, or personalised.
+status: draft
+
+message: >-
+  It sounds like things are hard right now. Talking to someone can really help, and here are some options.
+  Alice will still be here alongside you.
+
+resources:
+  - id: emergency
+    name: "999"
+    description: If you or someone else is in immediate danger.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "999", label: Call 999}
+  - id: samaritans
+    name: Samaritans
+    description: Talk to someone about anything that is troubling you. Free from any phone.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "116123", label: Call 116 123}
+  - id: shout
+    name: Shout
+    description: Text with a trained volunteer. Free and confidential.
+    hours: 24 hours a day, every day
+    action: {type: text, value: "85258", label: Text SHOUT to 85258, prefill: SHOUT}
+  - id: nhs111
+    name: NHS 111
+    description: Urgent mental health help in England, Scotland and Wales. Choose the mental health option.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "111", label: Call 111}
+  - id: lifeline
+    name: Lifeline
+    description: Crisis helpline for people in Northern Ireland.
+    hours: 24 hours a day, every day
+    action: {type: call, value: "08088088000", label: Call 0808 808 8000}
+
+# How long clients may reuse the list before asking again. Kept short so that a corrected number reaches everyone (D-67).
+cacheMinutes: 10
+
+# SafetyFile holds the bounds these values must stay within. The application doesn't start outside them.
+triggers:
+  s2: {stressAtLeast: 9, checkinsNeeded: 5, outOfLatest: 7, fullScreenAgainAfterDays: 7}
+  # The help card stays on Home for this long after S3: until the next perceived stress questionnaire (D-52).
+  s3: {traitAnxietyAtLeast: 43, perceivedStressAtLeast: 27, perceivedStressInARow: 2, cardForDays: 28}
+
+# Shown next to each safety event in a user's own data export (D-64).
+explanations:
+  s1: You answered yes to the safety question, so Alice showed you where to find support.
+  s2: Your stress was very high in most of your recent check-ins, so Alice showed you where to find support.
+  s3: A questionnaire pointed to a high level of stress or anxiety, so Alice showed you where to find support.
+  s4: You opened the help screen.

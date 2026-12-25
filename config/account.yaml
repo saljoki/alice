@@ -1,0 +1,17 @@
+# Limits on what a user can enter about themselves, and how long a locked account waits before it is deleted.
+status: draft
+
+minimumAge: 18            # D-30
+oldestAge: 120            # a birth year further back is a typing mistake
+
+daysPerWeek: {min: 1, max: 7, step: 1}
+minutesPerDay: {min: 15, max: 120, step: 15}
+
+# Outside these ranges, a height or weight is a typing mistake or the wrong unit.
+heightCm: {min: 100, max: 250}
+weightKg: {min: 25, max: 400}
+
+deletion:
+  daysAfterRequest: 28     # leaves two days to fix a failed deletion within the promised 30 (D-63)
+  daysAfterWithdrawal: 30  # after withdrawing consent to the service or to health data (D-33)
+  daysAfterUnfinishedSignup: 1  # an account whose sign-up broke off, so that nobody can ever sign in to it

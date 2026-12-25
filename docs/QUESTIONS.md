@@ -33,5 +33,5 @@ Ask them to confirm D-30, D-32 to D-34, D-41, D-43 (sex) and D-62 to D-66 as par
 
 ## For science (Eva Feredoes), before each release
 
-- **R1:** D-16 and D-17 (rules in code, repo as the source of values), D-42 to D-53, D-55, D-56. Ground rule 1 applies to the new weekly plan rules too.
+- **R1:** D-16 and D-17 (rules in code, repo as the source of values), D-42 to D-53, D-55, D-56. Ground rule 1 applies to the new weekly plan rules too. Also confirm the Ryff scoring key, item 8 in particular, and the answer labels for its middle options (DECISIONS.md, section 6).
 - **R2 onwards:** the defaults in DECISIONS.md section 4.

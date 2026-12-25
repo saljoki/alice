@@ -1,0 +1,300 @@
+# The Evidence Register: what Alice's rules, questionnaires and activities are based on. Copied from the spec's sheet;
+# this file now holds the live values (D-17). An entry counts only once a named person has signed it off: fill in
+# signedOffBy and signedOffOn (YYYY-MM-DD). Other files refer to an entry with, for example, `evidence: [E01]`. Until every
+# entry they refer to is signed, the release gate keeps the application from starting in production.
+#
+# Every rule, measure and activity needs an entry (principle P1). If science agrees that one can go without, record it
+# under exemptions, with the name the release gate uses for it, the reason, who agreed and when:
+#   - {item: questionnaires/fitness.yaml, reason: Why it needs no evidence, agreedBy: Full name, agreedOn: 2027-01-31}
+entries:
+  - id: E01
+    appliesTo: "M03"
+    claim: "PSS measures perceived stress"
+    citation: "Cohen, Kamarck & Mermelstein (1983)"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E02
+    appliesTo: "M04, M05"
+    claim: "STICSA measures state and trait anxiety; validated against STAI"
+    citation: "Ree et al. (2008); Grös et al. (2007)"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E03
+    appliesTo: "M06"
+    claim: "Mini-IPIP measures the Big Five"
+    citation: "Donnellan et al. (2006)"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E04
+    appliesTo: "M07"
+    claim: "Ryff PWB measures six wellbeing dimensions"
+    citation: "Ryff (1989); Ryff & Keyes (1995)"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E05
+    appliesTo: "M08"
+    claim: "MCOI measures four competitive orientations, incl. hypercompetitive and self-developmental"
+    citation: "Orosz et al. (2018), Front. Psychol. 9:779"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E06
+    appliesTo: "M09"
+    claim: "VVIQ measures imagery vividness"
+    citation: "Marks (1973)"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E07
+    appliesTo: "M12, R08"
+    claim: "Single-item measure of days of ≥30 min activity"
+    citation: "Milton, Bull & Bauman (2011), BJSM 45:203–208"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E08
+    appliesTo: "M13, R09"
+    claim: "Three-Item Loneliness Scale"
+    citation: "Hughes et al. (2004), Research on Aging 26:655–672"
+    type: "Validation"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E09
+    appliesTo: "R07, S3"
+    claim: "STICSA-Trait cut-offs: 40 (screening), 43 (probable clinical anxiety)"
+    citation: "Van Dam et al. (2013), Anxiety Stress Coping 26:70–86"
+    type: "Validation"
+    directness: "Direct for cut-off; indirect for pacing use"
+    signedOffBy:
+    signedOffOn:
+  - id: E10
+    appliesTo: "R01–R03"
+    claim: "PSS has no diagnostic cut-offs; bands are conventional"
+    citation: "Cohen lab PSS FAQ (CMU)"
+    type: "Expert guidance"
+    directness: "Indirect"
+    signedOffBy:
+    signedOffOn:
+  - id: E11
+    appliesTo: "Rules R01–R12 (thresholds)"
+    claim: "Informed starting estimates; calibrated empirically once enough data are gathered, then refined as users increase. Measures cited under E01–E10"
+    citation: "Alice (Eva Feredoes)"
+    type: "Expert estimate"
+    directness: "Indirect"
+    signedOffBy:
+    signedOffOn:
+  - id: E12
+    appliesTo: "MOV-01 to -04"
+    claim: "Physical activity has medium effects on depression, anxiety and distress"
+    citation: "Singh et al. (2023), Br J Sports Med (umbrella review)"
+    type: "Umbrella review"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E13
+    appliesTo: "MOV-01, MOV-02"
+    claim: "Dutch Start to Run programme for inactive adults"
+    citation: "Atletiekunie Start to Run; Ooms, Veenhof & de Bakker (2013)"
+    type: "Programme evaluation"
+    directness: "Indirect (schedule adapted to 8 weeks)"
+    signedOffBy:
+    signedOffOn:
+  - id: E14
+    appliesTo: "MOV-03, MOV-04, CAL-06, CON-03"
+    claim: "Walking reduces depressive and anxiety symptoms"
+    citation: "Xu et al. (2024), JMIR Public Health Surveill 10:e48355"
+    type: "Meta-analysis"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E15
+    appliesTo: "CAL-01, CAL-06, CON-02"
+    claim: "Meditation programmes give small–moderate reductions in anxiety, depression, stress"
+    citation: "Goyal et al. (2014), JAMA Intern Med 174:357–368"
+    type: "Meta-analysis"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E16
+    appliesTo: "CAL-02"
+    claim: "Loving-kindness meditation increases daily positive emotions"
+    citation: "Zeng et al. (2015), Front Psychol 6:1693"
+    type: "Meta-analysis"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E17
+    appliesTo: "CAL-03, CAL-05, SOS-01, SOS-02"
+    claim: "Daily 5-min breathwork improves mood and anxiety; cyclic sighing most effective"
+    citation: "Balban et al. (2023), Cell Rep Med 4:100895"
+    type: "RCT"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E18
+    appliesTo: "CAL-04, SOS-03"
+    claim: "HRV biofeedback (resonance breathing) reduces stress and anxiety"
+    citation: "Goessl, Curtiss & Hofmann (2017), Psychol Med 47:2578–2586"
+    type: "Meta-analysis"
+    directness: "Indirect (biofeedback device)"
+    signedOffBy:
+    signedOffOn:
+  - id: E19
+    appliesTo: "CAL-07"
+    claim: "10+ minutes in nature improves psychological and physiological markers"
+    citation: "Meredith et al. (2020), Front Psychol 10:2942"
+    type: "Scoping review"
+    directness: "Indirect (college-age samples)"
+    signedOffBy:
+    signedOffOn:
+  - id: E20
+    appliesTo: "CAL-08"
+    claim: "Expressive writing has a small positive effect"
+    citation: "Frattaroli (2006), Psychol Bull 132:823–865"
+    type: "Meta-analysis"
+    directness: "Direct (small effect)"
+    signedOffBy:
+    signedOffOn:
+  - id: E21
+    appliesTo: "CON-01 to -03"
+    claim: "Stronger social relationships linked to 50% higher survival likelihood"
+    citation: "Holt-Lunstad, Smith & Layton (2010), PLoS Med 7:e1000316"
+    type: "Meta-analysis (observational)"
+    directness: "Indirect for group intervention"
+    signedOffBy:
+    signedOffOn:
+  - id: E22
+    appliesTo: "CAL-09"
+    claim: "Gratitude interventions: modest effects; some benefit may be placebo-driven"
+    citation: "Davis et al. (2016), J Couns Psychol 63:20–31"
+    type: "Meta-analysis"
+    directness: "Direct (modest)"
+    signedOffBy:
+    signedOffOn:
+  - id: E23
+    appliesTo: "CAL-10"
+    claim: "Best Possible Self improves wellbeing (d = .33), optimism and positive affect"
+    citation: "Carrillo et al. (2019), PLoS One 14:e0222386"
+    type: "Meta-analysis"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E24
+    appliesTo: "R18, Tone Rules"
+    claim: "Messages tailored to Big Five personality traits are rated as more persuasive"
+    citation: "Hirsh, Kang & Bodenhausen (2012), Psychol Sci 23:578–581"
+    type: "Experiment"
+    directness: "Indirect (advertising context)"
+    signedOffBy:
+    signedOffOn:
+  - id: E25
+    appliesTo: "Calm Programme; CAL-12 to CAL-23; LRN"
+    claim: "MBSR in healthy adults: large effects on stress, moderate on anxiety, maintained at ~19 weeks"
+    citation: "Khoury et al. (2015), J Psychosom Res 78:519–528"
+    type: "Meta-analysis"
+    directness: "Indirect (Alice shortens MBSR for app delivery)"
+    signedOffBy:
+    signedOffOn:
+  - id: E26
+    appliesTo: "Calm Programme (app delivery)"
+    claim: "Mindfulness apps reduce perceived stress (g = 0.46) and anxiety (g = 0.28)"
+    citation: "Gál, Ștefan & Cristea (2021), J Affect Disord 279:131–142"
+    type: "Meta-analysis"
+    directness: "Direct (app format)"
+    signedOffBy:
+    signedOffOn:
+  - id: E27
+    appliesTo: "Safety: stop control, R21, CAL-20"
+    claim: "Meditation adverse events in about 8% of practitioners; anxiety most common"
+    citation: "Farias et al. (2020), Acta Psychiatr Scand 142:374–393"
+    type: "Systematic review"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E28
+    appliesTo: "R19, CAL-17"
+    claim: "VVIQ ≤32 widely used cut-off for low or absent visual imagery"
+    citation: "Zeman et al. (2015, 2020); Wright et al. (2024)"
+    type: "Validation / prevalence"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E29
+    appliesTo: "CAL-24, add-ons"
+    claim: "Worry postponement reduces daily worry duration (d = 0.31)"
+    citation: "Dippel, Brosschot & Verkuil (2024), meta-analysis of 7 RCTs"
+    type: "Meta-analysis"
+    directness: "Direct (small effect)"
+    signedOffBy:
+    signedOffOn:
+  - id: E30
+    appliesTo: "CAL-25, CAL-26, AOM-01"
+    claim: "Problem-solving therapy is effective, with small effects comparable to other psychological treatments"
+    citation: "Cuijpers et al. (2018), Eur Psychiatry 48:27–37"
+    type: "Meta-analysis"
+    directness: "Indirect (depression samples)"
+    signedOffBy:
+    signedOffOn:
+  - id: E31
+    appliesTo: "CAL-27"
+    claim: "Self-compassion interventions: moderate effects on stress (g = 0.67) and anxiety (g = 0.57)"
+    citation: "Ferrari et al. (2019), Mindfulness 10:1455–1473"
+    type: "Meta-analysis"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E32
+    appliesTo: "AOM-02, work add-on"
+    claim: "Interventions improve psychological detachment from work (d = 0.36)"
+    citation: "Karabinski et al. (2021), J Occup Health Psychol 26:224–242"
+    type: "Meta-analysis"
+    directness: "Direct"
+    signedOffBy:
+    signedOffOn:
+  - id: E33
+    appliesTo: "AOM-03, uncertainty add-on"
+    claim: "Psychological treatment reduces intolerance of uncertainty and worry"
+    citation: "Wilson, Abbott & Norton (2023), J Anxiety Disord 97:102729"
+    type: "Meta-analysis"
+    directness: "Indirect (GAD samples)"
+    signedOffBy:
+    signedOffOn:
+  - id: E34
+    appliesTo: "AOM-04, health add-on"
+    claim: "Health anxiety correlates with online health searching (r = .34) and cyberchondria (r = .62)"
+    citation: "McMullan et al. (2019), J Affect Disord"
+    type: "Meta-analysis (correlational)"
+    directness: "Indirect (rationale for limiting searching)"
+    signedOffBy:
+    signedOffOn:
+
+# Rules and measures whose values have no evidence field next to them. An empty list means that the spec gives none.
+others:
+  - {id: M01, name: Daily stress, evidence: []}
+  - {id: M02, name: Daily mood, evidence: []}
+  - {id: M14, name: Willingness to follow a plan, evidence: []}  # only asked with the Calm Programme
+  - {id: M16, name: Body mass index, evidence: []}               # only asked with the Calm Programme
+  - {id: M17, name: Age, evidence: []}
+  - {id: M18, name: Sex, evidence: []}
+  - {id: M19, name: Time commitment, evidence: []}
+  - {id: S1, name: Yes to the safety question, evidence: []}
+  - {id: S2, name: Sustained high distress, evidence: []}
+  - {id: S3, name: High outcome score, evidence: [E09]}
+  - {id: S4, name: The user asks for help, evidence: []}
+  - {id: D-46, name: How a week is put together, evidence: []}
+  - {id: D-47, name: Learning from ratings, evidence: []}
+  - {id: D-70, name: Shorter breathing meditation for higher trait anxiety, evidence: [E09, E27]}
+
+exemptions: []

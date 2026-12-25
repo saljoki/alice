@@ -1,0 +1,163 @@
+import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { alice } from '../api/alice.ts'
+import { hasCode } from '../api/client.ts'
+import type { CheckinInput, Me, Session } from '../api/types.ts'
+import { dayIn } from '../domain/dates.ts'
+import { sendWaitingActivities } from '../domain/finishedLog.ts'
+import { forgetWaiting, type Owner } from '../domain/outbox.ts'
+import { type Standing, standingOf } from '../domain/standing.ts'
+
+/**
+ * Every read the app makes. Use them as `useQuery(queries.week())` and
+ * `queryClient.setQueryData(queries.week().queryKey, week)` after a write that returns the new state.
+ */
+export const queries = {
+  session: () => queryOptions({ queryKey: ['session'], queryFn: alice.session, staleTime: 5 * 60_000 }),
+  me: () => queryOptions({ queryKey: ['me'], queryFn: alice.me }),
+  identity: () => queryOptions({ queryKey: ['identity'], queryFn: alice.identity }),
+  consents: () => queryOptions({ queryKey: ['consents'], queryFn: alice.consents }),
+  due: () => queryOptions({ queryKey: ['due'], queryFn: alice.assessmentsDue }),
+  questionnaire: (id: string) =>
+    queryOptions({
+      queryKey: ['questionnaire', id],
+      queryFn: () => alice.questionnaire(id),
+      // A refetch must never replace the answers someone is giving.
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+  checkins: (days = 14) => queryOptions({ queryKey: ['checkins', days], queryFn: () => alice.checkins(days) }),
+  /**
+   * The newest check-in of a day that the backend doesn't have yet, only in memory and never fetched. It has the moment
+   * it was given: it belongs to that day, even when it is sent after midnight.
+   */
+  unsentCheckin: (day: string) => queryOptions<CheckinInput>({ queryKey: ['unsent-checkin', day] }),
+  safetyCard: () => queryOptions({ queryKey: ['safety-card'], queryFn: alice.safetyCard }),
+  allocation: () => queryOptions({ queryKey: ['allocation'], queryFn: alice.allocation }),
+  copy: () => queryOptions({ queryKey: ['copy'], queryFn: alice.copy, staleTime: 60 * 60_000 }),
+  week: () => queryOptions({ queryKey: ['week'], queryFn: alice.week }),
+  alternatives: (slotId: string) =>
+    queryOptions({ queryKey: ['alternatives', slotId], queryFn: () => alice.alternatives(slotId), gcTime: 0 }),
+  activitySession: (slotId: string) =>
+    queryOptions({
+      queryKey: ['activity-session', slotId],
+      queryFn: () => alice.activitySession(slotId),
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+  history: (limit = 20) =>
+    infiniteQueryOptions({
+      queryKey: ['history', limit],
+      queryFn: ({ pageParam }) => alice.history({ limit, ...(pageParam === null ? {} : { before: pageParam }) }),
+      initialPageParam: null as string | null,
+      getNextPageParam: ({ items }) => (items.length < limit ? null : (items.at(-1)?.id ?? null)),
+    }),
+  // Kept for as long as the app is open, so that the suggestion is there with no network too.
+  sos: () => queryOptions({ queryKey: ['sos'], queryFn: alice.sos, staleTime: 60 * 60_000, gcTime: Infinity }),
+  programmes: () => queryOptions({ queryKey: ['programmes'], queryFn: alice.programmes }),
+  programmeSession: (id: string, activityId?: string) =>
+    queryOptions({
+      queryKey: ['programme-session', id, activityId ?? null],
+      queryFn: () => alice.programmeSession(id, activityId),
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+}
+
+export function createQueryClient(): QueryClient {
+  /** Any call can be the one that finds out that the session ended, that the account is locked or that a new day began. */
+  const onError = (error: unknown) => {
+    if (hasCode(error, 'signed_out')) client.setQueryData<Session>(queries.session().queryKey, { signedIn: false })
+    if (hasCode(error, 'consent_required', 'account_locked')) {
+      void client.invalidateQueries({ queryKey: queries.me().queryKey })
+    }
+    // Midnight has passed on a page that stayed open. The new day can bring a new week, questions or an offer.
+    if (hasCode(error, 'invalid_date')) void client.invalidateQueries()
+  }
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+    defaultOptions: {
+      // The API client already repeats reads that failed on the way. Writes are never repeated on their own.
+      queries: { retry: false, staleTime: 30_000, networkMode: 'always' },
+      mutations: { retry: false, networkMode: 'always' },
+    },
+  })
+  client.setQueryDefaults(['unsent-checkin'], { gcTime: Infinity })
+  return client
+}
+
+/** Call after signing in, creating the account or signing out: nothing of the previous state may survive. */
+export function startSession(client: QueryClient, session: Session, me?: Me): void {
+  if (!session.signedIn) forgetWaiting()
+  client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
+  if (me) client.setQueryData(queries.me().queryKey, me)
+  client.setQueryData(queries.session().queryKey, session)
+}
+
+const ownerOf = (session: Session | undefined, me: Me | undefined): Owner => (session?.signedIn === false ? null : session && me?.accountId)
+
+/** Whose records may be sent from here. */
+export const useOwner = (): Owner => {
+  const session = useQuery(queries.session()).data
+  return ownerOf(session, useQuery({ ...queries.me(), enabled: session?.signedIn === true }).data)
+}
+export const ownerNow = (client: QueryClient): Owner => ownerOf(client.getQueryData(queries.session().queryKey), client.getQueryData(queries.me().queryKey))
+
+/** Activities that were finished without a connection count now, and the week and the history show them. */
+export async function saveWaitingActivities(client: QueryClient): Promise<void> {
+  if (!(await sendWaitingActivities(ownerNow(client)))) return
+  void client.invalidateQueries({ queryKey: queries.week().queryKey })
+  void client.invalidateQueries({ queryKey: ['history'] })
+}
+
+/** A screen that stays open past midnight, in the user's own time zone, moves on to the new day by itself. */
+export function useNewDay(): void {
+  const client = useQueryClient()
+  const { today, timeZone } = useQuery(queries.me()).data ?? {}
+  useEffect(() => {
+    if (!today || !timeZone) return
+    // The backend decides what day it is. The browser's clock only says when to ask.
+    const ask = async () => {
+      if (dayIn(new Date().toISOString(), timeZone) <= today) return
+      const me = await client.fetchQuery({ ...queries.me(), staleTime: 0 }).catch(() => null)
+      if (!me || me.today === today) return
+      for (const query of [queries.checkins(), queries.week(), queries.due(), queries.programmes()]) void client.invalidateQueries({ queryKey: query.queryKey })
+    }
+    const timer = setInterval(() => void ask(), 20_000)
+    return () => clearInterval(timer)
+  }, [client, timeZone, today])
+}
+
+export type StandingState =
+  | { status: 'loading' }
+  | { status: 'error'; error: unknown; retry: () => void }
+  | { status: 'ready'; standing: Standing; me: Me | null }
+
+/** Collects what {@link standingOf} needs, and nothing more. */
+export function useStanding(): StandingState {
+  const session = useQuery(queries.session())
+  const signedIn = session.data?.signedIn === true
+  const me = useQuery({ ...queries.me(), enabled: signedIn })
+  const active = signedIn && me.data?.access === 'active'
+  const due = useQuery({ ...queries.due(), enabled: active })
+  const allocation = useQuery({ ...queries.allocation(), enabled: active })
+
+  if (session.data && !signedIn) return { status: 'ready', standing: 'signed_out', me: null }
+  const needed = active ? [session, me, due, allocation] : signedIn ? [session, me] : [session]
+  const failed = needed.filter((query) => query.isError && query.data === undefined)
+  if (failed.length > 0) {
+    return { status: 'error', error: failed[0]?.error, retry: () => failed.forEach((query) => void query.refetch()) }
+  }
+  if (!session.data || !me.data || (active && (!due.data || !allocation.data))) return { status: 'loading' }
+  return {
+    status: 'ready',
+    me: me.data,
+    standing: standingOf({
+      session: session.data,
+      me: me.data,
+      due: active ? (due.data ?? null) : null,
+      allocation: active ? (allocation.data ?? null) : null,
+    }),
+  }
+}

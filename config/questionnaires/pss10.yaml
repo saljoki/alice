@@ -1,0 +1,41 @@
+# Perceived Stress Scale, 10 items (M03). Items 4, 5, 7 and 8 are positive and count in reverse. The four-to-six
+# split found in later studies is not scored.
+id: pss10
+version: "1"
+status: draft
+title: The past month
+instruction: >-
+  Think back over the past month. For each line, choose how often it applied to you.
+recall: The past month
+evidence: [E01]
+licence: >-
+  Copyrighted, and commercial use needs written permission through Mapi Research Trust (L-3). The wording is
+  loaded from outside the repository.
+
+scale:
+  type: choice
+  options:
+    - {value: 0, label: Never}
+    - {value: 1, label: Almost never}
+    - {value: 2, label: Sometimes}
+    - {value: 3, label: Fairly often}
+    - {value: 4, label: Very often}
+
+items:
+  - {id: q1, number: 1, topic: Reaction to surprises}
+  - {id: q2, number: 2, topic: Low sense of control}
+  - {id: q3, number: 3, topic: Feeling tense}
+  - {id: q4, number: 4, topic: Self-belief in solving problems, reversed: true}
+  - {id: q5, number: 5, topic: Sense that life goes well, reversed: true}
+  - {id: q6, number: 6, topic: Struggling with workload}
+  - {id: q7, number: 7, topic: Keeping annoyances in check, reversed: true}
+  - {id: q8, number: 8, topic: Sense of being in command, reversed: true}
+  - {id: q9, number: 9, topic: Frustration at outside events}
+  - {id: q10, number: 10, topic: Problems building up}
+
+scores:
+  - key: pss10
+    name: Perceived stress
+    meaning: "0 to 40. Higher means more stress."
+    lowest: 0
+    highest: 40

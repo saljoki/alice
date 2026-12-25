@@ -9,7 +9,59 @@ spring:
         forceConnectionTimeZoneToSession: true
   flyway:
     locations: classpath:db/service
+  # Everything is in British English, whatever the browser asks for or the server's own language is.
+  web:
+    locale: en_GB
+    locale-resolver: fixed
+  # Enum values are lower_snake_case in JSON, and accepted in any case. 2.7 for a whole number is refused, not cut to 2.
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+    mapper:
+      accept-case-insensitive-enums: true
+    datatype:
+      enum:
+        write-enums-to-lowercase: true
+    # The largest request, a batch of 50 usage events, has about 12,000 bytes. By default nothing is too long, and one
+    # stranger could fill the memory.
+    factory:
+      constraints:
+        read:
+          max-document-length: 200000
+          max-string-length: 200000
+  # Nobody uploads files. Otherwise any stranger could, and a broken upload gave a server error.
+  servlet:
+    multipart:
+      enabled: false
 
+  # Emails carry addresses and sign-in codes, so they never travel unencrypted. By default they would, and a mail server
+  # that doesn't answer would hold up requests for ever, until none are left for anyone.
+  mail:
+    properties:
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.ssl.checkserveridentity: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+# The client's IP address and scheme come from the load balancer. Tomcat only believes a proxy with a private address.
+server:
+  forward-headers-strategy: native
+  # Only the files of the web app. Answers of the API stay as they are: they are small, and compressing something secret
+  # next to something a stranger can choose gives the secret away by its length.
+  compression:
+    enabled: true
+    mime-types: [text/html, text/css, text/javascript, image/svg+xml]
+
+# A mail server that is down must not take the whole application down.
+management:
+  health:
+    mail:
+      enabled: false
+
+# Also required, without a default: spring.mail.host, alice.identity.secret (at least 32 random characters) and
+# alice.identity.mail-from.
 alice:
   identity:
     datasource:

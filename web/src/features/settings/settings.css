@@ -1,0 +1,98 @@
+@layer features {
+  .settings {
+    display: grid;
+    gap: var(--space-7);
+    max-width: var(--text-width);
+  }
+  .settings-title {
+    display: block;
+    padding-bottom: var(--space-2);
+    font: var(--weight-display) var(--title-m) / 1.12 var(--font-display);
+    font-synthesis: none;
+    letter-spacing: -0.012em;
+  }
+  .settings-list {
+    padding: 0 clamp(1rem, 0.7rem + 1.2vw, 1.5rem);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+  /* The whole row answers, not only the words. */
+  .settings-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 3.5rem;
+    padding-block: var(--space-3);
+  }
+  .settings-row + .settings-row {
+    border-top: 1px solid var(--line);
+  }
+  .settings-row a {
+    font-weight: 620;
+    text-decoration: none;
+  }
+  .settings-row a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .settings-row:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 0.08em;
+  }
+  .settings-row a:focus-visible {
+    outline: none;
+  }
+  .settings-row:has(a:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: var(--radius-control);
+  }
+  .settings-next {
+    color: var(--ink-soft);
+    rotate: 180deg;
+  }
+
+  .consents {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+  .consent {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .consent-state {
+    color: var(--ink-soft);
+    font-weight: 620;
+  }
+  .consent-given {
+    color: var(--good);
+  }
+  .plain-list {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 65ch;
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+  .plain-list-numbered {
+    list-style: decimal;
+  }
+  .plain-list li::marker {
+    color: var(--ink-soft);
+  }
+  .confirm {
+    padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+  .confirm h3:focus,
+  .quiet-focus:focus {
+    outline: none;
+  }
+}

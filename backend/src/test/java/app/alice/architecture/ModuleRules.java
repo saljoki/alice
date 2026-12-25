@@ -14,6 +14,10 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Qualifier;
 
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleName;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
@@ -52,6 +56,14 @@ final class ModuleRules {
     static ArchRule onlyIdentityChoosesBeansByName(String root) {
         return noClasses().that().resideInAPackage(root + "..").and().resideOutsideOfPackage(root + ".identity..")
                 .should().dependOnClassesThat().belongToAnyOf(Qualifier.class, Resource.class);
+    }
+
+    /** No release switch, experiment, tone or allocation can change what safety does (M0-8), because it can't see them. */
+    static ArchRule safetyDependsOnNothingThatCanSwitchItOff(String root) {
+        return noClasses().that().resideInAPackage(root + ".safety..")
+                .should().dependOnClassesThat(resideInAPackage(root + "..")
+                        .and(resideOutsideOfPackages(root + ".safety..", root + ".common.."))
+                        .and(not(simpleName("ConfigFiles"))));
     }
 
     /**

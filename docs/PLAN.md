@@ -1,13 +1,13 @@
 # Alice: build plan
 
 Based on Technical Specification v0.1 ([`Alice_TechSpecs.docx`](spec/Alice_TechSpecs.docx)) and its companion spreadsheet ([`Alice_MegaMega.xlsx`](spec/Alice_MegaMega.xlsx)), reviewed 24 December 2026. M0-6 copies the values from the spreadsheet into the repo; after that, the repo holds the live values (D-17).
-[DECISIONS.md](DECISIONS.md) holds the choices behind this plan (D-nn). [QUESTIONS.md](QUESTIONS.md) holds the 12 open questions (Qn).
+[DECISIONS.md](DECISIONS.md) holds the choices behind this plan (D-nn). [QUESTIONS.md](QUESTIONS.md) holds the 12 open questions (Qn), and [PROBLEMS.md](PROBLEMS.md) what is known to be wrong or unfinished (P-nn).
 
 ## In short
 
-- **R1** is onboarding, the daily check-in, SOS, signposting and the Flexible Plan, on iOS and Android.
-- **M0 can start now, and M1 right after it.** Some M1 items use placeholder texts or values until the real ones arrive. The first step is a spike on real phones that settles the client framework (D-10).
-- **People will set the launch date, not code.** R1 can't launch without questionnaire texts and licences, evidence sign-off, a clinical reviewer, legal review and content. The clinical reviewer, the legal reviewer and the R1 content have no named owner. Start the long-lead list (L items) in parallel with M0.
+- **R1** is onboarding, the daily check-in, SOS, signposting and the Flexible Plan. The web app comes first, then iOS and Android (D-04).
+- **The backend and the web app are built**, including the Calm Programme and the add-ons, which are switched off (D-71). See [What is built](#what-is-built). Mobile starts with a spike on real phones that settles its framework (D-10), once the flows and screens are ready.
+- **People will set the launch date, not code.** R1 can't launch without questionnaire texts and licences, evidence sign-off, a clinical reviewer, legal review and content. The clinical reviewer, the legal reviewer and the R1 content have no named owner. Start the long-lead list (L items) now.
 
 ### What the scope choices cost
 
@@ -25,15 +25,15 @@ Deferring social, Calm and Start to Run is still the right call, but it has side
 ```mermaid
 flowchart LR
   L[Long-lead items] --> R1
-  M0[M0 Foundations] --> M1[M1 Core daily loop] --> M2[M2 Profile and allocate] --> M3[M3 Flexible Plan] --> M4[M4 Launch readiness] --> R1((R1 launch))
-  R1 --> W[R1.1 Web companion]
+  M0[M0 Foundations] --> M1[M1 Core daily loop] --> M2[M2 Profile and allocate] --> M3[M3 Flexible Plan] --> M4[M4 Launch readiness] --> R1((R1 launch on the web))
+  R1 --> P[R1.1 iOS and Android]
   R1 --> R2[R2 Calm] --> R3[R3 Add-ons] --> R4[R4 Start to Run] --> R5[R5 Social]
 ```
 
 | Release | Contains | Can't launch without |
 |---|---|---|
-| **R1** | Core and Flexible Plan on mobile | L-1 to L-10 and M4 |
-| **R1.1** | Web companion: check-in, plan, player, settings. No journal and no reminders. | R1 stable |
+| **R1** | Core and Flexible Plan on the web. Journal text isn't stored, and there are no reminders | L-1 to L-10 and M4 |
+| **R1.1** | The same on iOS and Android, plus offline check-ins, reminders and a private journal | Flows and screens, M0-5, store accounts |
 | **R2** | Staged roll-out, 8-week Calm Programme | 13 new catalogue rows (20 pieces: CAL-12 to -23, LRN-01 to -08), VVIQ permission, a name agreed with legal, clinical sign-off |
 | **R3** | Add-ons on the same programme engine | 9 new catalogue rows (12 pieces: CAL-24 to -27, LRN-09 to -12, AOM-01 to -04) |
 | **R4** | Start to Run on the same programme engine | Session schedule and permission |
@@ -55,6 +55,18 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 - **CAL, MOV, CON, SOS, LRN, AOM** are activities. **T** is a tone rule, **E** an evidence entry, **M01 to M21** a measure. W4-S1 is week 4, session 1 of the Calm Programme.
 - **Focus area** is what the spec calls the lead pillar: Move, Connect or Calm.
 
+## What is built
+
+As of 25 December 2026. "Built" means written and tested, not approved: every text is a draft until someone signs it off. What we know to be wrong is in [PROBLEMS.md](PROBLEMS.md).
+
+| State | Items |
+|---|---|
+| **Built** | M0-1, M0-2, M0-7 to M0-9, M1-2, M1-3, M1-4, M1-7, M1-9, M1-10, M2-1, M2-2, M2-5 to M2-9, M3-1, M3-4, M3-5, M3-7 to M3-10, M4-1, M4-2, M4-5 |
+| **Built differently for the web** | **M1-1:** sessions live on the server (D-19). **M1-6:** S2 is checked on the server with every check-in (D-18). **M3-6:** journal text is never stored or sent (D-23) |
+| **Partly built** | **M0-6:** no readable table for science yet, so they have to read the YAML files. **M0-10:** logs are proven clean, but there is no crash reporting and there are no alerts. **M1-5:** without the offline queue (P-40). **M1-11:** time travel in local runs, no synthetic people and nothing on staging. **M2-3:** scoring works, but the exact wording and the sign-off are missing. **M2-4:** only the current answers are stored, not earlier ones. **M3-3:** timers and written instructions, no recorded audio. **M4-3:** deletions can be replayed after a restore, but no drill was run. **M4-10:** pages with draft texts and gaps. **M4-11:** the runbook, not rehearsed |
+| **Built, switched off** | R2-1 to R2-4, R3-1 and R3-2, which are the Calm Programme and the add-ons (D-71) |
+| **Not started** | M0-3 (Google Cloud), M4-4, M4-6 to M4-8, M4-12, and all of mobile: M0-4, M0-5, M1-8, M3-2, M4-9, M4-13 |
+
 ## Long-lead items (no code, start now)
 
 | ID | Item | Owner | Blocks |
@@ -74,8 +86,6 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 ## M0. Foundations
 
 **Exit:** a build on a real iPhone and Android phone calls the staging API, and the spike confirms the client framework.
-
-**Built:** M0-1, M0-2. They count as done once their first pull request is green.
 
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|
@@ -165,14 +175,18 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 
 Kept at outline level on purpose. Break each one down when its content and answers are in sight.
 
-### R1.1 Web companion
+### R1.1 iOS and Android
+
+The API, the scoring, the rules and the content are shared with the web. These items are left:
 
 | ID | Item |
 |---|---|
-| W-1 | Browser session: secure cookie sign-in, no health data left in browser storage after sign-out |
-| W-2 | Check-in, plan, player and settings laid out for larger screens, with keyboard access |
-| W-3 | Explain what lives on the phone only: journal and reminders |
-| W-4 | S1 to S4 on the web, using synced history, with the same automated tests as the app |
+| A-1 | M0-5, the spike on real phones, then the app skeleton (M0-4) and sign-in with the session token in the keychain |
+| A-2 | The R1 screens, following the mobile flows |
+| A-3 | Offline check-ins and activity records, sent later (the API already accepts late and repeated ones) |
+| A-4 | S2 on the device, with the nightly server check, both tested with the same cases (M1-6) |
+| A-5 | Reminders (M1-8), journal in an encrypted database (M3-6), recorded audio (M3-2) |
+| A-6 | Forced update (M4-9) and store submission (M4-13) |
 
 ### R2 Calm Programme
 
