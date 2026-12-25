@@ -18,6 +18,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
+| P-131 | Low, R2 | The automatic checks never run the journey through the Calm Programme: they start the app without the programmes, and the test then skips itself. That is how P-130 went unnoticed. | Start the app a second time with `--alice.local.offer-programmes=true` in CI |
 
 ## Open: someone else has to decide
 
@@ -118,3 +119,4 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-103 | Accessibility | After the app had restarted itself because of a new release, the focus stayed at the top, so a screen reader didn't say which screen had opened. | Focus moves to the heading, as after any change of screen |
 | P-104 | Operations | A deletion job without its folder stopped without saying why, although the runbook quotes a message. | The log names the missing setting |
 | P-105 | Tests | On a slow machine, the journeys on the real backend could press the button of the previous screen once more and then fail. | The tests go by what is on the screen, not by the address |
+| P-130 | Tests | The journey through the Calm Programme failed every time since the fix of P-105: the test could no longer tell which questionnaire it was answering. | It gets the address again, next to what is on the screen |
