@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
 import type { Me, Sex } from '../../api/types.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { emptyBody, type Entered, readBody, type Units } from '../../domain/body.ts'
 import { queries } from '../../queries/queries.ts'
@@ -91,7 +92,7 @@ function AboutYouForm({ me: { profile, asks } }: { me: Me }) {
     onSuccess: async (me) => {
       client.setQueryData(queries.me().queryKey, me)
       // The gate knows what comes next: the questions the first time, Home later.
-      await navigate('/')
+      await moveOn(() => navigate('/'))
     },
   })
   const submit = (event: FormEvent) => {

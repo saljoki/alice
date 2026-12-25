@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { ApiProblem, hasCode } from '../../api/client.ts'
 import type { Answers, AssessmentsDue, CompletedQuestionnaire, Questionnaire, Scale } from '../../api/types.ts'
-import { Redirect, useCovered, useShowHelp } from '../../app/controls.tsx'
+import { moveOn, Redirect, useCovered, useShowHelp } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { AnswerSaver, type SaveState } from '../../domain/answerSaver.ts'
 import { afterCompleting, answeredElsewhere, firstUnanswered, isLong, offersHelpWhenUnsent, saysYes, within } from '../../domain/questionnaires.ts'
@@ -319,7 +319,7 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
       }
       if (safety?.display === 'card') void client.invalidateQueries({ queryKey: queries.safetyCard().queryKey })
       if (safety?.display === 'screen' && !helpShown.current) await showHelp({ over: target === '/questionnaires' ? '/' : target })
-      else await navigate(target, { replace: true, state: finished ? { finished } : null })
+      else await moveOn(() => navigate(target, { replace: true, state: finished ? { finished } : null }))
     }
     void goOn(phase.result)
   }, [client, covered, due, navigate, phase, questionnaire.id, showHelp])

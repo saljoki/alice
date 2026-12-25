@@ -40,9 +40,9 @@ Node 22.22 or newer.
 
 - Start with `<Page title="…">`. It sets the heading and the tab's title, and moves focus there after a change of screen.
 - Read with `<Loaded query={useQuery(queries.week())}>`: it covers loading, failure and another try. After a write, put the answer into the cache with `queryClient.setQueryData(queries.week().queryKey, week)`, or invalidate what changed.
-- **Moving on:** after a write that changes where someone should be (profile, last questionnaire, plan accepted), invalidate `me`, `due` or `allocation`. The gate in `App.tsx` then sends them on. After signing in or out, call `startSession`.
+- **Moving on:** after a write that changes where someone should be (profile, last questionnaire, plan accepted), invalidate `me`, `due` or `allocation`. The gate in `App.tsx` then sends them on. After signing in or out, call `startSession`. It tells the other tabs too: they drop everything that belongs to somebody else.
 - **Safety notices:** if an answer has `safety` with `display: 'screen'`, call `useShowHelp()({ over: '/next/path' })`. With `card`, invalidate `queries.safetyCard()`.
-- **Help and SOS** open on top of the current screen, which keeps its state. `useCovered()` is true meanwhile: a player pauses then. Use `<Redirect>` from `controls.tsx`, never `<Navigate>`, because a new address would close help while someone reads it.
+- **Help and SOS** open on top of the current screen, which keeps its state. `useCovered()` is true meanwhile: a player pauses then. A new address would close them while someone reads. So use `<Redirect>` from `controls.tsx`, never `<Navigate>`, and wrap every move that follows an answer: `moveOn(() => navigate('/'))`. Both wait until the user has closed help or SOS.
 - Only reads are repeated automatically. Create the ID of a completion or an SOS use once, before the first try, and send the same one again.
 - Space out the fields of a form with `.form-stack`. After a press with something missing, `useFocusOnError` moves the focus to the first field with a problem.
 - `hasCode(error, 'invalid_code')` for expected refusals, `problemText(error)` for all others.

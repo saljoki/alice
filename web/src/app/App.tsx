@@ -19,7 +19,7 @@ import { sendWaitingSosLog } from '../domain/sosLog.ts'
 import { entryScreenOf, isOpenToAll, redirectFor } from '../domain/standing.ts'
 import { saveWaitingActivities, useOwner, useStanding } from '../queries/queries.ts'
 import { Failed, Loading } from '../ui/Loaded.tsx'
-import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl, useFocusOnClick, useKeepPresses } from './controls.tsx'
+import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl, useFocusOnClick, useKeepPresses, useMoveOnLater } from './controls.tsx'
 import { FocusFrame, MainFrame, OverlayFrame } from './frames.tsx'
 import { kitRoute } from './kitRoute.tsx'
 import {
@@ -45,26 +45,26 @@ function Gate() {
   // The session can end while someone writes. The journal has to be there still, to ask before the words are gone, and
   // also once they have signed in again. If somebody else does, what it needs is no longer loaded, and it goes.
   const mayHoldWords = opened && entryScreenOf(pathname) === 'session'
-  if (state.status === 'ready' || mayHoldWords) {
-    const redirect = state.status === 'ready' ? redirectFor(state.standing, pathname) : null
-    return (
-      <>
-        {redirect === null || mayHoldWords ? <Outlet /> : null}
-        {redirect === null ? null : <Redirect to={redirect} />}
-      </>
-    )
-  }
+  const redirect = state.status === 'ready' ? redirectFor(state.standing, pathname) : null
   return (
-    <FocusFrame>
-      {state.status === 'error' ? (
-        <Page title="Alice can’t open just now">
-          <Failed error={state.error} onRetry={state.retry} />
-          <p>SOS and help still work. You can open both at the top.</p>
-        </Page>
+    <>
+      {mayHoldWords || (state.status === 'ready' && redirect === null) ? (
+        <Outlet />
       ) : (
-        <Loading />
+        // Also on the way to another screen: help and SOS are there at every moment.
+        <FocusFrame>
+          {state.status === 'error' ? (
+            <Page title="Alice can’t open just now">
+              <Failed error={state.error} onRetry={state.retry} />
+              <p>SOS and help still work. You can open both at the top.</p>
+            </Page>
+          ) : (
+            <Loading />
+          )}
+        </FocusFrame>
       )}
-    </FocusFrame>
+      {redirect === null ? null : <Redirect to={redirect} />}
+    </>
   )
 }
 
@@ -125,6 +125,7 @@ export function App() {
   const owner = useOwner()
   useKeepPresses()
   useFocusOnClick()
+  useMoveOnLater(overlay)
   useEffect(() => {
     void sendWaitingHelpLog(owner)
     void sendWaitingSosLog(owner)

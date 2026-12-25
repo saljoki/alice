@@ -25,6 +25,26 @@ export const CurrentLocation = createContext<RefObject<Location | null>>({ curre
 const belowOf = (location: Location): Below | undefined =>
   isOpenToAll(location.pathname) ? (location.state as OverlayState | null)?.background : { ...location }
 
+let waiting: (() => unknown) | null = null
+
+/**
+ * Moves on because an answer has arrived, for example after saving. A new address closes help and SOS, so while one of
+ * them is open, this waits until the user has closed it.
+ */
+export function moveOn(go: () => void | Promise<void>): void | Promise<void> {
+  if (!isOpenToAll(window.location.pathname)) return go()
+  waiting = go
+}
+
+/** Lives in the app itself, because the screen that wanted to move on can be gone by then. */
+export function useMoveOnLater(covered: boolean): void {
+  useEffect(() => {
+    if (covered) return
+    waiting?.()
+    waiting = null
+  }, [covered])
+}
+
 /**
  * Shows the help screen because the backend answered with a safety notice whose display is `screen`. The answer can
  * come after the user has moved on, so help opens over the screen they are on by then.
@@ -34,10 +54,11 @@ export function useShowHelp(): (options?: { over?: string }) => Promise<void> {
   const navigate = useNavigate()
   const current = use(CurrentLocation)
   return async ({ over } = {}) => {
+    const covered = isOpenToAll(window.location.pathname)
+    if (over) await moveOn(() => navigate(over, { replace: true }))
     // They were quicker and opened it themselves. A second one on top would need a second press to close.
     if (window.location.pathname === '/help') return
-    if (over) await navigate(over, { replace: true })
-    const background = over ? { pathname: over, search: '', hash: '', state: null, key: 'default' } : current.current && belowOf(current.current)
+    const background = over && !covered ? { pathname: over, search: '', hash: '', state: null, key: 'default' } : current.current && belowOf(current.current)
     await navigate('/help', { state: { ...(background ? { background } : {}), notice: true } satisfies OverlayState, preventScrollReset: true })
   }
 }

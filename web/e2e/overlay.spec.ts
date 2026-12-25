@@ -100,3 +100,64 @@ test('help that someone opened stays as it is when a safety check wants to show 
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page).toHaveURL('/')
 })
+
+/** Each presses a button whose answer leads to another screen. The answer to `slow` takes a while. */
+const movingOn: Record<string, { preset: Parameters<typeof open>[1]; path: string; slow: string; press: (page: Page) => Promise<void>; next: string }> = {
+  'asking for a code': {
+    preset: 'signed-out',
+    path: '/sign-in',
+    slow: '**/api/auth/code',
+    press: async (page) => {
+      await page.getByLabel('Email address').fill('known@example.com')
+      await page.getByRole('button', { name: 'Send me a code' }).click()
+    },
+    next: 'Check your email',
+  },
+  'answering the safety question with No': {
+    preset: 'last-question',
+    path: '/questionnaires/safety_question',
+    slow: '**/api/allocation',
+    press: async (page) => {
+      await page.getByRole('radio', { name: 'No' }).check({ force: true })
+      await page.getByRole('button', { name: 'Continue' }).click()
+    },
+    next: 'Here’s what may suit you',
+  },
+  'accepting a plan': {
+    preset: 'offer',
+    path: '/your-plan',
+    slow: '**/accept',
+    press: (page) => page.getByRole('button', { name: 'Start this plan' }).click(),
+    next: 'How is today?',
+  },
+  'swapping an activity': {
+    preset: 'home',
+    path: '/plan',
+    slow: '**/swap',
+    press: async (page) => {
+      await page.getByRole('link', { name: /^Swap/ }).first().click()
+      await page.getByRole('button', { name: /^Choose/ }).first().click()
+    },
+    next: 'Your week',
+  },
+}
+
+for (const [what, { preset, path, slow, press, next }] of Object.entries(movingOn)) {
+  test(`help opened after ${what} stays until the user closes it`, async ({ page }) => {
+    await open(page, preset, path)
+    await page.waitForLoadState('networkidle')
+    const held: Route[] = []
+    await page.route(slow, (route) => (held.push(route) > 1 ? route.continue() : undefined))
+    await press(page)
+    await expect.poll(() => held.length).toBe(1)
+    await control(page, 'I need more help').click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Talk to someone' })).toBeFocused()
+    await held[0]!.continue()
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(300)
+    await expect(page.getByRole('dialog', { name: 'Help' })).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: next })).toBeVisible()
+  })
+}

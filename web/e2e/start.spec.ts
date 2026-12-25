@@ -93,3 +93,19 @@ test('one more try is enough after everything has failed', async ({ page }) => {
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
 })
+
+for (const [preset, path] of [['signed-out', '/welcome'], ['questionnaires', '/questionnaires'], ['locked-service', '/locked'], ['home', '/']] as const) {
+  test(`help and SOS are there at every moment of the start, on the way to ${path}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const counts: number[] = []
+      Object.assign(window, { counts })
+      new MutationObserver(() => {
+        const count = document.querySelectorAll('.help-control, .sos-control').length
+        if (count > 0 || counts.length > 0) counts.push(count)
+      }).observe(document, { subtree: true, childList: true })
+    })
+    await open(page, preset)
+    await expect(page).toHaveURL(path)
+    expect(await page.evaluate(() => Math.min(...(window as unknown as { counts: number[] }).counts))).toBeGreaterThan(0)
+  })
+}

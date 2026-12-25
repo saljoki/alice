@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
 import type { ConsentDecision, ConsentType } from '../../api/types.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { ageAnswer } from '../../domain/age.ts'
 import { consentTexts } from '../../domain/consentTexts.ts'
@@ -153,13 +154,13 @@ export function JoinPage() {
     const changed = { ...draft, ...change }
     setDraft(changed)
     keepDraft(changed)
-    setParams({ step: next }, { replace })
+    void moveOn(() => setParams({ step: next }, { replace }))
     return changed
   }
   const refuse = () => {
     setDraft({})
     forgetDraft()
-    setParams({ step: 'too-young' }, { replace: true })
+    void moveOn(() => setParams({ step: 'too-young' }, { replace: true }))
   }
 
   const create = useMutation({
@@ -182,7 +183,7 @@ export function JoinPage() {
       const { signupToken: _, ...rest } = draft
       setDraft(rest)
       keepDraft(rest)
-      setParams({ step: 'email' }, { replace: true })
+      void moveOn(() => setParams({ step: 'email' }, { replace: true }))
     },
   })
 

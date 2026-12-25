@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import type { ActivitySummary } from '../../api/types.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { minutesText } from '../../domain/guide.ts'
 import { pillarNames } from '../../domain/pillars.ts'
@@ -21,7 +22,8 @@ export function SwapPage() {
     mutationFn: (activity: ActivitySummary) => alice.swapActivity(slotId, activity.id),
     onSuccess: (changed, activity) => {
       client.setQueryData(queries.week().queryKey, changed)
-      void navigate('/plan', { replace: true, state: { message: `${activity.name} is now part of your week.` } satisfies PlanState })
+      const state: PlanState = { message: `${activity.name} is now part of your week.` }
+      void moveOn(() => navigate('/plan', { replace: true, state }))
     },
     onError: () => void client.invalidateQueries({ queryKey: queries.week().queryKey }),
   })
