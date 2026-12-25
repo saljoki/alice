@@ -3,10 +3,8 @@ package app.alice.identity.internal;
 import java.util.UUID;
 
 import app.alice.common.ApiException;
-import app.alice.common.Uuids;
 import app.alice.identity.internal.OneTimeCodes.Purpose;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -15,7 +13,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 class EmailChanges {
 
-    private final JdbcClient identity;
     private final TransactionTemplate transaction;
     private final Identities identities;
     private final OneTimeCodes codes;
@@ -24,10 +21,8 @@ class EmailChanges {
     private final Sessions sessions;
     private final Emails emails;
 
-    EmailChanges(@IdentityDb JdbcClient identity, @IdentityDb PlatformTransactionManager transactions,
-            Identities identities, OneTimeCodes codes, RateLimits rateLimits, IdentityValues values, Sessions sessions,
-            Emails emails) {
-        this.identity = identity;
+    EmailChanges(@IdentityDb PlatformTransactionManager transactions, Identities identities, OneTimeCodes codes,
+            RateLimits rateLimits, IdentityValues values, Sessions sessions, Emails emails) {
         this.transaction = new TransactionTemplate(transactions);
         this.identities = identities;
         this.codes = codes;
@@ -59,8 +54,7 @@ class EmailChanges {
             } catch (DuplicateKeyException e) {
                 throw ApiException.conflict("email_in_use", "Another account uses this address");
             }
-            // Whoever signs up with the former address from now on must get an ID of their own.
-            identity.sql("DELETE FROM pending_signup WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
+            // Also ends the sign-up: whoever signs up with the former address from now on must get an ID of their own.
             sessions.revokeAll(userId);
             return sessions.create(userId);
         });

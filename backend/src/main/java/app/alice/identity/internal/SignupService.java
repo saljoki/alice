@@ -79,6 +79,20 @@ class SignupService implements Signups {
         return SessionCookie.set(sessions.create(signup.userId()), values.session().absolute());
     }
 
+    @Override
+    public List<UUID> neverFinished(List<UUID> userIds) {
+        if (userIds.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> known = identity.sql("""
+                        SELECT user_id FROM account_identity WHERE user_id IN (:ids)
+                        UNION SELECT user_id FROM pending_signup WHERE user_id IN (:ids) AND expires_at > :now""")
+                .param("ids", userIds.stream().map(Uuids::toBytes).toList())
+                .param("now", Timestamp.from(clock.instant()))
+                .query((row, n) -> Uuids.read(row, "user_id")).list();
+        return userIds.stream().filter(userId -> !known.contains(userId)).toList();
+    }
+
     private Pending pending(String lock, String token) {
         return identity.sql("SELECT user_id, email FROM pending_signup WHERE token_hash = ? AND expires_at > ?" + lock)
                 .params(Tokens.hash(token), Timestamp.from(clock.instant()))

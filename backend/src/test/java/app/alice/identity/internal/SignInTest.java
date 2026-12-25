@@ -161,6 +161,17 @@ class SignInTest {
                 .hasStatus(HttpStatus.FORBIDDEN).bodyJson().extractingPath("$.code").isEqualTo("invalid_csrf_token");
     }
 
+    /** The web app sends several requests at once. With a new token in every answer, some of them would be refused. */
+    @Test
+    void theCsrfTokenStaysTheSameWhileSignedIn() {
+        Browser browser = new Browser(mvc, mail);
+        browser.signUp(Browser.newAddress());
+
+        assertThat(browser.get("/api/me")).hasStatusOk().headers().doesNotContainHeader(HttpHeaders.SET_COOKIE);
+        assertThat(browser.post("/api/auth/code", "{\"email\": \"%s\"}".formatted(Browser.newAddress()))).hasStatus(HttpStatus.ACCEPTED)
+                .headers().doesNotContainHeader(HttpHeaders.SET_COOKIE);
+    }
+
     @Test
     void signingOutEndsTheSessionAndCanBeRepeated() {
         Browser browser = new Browser(mvc, mail);
@@ -172,6 +183,38 @@ class SignInTest {
         browser.useSessionToken(token);
 
         assertThat(browser.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED).body().isEmpty();
+    }
+
+    @Test
+    void signingOutEverywhereEndsEverySessionOfThisUserOnly() {
+        String address = Browser.newAddress();
+        Browser phone = new Browser(mvc, mail);
+        String signupToken = phone.confirmNewAddress(address);
+        phone.createAccount(signupToken);
+        Browser laptop = new Browser(mvc, mail);
+        laptop.verify(address, laptop.requestCode(address));
+        Browser someoneElse = new Browser(mvc, mail);
+        someoneElse.signUp(Browser.newAddress());
+
+        assertThat(laptop.post("/api/auth/sign-out-everywhere", null)).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(laptop.post("/api/auth/sign-out-everywhere", null)).hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(phone.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(laptop.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(phone.createAccount(signupToken)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(someoneElse.get("/api/me")).hasStatusOk();
+    }
+
+    @Test
+    void theSignUpTokenDoesNotSignInAnyoneAfterSigningOut() {
+        Browser browser = new Browser(mvc, mail);
+        String signupToken = browser.confirmNewAddress(Browser.newAddress());
+        assertThat(browser.createAccount(signupToken)).hasStatus(HttpStatus.CREATED);
+        assertThat(browser.post("/api/auth/sign-out", null)).hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(browser.createAccount(signupToken)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
+                .extractingPath("$.code").isEqualTo("invalid_signup_token");
+        assertThat(browser.get("/api/auth/session")).bodyJson().isStrictlyEqualTo("{\"signedIn\": false}");
     }
 
     @Test

@@ -29,6 +29,7 @@ import app.alice.config.Release;
 import app.alice.plan.Activities;
 import app.alice.plan.Activity;
 import app.alice.plan.Activity.Pillar;
+import app.alice.plan.SessionsElsewhere;
 import app.alice.programme.internal.Enrolment.Status;
 import app.alice.programme.internal.Programme.Kind;
 import app.alice.programme.internal.Programme.Session;
@@ -55,7 +56,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class ProgrammeService {
+class ProgrammeService implements SessionsElsewhere {
 
     private static final Map<LifeArea, ScoreKey> RATINGS = new EnumMap<>(Map.of(
             LifeArea.MONEY, ScoreKey.LIFE_MONEY, LifeArea.WORK, ScoreKey.LIFE_WORK,
@@ -88,17 +89,24 @@ class ProgrammeService {
         this.clock = clock;
     }
 
-    /** The Calm Programme follows the plan: accepting it starts or resumes it, any other plan sets it aside. */
     @EventListener
     @Transactional
     public void planChanged(PlanChanged change) {
-        if (!isOffered(Kind.CALM)) {
-            return;
+        if (isOffered(Kind.CALM)) {
+            calmFollows(change);
         }
+        if (isOffered(Kind.ADD_ON)) {
+            lock(change.userId(), Kind.ADD_ON).filter(addOn -> !addOn.ended()).ifPresent(addOn -> {
+                Pace pace = change.allocation().pace();
+                store.update(atPace(addOn, pace, files.programme(addOn.programmeId()).sessionsPerWeek().at(pace)));
+            });
+        }
+    }
+
+    /** The Calm Programme follows the plan: accepting it starts or resumes it, any other plan sets it aside. */
+    private void calmFollows(PlanChanged change) {
         Allocation allocation = change.allocation();
-        // Locking a row that doesn't exist yet could make two requests wait for each other.
-        Optional<Enrolment> latest = store.latest(change.userId(), Kind.CALM)
-                .flatMap(found -> store.lockLatest(change.userId(), Kind.CALM));
+        Optional<Enrolment> latest = lock(change.userId(), Kind.CALM);
         if (allocation.plan() != Plan.CALM) {
             latest.filter(calm -> !calm.leftPlan()).ifPresent(calm -> store.update(calm.withLeftPlan(true)));
             return;
@@ -112,11 +120,18 @@ class ProgrammeService {
         if (calm.leftPlan()) {
             calm = calm.withLeftPlan(false).with(Status.ACTIVE);
         }
-        if (calm.allocatedSessions() != sessions || calm.sessionsPerWeek() == sessions) {
-            // Only a real change of plan replaces another number that the user chose in the programme itself.
-            calm = calm.withSessions(allocation.pace(), sessions).withAllocated(sessions);
-        }
-        store.update(calm);
+        store.update(atPace(calm, allocation.pace(), sessions));
+    }
+
+    /** Only a real change of plan or time replaces another number that the user chose in the programme itself. */
+    private static Enrolment atPace(Enrolment enrolment, Pace pace, int sessions) {
+        return enrolment.allocatedSessions() == sessions && enrolment.sessionsPerWeek() != sessions ? enrolment
+                : enrolment.withSessions(pace, sessions).withAllocated(sessions);
+    }
+
+    /** Locking a row that doesn't exist yet could make two requests wait for each other, so this looks first. */
+    private Optional<Enrolment> lock(UUID userId, Kind kind) {
+        return store.latest(userId, kind).flatMap(found -> store.lockLatest(userId, kind));
     }
 
     @Transactional(readOnly = true)
@@ -167,7 +182,8 @@ class ProgrammeService {
         }
         boolean asksRating = prepared.parts().stream().anyMatch(part -> part.areaRating() != null);
         Instant now = clock.instant();
-        store.complete(enrolment, completion.id(), sessionId, prepared.picked(), completion.durationSeconds(), completion.rating(),
+        store.complete(enrolment, completion.id(), sessionId, prepared.title(), prepared.picked(),
+                completion.durationSeconds(), completion.rating(),
                 asksRating ? completion.areaRating() : null, accounts.today(userId), now);
         analytics.track(userId, "session_completed", Map.of("session_id", sessionId));
         if (!enrolment.ended() && schedule(enrolment).finished()) {
@@ -237,6 +253,31 @@ class ProgrammeService {
         if (!offeredAreas(userId).isEmpty()) {
             store.decline(userId, clock.instant());
         }
+    }
+
+    @Override
+    public List<Finished> finished(UUID userId, @Nullable Place before, int limit) {
+        List<EnrolmentStore.Completed> completed = store.completed(userId, before, limit);
+        if (completed.isEmpty()) {
+            return List.of();
+        }
+        Person person = person(userId);
+        return completed.stream().map(one -> new Finished(new Place(one.at(), one.id()), one.title(), pillars(one, person), one.on(),
+                Math.max(1, Math.round(one.durationSeconds() / 60f)), one.rating())).toList();
+    }
+
+    @Override
+    public Optional<Place> placeOf(UUID userId, UUID id) {
+        return store.completedAt(userId, id).map(at -> new Place(at, id));
+    }
+
+    /** Calm for a session that a later release no longer has, or for a pick it no longer offers. */
+    private List<Pillar> pillars(EnrolmentStore.Completed completed, Person person) {
+        List<Pillar> pillars = files.programmeOf(completed.sessionId()).flatMap(programme -> programme.session(completed.sessionId()))
+                .stream().flatMap(session -> prepare(session, person, completed.activityId()).parts().stream())
+                .filter(part -> part.activity() != null).flatMap(part -> part.activity().activity().pillars().stream())
+                .distinct().toList();
+        return pillars.isEmpty() ? List.of(Pillar.CALM) : pillars;
     }
 
     private void startCalm(UUID userId, Pace pace, int sessions, int allocatedSessions) {
@@ -342,8 +383,7 @@ class ProgrammeService {
     }
 
     private Kind kindOf(String sessionId) {
-        Kind kind = files.all().stream().filter(programme -> programme.session(sessionId).isPresent()).findFirst()
-                .orElseThrow(() -> ApiException.notFound("Session")).kind();
+        Kind kind = files.programmeOf(sessionId).orElseThrow(() -> ApiException.notFound("Session")).kind();
         requireOffered(kind);
         return kind;
     }

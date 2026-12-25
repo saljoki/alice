@@ -21,7 +21,7 @@ activities:
         steps:
           - Sit or lie down somewhere comfortable. Keep your eyes open the whole time, resting them on one spot a little
             way in front of you.
-          - Feel where the chair, bed or floor is holding you up. You don't have to change anything.
+          - Feel where the chair, bed or floor is holding you up. You don’t have to change anything.
           - Bring your attention to your feet. Notice warmth, coolness, the touch of a sock, or nothing much at all. Any
             answer is fine.
           - Move up to your legs. Notice their weight and where they rest.
@@ -59,7 +59,7 @@ activities:
           - Move to the belly. Feel it rise and fall. Then the ribs, front and back.
           - Go down each arm to the fingertips and back up to the shoulders.
           - Notice the throat, the jaw, the space around the eyes, and the scalp.
-          - If a part feels numb or blank, that is worth noticing too. You don't have to feel something everywhere.
+          - If a part feels numb or blank, that is worth noticing too. You don’t have to feel something everywhere.
           - For the last few minutes, sense the body as one whole, breathing. You can stop, open your eyes or move whenever
             you want. Nothing here has to be finished.
       - id: light
@@ -67,7 +67,7 @@ activities:
         steps:
           - This time there are fewer words. You know the way through your body by now.
           - 'Settle, and choose where to start: feet or head.'
-          - Move in your own time. Stay longer where there is something to notice, and pass by where there isn't.
+          - Move in your own time. Stay longer where there is something to notice, and pass by where there isn’t.
           - Halfway through, check whether you are pushing. If so, ease off a little.
           - If you lose track, return to the place you remember best.
           - End with the whole body, then with the sounds in the room. You can stop, open your eyes or move whenever you
@@ -179,7 +179,7 @@ activities:
           - Sit in a way that is upright but not stiff. Keep your eyes open the whole time, resting them on one spot a
             little way in front of you.
           - Begin with the breath for a minute or so, then with the body as it sits.
-          - Now let your attention open to sound. You don't have to go looking. Sounds come to you.
+          - Now let your attention open to sound. You don’t have to go looking. Sounds come to you.
           - Notice a sound begin, change and end. Try to hear it before you name it.
           - If a sound is annoying, notice the sound and the annoyance as two separate things.
           - Return to your breath for the last few moments.
@@ -261,7 +261,7 @@ activities:
         steps:
           - Sit in a way that is upright but not stiff. Let your hands rest. Close your eyes or lower your gaze.
           - Begin with the breath for a minute or so, then with the body as it sits.
-          - Now let your attention open to sound. You don't have to go looking. Sounds come to you.
+          - Now let your attention open to sound. You don’t have to go looking. Sounds come to you.
           - Notice a sound begin, change and end. Try to hear it before you name it.
           - If a sound is annoying, notice the sound and the annoyance as two separate things.
           - Now and then, listen to the gaps between sounds as well.
@@ -276,7 +276,7 @@ activities:
           - 'Now let go of choosing. Notice whatever is most present: a sound, a feeling, a thought, a quiet moment.'
           - When something else takes over, let it. You are only noticing what is here now, and now.
           - If you feel lost, go back to the breath for as long as you need, then open up again.
-          - Things come and go at their own speed. You don't have to hold on to any of them, or push any away.
+          - Things come and go at their own speed. You don’t have to hold on to any of them, or push any away.
           - Finish by noticing the room, and that you have been here the whole time.
           - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
       - id: minimal
@@ -309,7 +309,7 @@ activities:
           - Take a small bite and wait before you chew. What is the first thing you taste?
           - Chew slowly. Notice how taste and texture change, and the moment you want to swallow.
           - Do the same with the rest, or simply enjoy it.
-          - 'That was mindfulness: paying attention to what is happening, while it is happening. If eating like this isn''t
+          - 'That was mindfulness: paying attention to what is happening, while it is happening. If eating like this isn’t
             comfortable for you, do the same with a warm drink or by holding an object.'
 
   - id: CAL-16
@@ -406,7 +406,7 @@ activities:
           - When you catch yourself thinking about a sound, go back to hearing it.
           - If it is very quiet, listen to the quiet.
           - Try hearing everything at once, as one changing sound.
-          - For the last minutes, notice that you don't have to do anything for hearing to happen.
+          - For the last minutes, notice that you don’t have to do anything for hearing to happen.
           - You can stop, open your eyes or move whenever you want. Nothing here has to be finished.
       - id: light
         minutes: 20
@@ -522,7 +522,7 @@ activities:
         minutes: 10
         eyesOpen: true
         prompts:
-          - 'Think of a recent conversation that didn''t go the way you hoped. Write about it freely: what you wanted,
+          - 'Think of a recent conversation that didn’t go the way you hoped. Write about it freely: what you wanted,
             what the other person may have wanted, what you felt, and what you would like to try another time.'
 
   - id: CAL-24
@@ -540,7 +540,7 @@ activities:
           - Worries often turn up at bad moments. Pushing them away rarely works. Asking them to wait often does.
           - Choose a daily worry time of 10 to 15 minutes. Pick the same time and place each day, and not just before
             bed.
-          - 'During the day, when a worry comes up, write it down in a few words. Tell yourself: I''ll look at this later.'
+          - 'During the day, when a worry comes up, write it down in a few words. Tell yourself: I’ll look at this later.'
           - Then bring your attention back to what you were doing. You may have to do this many times. That is normal.
           - At worry time, read your list. Cross out what no longer matters. Think about the rest, and note anything you
             can do.
@@ -552,7 +552,7 @@ activities:
 
   - id: CAL-25
     name: Sorting worries
-    description: Sort your worries into what you can act on and what you can't.
+    description: Sort your worries into what you can act on and what you can’t.
     pillars: [calm]
     kind: journal
     offeredIn: [add_on]
@@ -588,11 +588,11 @@ activities:
         steps:
           - Pick one worry you can do something about. Choose a small one for the first time.
           - Write down exactly what the problem is, in one sentence, as if explaining it to someone else.
-          - List every way forward you can think of, including the silly ones. Don't judge them yet.
+          - List every way forward you can think of, including the silly ones. Don’t judge them yet.
           - Look at each option. What speaks for it, and what against?
-          - Choose one. It doesn't have to be perfect, only good enough to try.
+          - Choose one. It doesn’t have to be perfect, only good enough to try.
           - Decide on the first step. Make it small enough to do this week, and choose a day.
-          - Afterwards, look at how it went. If it didn't work, you have learned something and can try another option.
+          - Afterwards, look at how it went. If it didn’t work, you have learned something and can try another option.
         prompts:
           - What is the problem, in one sentence?
           - What could you try?
@@ -616,7 +616,7 @@ activities:
           - 'Say to yourself, silently or out loud: this is difficult right now.'
           - Remind yourself that other people struggle with things like this too. You are not the only one.
           - Now ask what you would say to someone you care about in the same place. Say it to yourself, in your own words.
-          - 'If nothing comes, try: I''m doing what I can. I can go easy on myself today.'
+          - 'If nothing comes, try: I’m doing what I can. I can go easy on myself today.'
           - Notice how it feels to hear that. It may feel warm, odd, or like nothing. All of that is fine.
       - id: imagery
         minutes: 8
@@ -631,7 +631,7 @@ activities:
 
   - id: LRN-01
     name: What mindfulness is
-    description: What this programme is about, and what it isn't.
+    description: What this programme is about, and what it isn’t.
     pillars: [calm]
     kind: learn
     offeredIn: [calm_programme]
@@ -643,7 +643,7 @@ activities:
         steps:
           - Mindfulness means noticing what is happening while it happens, without rushing to judge it. You already do
             this at times, for example when a song makes you stop and listen.
-          - It isn't about emptying your mind or feeling calm on demand. Minds wander. Noticing that yours has wandered
+          - It isn’t about emptying your mind or feeling calm on demand. Minds wander. Noticing that yours has wandered
             is the skill.
           - 'Over eight weeks you will try different ways of practising: lying down, sitting, moving, and in the middle
             of ordinary things. Some will suit you more than others.'
@@ -664,11 +664,11 @@ activities:
         minutes: 4
         eyesOpen: true
         steps:
-          - 'You wave at a friend across the street and they walk on. One person thinks: they didn''t see me. Another
+          - 'You wave at a friend across the street and they walk on. One person thinks: they didn’t see me. Another
             thinks: they are angry with me. Same street, same friend, very different afternoon.'
           - What we feel depends partly on what happens and partly on what we make of it. That second part goes so fast
             that it looks like fact.
-          - You don't have to replace your first reading with a nicer one. It is enough to notice that it is a reading.
+          - You don’t have to replace your first reading with a nicer one. It is enough to notice that it is a reading.
           - 'This week, now and then, ask yourself: what did I actually see or hear, and what did I add?'
 
   - id: LRN-03
@@ -687,7 +687,7 @@ activities:
             words for it.
           - 'If you notice these signals early, you have more room to choose what to do: a break, a glass of water, a
             kind no.'
-          - The practices this week involve some gentle movement. The aim isn't to stretch further. It is to feel what
+          - The practices this week involve some gentle movement. The aim isn’t to stretch further. It is to feel what
             happens while you move.
           - Work within what is comfortable for you. A small movement done with attention is the whole exercise.
 
@@ -705,13 +705,13 @@ activities:
         steps:
           - Stress is your body getting ready for something that matters. The heart speeds up, breathing gets shallow,
             attention narrows. For a short while that is useful.
-          - 'It becomes tiring when it doesn''t switch off: when one demand runs into the next, or when the mind keeps
+          - 'It becomes tiring when it doesn’t switch off: when one demand runs into the next, or when the mind keeps
             replaying what happened and rehearsing what might.'
           - Under stress we tend to run on habit. We snap, scroll, work late or go quiet. These habits often helped once,
             and that is why they stay.
-          - Noticing the habit as it starts is the first bit of freedom you have. You don't need to get rid of stress
+          - Noticing the habit as it starts is the first bit of freedom you have. You don’t need to get rid of stress
             for that. You need a moment in between.
-          - You are halfway through the programme. Take a moment to think of one thing you have noticed that you wouldn't
+          - You are halfway through the programme. Take a moment to think of one thing you have noticed that you wouldn’t
             have noticed before.
 
   - id: LRN-05
@@ -729,10 +729,10 @@ activities:
           - Reacting is quick and automatic. Responding has a small gap in it, in which you notice what is going on and
             choose.
           - The gap can be one breath long. It is enough to turn a sharp reply into a question, or a third late email
-            into tomorrow's job.
-          - Difficult thoughts and feelings are easier to have around when you don't fight them or follow them. You can
+            into tomorrow’s job.
+          - Difficult thoughts and feelings are easier to have around when you don’t fight them or follow them. You can
             let them be there and still decide what to do.
-          - You won't always find the gap, and nobody does. Noticing it afterwards counts too, because next time you may
+          - You won’t always find the gap, and nobody does. Noticing it afterwards counts too, because next time you may
             notice it sooner.
 
   - id: LRN-06
@@ -751,7 +751,7 @@ activities:
             the other person has finished.
           - Three things can help. First, notice your own state before you speak. Second, say what you see and what you
             need, instead of what the other person is like. Third, check whether you understood them.
-          - 'Compare: you never listen, and: I''d like to finish what I was saying. The second one is easier to answer.'
+          - 'Compare: you never listen, and: I’d like to finish what I was saying. The second one is easier to answer.'
           - Not every conversation can be fixed. Knowing what you wanted from it is still worth something.
 
   - id: LRN-07
@@ -785,11 +785,11 @@ activities:
         eyesOpen: true
         steps:
           - Habits last when they are small, tied to something you already do, and easy to pick up again after a gap.
-          - Look back at the past weeks. Which practice did you go back to, even when you didn't have to? Start with that
+          - Look back at the past weeks. Which practice did you go back to, even when you didn’t have to? Start with that
             one.
           - Decide on a smallest version, such as three breaths before you open your laptop. On good days you will do
             more.
-          - There will be weeks when it slips. That isn't the end of it. The next breath is as good a place to start as
+          - There will be weeks when it slips. That isn’t the end of it. The next breath is as good a place to start as
             any.
 
   - id: LRN-09
@@ -812,8 +812,8 @@ activities:
             relief and leaves the worry where it was.'
           - Worry goes round in circles. Planning goes one step forward. Over the coming weeks you will practise telling
             the two apart.
-          - Alice doesn't give financial advice. There are free and impartial services that do, such as MoneyHelper, StepChange
-            and Citizens Advice. You will find them again in week 4, and you don't have to wait until then.
+          - Alice doesn’t give financial advice. There are free and impartial services that do, such as MoneyHelper, StepChange
+            and Citizens Advice. You will find them again in week 4, and you don’t have to wait until then.
 
   - id: LRN-10
     name: How work and job worries affect us
@@ -830,12 +830,12 @@ activities:
           - Work gives us income, structure and often a sense of who we are. No wonder it is hard to put down when it
             feels uncertain or too much.
           - 'Worry about work tends to turn up when work is over: in the evening, on Sunday, at four in the morning. Your
-            mind is trying to finish something that can''t be finished there.'
+            mind is trying to finish something that can’t be finished there.'
           - Time away from work only helps you recover if your mind gets some time away too. That is a skill, and it can
             be practised.
           - Some worries need action, such as a conversation with a manager. Others need a place to wait. The coming weeks
             are about sorting one from the other.
-          - If you have questions about your rights at work, Acas and Citizens Advice can help for free. Alice doesn't
+          - If you have questions about your rights at work, Acas and Citizens Advice can help for free. Alice doesn’t
             give legal advice.
 
   - id: LRN-11
@@ -850,13 +850,13 @@ activities:
         minutes: 8
         eyesOpen: true
         steps:
-          - Most of us would like to know how things will turn out. When we can't, the mind fills the gap, usually with
+          - Most of us would like to know how things will turn out. When we can’t, the mind fills the gap, usually with
             the worst version.
           - 'Then we look for certainty: checking, asking again, reading everything, putting off a decision. It helps
             for a moment, and then the doubt is back.'
           - The trouble is that the search never ends, because hardly anything in life is certain. You already live with
             a lot of not knowing, each time you cross a road or make a plan.
-          - The coming weeks aren't about liking uncertainty. They are about needing a little less certainty before you
+          - The coming weeks aren’t about liking uncertainty. They are about needing a little less certainty before you
             get on with your day.
 
   - id: LRN-12
@@ -876,9 +876,9 @@ activities:
           - When we are worried about our health, we listen more closely. The closer we listen, the more we notice, and
             the more there is to worry about.
           - Checking and searching online feel like doing something. Often they add new things to worry about.
-          - 'This doesn''t mean that what you feel isn''t real, or that you should ignore it. If something is new, getting
+          - 'This doesn’t mean that what you feel isn’t real, or that you should ignore it. If something is new, getting
             worse or worrying you, ask a professional: your GP, or NHS 111.'
-          - Alice doesn't give medical advice. The coming weeks are about the worry around it. In these weeks we use sounds
+          - Alice doesn’t give medical advice. The coming weeks are about the worry around it. In these weeks we use sounds
             instead of body scans, so that your attention can rest somewhere else.
 
   - id: AOM-01
@@ -894,15 +894,15 @@ activities:
         eyesOpen: true
         steps:
           - Choose one money worry. Only one, and not necessarily the biggest.
-          - 'Write down what you know for certain about it: who, how much, by when. Mark what you don''t know yet.'
+          - 'Write down what you know for certain about it: who, how much, by when. Mark what you don’t know yet.'
           - Ask what the next step is. It may be opening a letter, making a phone call, or finding out one number.
           - Make it small, and pick a day and time. If it helps, do it together with someone you trust.
-          - You don't have to work this out alone. These services are free and impartial, and they talk to people about
+          - You don’t have to work this out alone. These services are free and impartial, and they talk to people about
             money every day.
           - 'MoneyHelper: free guidance on money and pensions, backed by the government. moneyhelper.org.uk'
           - 'StepChange: free debt advice from a charity. stepchange.org'
           - 'Citizens Advice: free advice on debt, benefits, housing and more. citizensadvice.org.uk'
-          - Alice can't tell you what to do with your money. These people can go through it with you.
+          - Alice can’t tell you what to do with your money. These people can go through it with you.
         prompts:
           - Which money worry do you choose?
           - What do you know, and what do you need to find out?
@@ -926,10 +926,10 @@ activities:
           - 'Then do something that marks the change: close the laptop and put it away, change your clothes, walk round
             the block.'
           - Decide what happens to work messages after that. Could you turn off notifications, or look once at a set time?
-          - If your job doesn't allow that, look for the smallest boundary it does allow. Half an hour counts.
+          - If your job doesn’t allow that, look for the smallest boundary it does allow. Half an hour counts.
           - When a work thought turns up in the evening, note it for tomorrow and return to what you were doing.
           - For questions about your rights at work, such as hours, contracts or redundancy, Acas (acas.org.uk) and Citizens
-            Advice (citizensadvice.org.uk) offer free help. Alice doesn't give legal advice.
+            Advice (citizensadvice.org.uk) offer free help. Alice doesn’t give legal advice.
         prompts:
           - What will your end-of-day routine be?
           - Which boundary on work messages would you like to try this week?
@@ -949,7 +949,7 @@ activities:
           - Think of something small you are unsure about at the moment. Leave the biggest worries aside.
           - 'Notice what you feel like doing about it: checking, asking someone, looking it up, going over it once more.'
           - See whether you can feel that urge in your body. Where is it? Does it stay the same?
-          - 'Say to yourself: I don''t know yet. Let the sentence be unfinished.'
+          - 'Say to yourself: I don’t know yet. Let the sentence be unfinished.'
           - Now choose one small thing to leave uncertain this week. Send a message without reading it three times, or
             go somewhere without checking the reviews.
           - Notice what happens, and what you feared would happen. After this, you will rest your attention on something
@@ -975,11 +975,11 @@ activities:
           - 'Choose a rule you can live with. For example: look something up once, for ten minutes, on one site, and not
             in bed.'
           - Use a source you can trust. The NHS website, nhs.uk, explains symptoms and says when to get help.
-          - Know who to ask. Contact your GP about anything new, anything that doesn't go away, or anything that worries
-            you. For something that can't wait, use NHS 111, online or by phone. In an emergency, call 999.
-          - Going to your GP isn't wasting anyone's time. Write down your questions beforehand, and what the answer was
+          - Know who to ask. Contact your GP about anything new, anything that doesn’t go away, or anything that worries
+            you. For something that can’t wait, use NHS 111, online or by phone. In an emergency, call 999.
+          - Going to your GP isn’t wasting anyone’s time. Write down your questions beforehand, and what the answer was
             afterwards. Read that note when the doubt comes back.
-          - Alice doesn't give medical advice and can't tell you what a symptom means.
+          - Alice doesn’t give medical advice and can’t tell you what a symptom means.
         prompts:
           - What will your rule for looking things up be?
           - Is there something you would like to ask your GP?
@@ -999,7 +999,7 @@ activities:
           - You have reached the last week. However many sessions you did, you gave this your time.
           - Take a few minutes for these questions. Your answers stay on your device.
         prompts:
-          - What do you notice now that you didn't notice eight weeks ago?
+          - What do you notice now that you didn’t notice eight weeks ago?
           - Which practice would you like to keep?
           - When does it fit into your week, and what is the smallest version of it?
           - What could get in the way, and what would you tell yourself then?

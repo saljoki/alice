@@ -7,12 +7,12 @@ status: draft
 
 texts:
   - id: home.greeting
-    neutral: Hello. It's good to see you.
+    neutral: Hello. It’s good to see you.
     dimension: social_framing
     variants:
       lively: Hello! Great to have you here.
       quiet: Hello. A few quiet minutes, just for you.
-      welcoming: Welcome. It's good that you're here.
+      welcoming: Welcome. It’s good that you’re here.
 
   - id: home.return_after_break
     neutral: Welcome back. Pick up wherever suits you today.
@@ -25,39 +25,39 @@ texts:
     neutral: Thanks for checking in.
     dimension: voice
     variants:
-      together: Thanks for checking in. We'll keep this with your other days.
+      together: Thanks for checking in. We’ll keep this with your other days.
       you_decide: Checked in. What you do next is up to you.
 
   - id: activity.done
-    neutral: Nicely done. That's one more for this week.
+    neutral: Nicely done. That’s one more for this week.
     dimension: evaluation
     variants:
       self_kind: You made time for yourself today. That effort counts.
-      direct_feedback: Done. You're one step further into your week.
+      direct_feedback: Done. You’re one step further into your week.
 
   - id: activity.skipped
-    neutral: That's fine. This one is off your list for the week.
+    neutral: That’s fine. This one is off your list for the week.
     dimension: directness
     variants:
       structured: Skipped. The rest of your week stays as it is.
       understanding: No problem at all. Some days are full, and your plan can bend with them.
 
   - id: week.complete
-    neutral: You've done everything you planned this week. Enjoy it.
+    neutral: You’ve done everything you planned this week. Enjoy it.
     dimension: growth_framing
     variants:
       small_wins: You showed up for yourself this week, and every bit of it counts.
-      learning: That's your whole week done. Next week may bring something new to try.
+      learning: That’s your whole week done. Next week may bring something new to try.
 
   - id: offer.intro
-    neutral: Based on your answers, here is a plan to start with. You can change any part of it.
+    neutral: We put this together from your answers.
     dimension: choice
     variants:
       one_suggestion: Here is the plan we suggest for you. It fits the time you said you have, and you can change it later.
       options: Here is a starting point. Keep it, change it, or choose something else entirely.
 
   - id: reassessment.intro
-    neutral: A few weeks have gone by, so we'd like to ask some questions again and check that your plan still suits you.
+    neutral: A few weeks have gone by, so we’d like to ask some questions again and check that your plan still suits you.
     dimension: detail
     variants:
       explaining: >-
@@ -85,10 +85,10 @@ style:
 
 # Plain reasons for the plan, without numbers or labels.
 why:
-  move: You told us that your recent days haven't been very active, so your plan makes room for some gentle movement.
+  move: You told us that your recent days haven’t been very active, so your plan makes room for some gentle movement.
   connect: Some of your answers were about how close you feel to other people, so your plan includes activities that build warmth and connection.
-  calm: Your answers didn't point to movement or connection first, so your plan starts with calm.
-  programme: You've had a lot on your mind lately and you like a clear plan, so a programme of eight weeks could suit you.
+  calm: Your answers didn’t point to movement or connection first, so your plan starts with calm.
+  programme: You’ve had a lot on your mind lately and you like a clear plan, so a programme of eight weeks could suit you.
   time: The number of activities and their length fit the time you said you have.
-  latest_answers: We looked at your latest answers, and this is what we'd suggest today.
+  latest_answers: We looked at your latest answers, and this is what we’d suggest today.
   your_choice: This is a place to start. You can change it whenever you like.

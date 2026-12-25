@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /** Turns the session cookie into the current user, whose name is the internal user ID. */
@@ -19,10 +20,12 @@ class SessionFilter extends OncePerRequestFilter {
 
     private final Sessions sessions;
     private final Duration fresh;
+    private final SecurityContextRepository contexts;
 
-    SessionFilter(Sessions sessions, Duration fresh) {
+    SessionFilter(Sessions sessions, Duration fresh, SecurityContextRepository contexts) {
         this.sessions = sessions;
         this.fresh = fresh;
+        this.contexts = contexts;
     }
 
     @Override
@@ -39,6 +42,7 @@ class SessionFilter extends OncePerRequestFilter {
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(user);
             SecurityContextHolder.setContext(context);
+            contexts.saveContext(context, request, response);
         });
         chain.doFilter(request, response);
     }

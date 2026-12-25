@@ -16,6 +16,7 @@ import app.alice.allocation.Allocation;
 import app.alice.allocation.Allocation.FocusArea;
 import app.alice.common.Uuids;
 import app.alice.plan.Activity.Pillar;
+import app.alice.plan.SessionsElsewhere.Place;
 import app.alice.plan.internal.WeekGenerator.Choice;
 import app.alice.plan.internal.WeekGenerator.Reason;
 import org.jspecify.annotations.Nullable;
@@ -163,15 +164,26 @@ class PlanStore {
                 .params(Uuids.toBytes(userId), Uuids.toBytes(sessionId)).query(PlanStore::session).optional();
     }
 
+    record PastSession(Place place, Session session) {
+    }
+
     /** Finished activities, newest first. */
-    List<Session> history(UUID userId, @Nullable UUID before, int limit) {
-        String page = before == null ? "" : """
-                 AND (a.recorded_at, a.id) < (SELECT b.recorded_at, b.id FROM activity_session b WHERE b.user_id = :user AND b.id = :before)
-                """;
-        return jdbc.sql(SELECT_SESSION.replace("?", ":user") + " AND NOT a.stopped_early" + page
-                        + " ORDER BY a.recorded_at DESC, a.id DESC LIMIT :limit")
-                .param("user", Uuids.toBytes(userId)).param("before", before == null ? null : Uuids.toBytes(before))
-                .param("limit", limit).query(PlanStore::session).list();
+    List<PastSession> history(UUID userId, @Nullable Place before, int limit) {
+        return jdbc.sql(SELECT_SESSION + " AND NOT a.stopped_early AND (? IS NULL OR (a.recorded_at, a.id) < (?, ?))"
+                        + " ORDER BY a.recorded_at DESC, a.id DESC LIMIT ?")
+                .params(Arrays.asList(Uuids.toBytes(userId), before == null ? null : utc(before.at()),
+                        before == null ? null : utc(before.at()), before == null ? null : Uuids.toBytes(before.id()), limit))
+                .query((row, n) -> new PastSession(place(row), session(row, n))).list();
+    }
+
+    Optional<Place> placeOf(UUID userId, UUID sessionId) {
+        return jdbc.sql(SELECT_SESSION + " AND a.id = ?").params(Uuids.toBytes(userId), Uuids.toBytes(sessionId))
+                .query((row, n) -> place(row)).optional();
+    }
+
+    int finishedCount(UUID userId) {
+        return jdbc.sql("SELECT COUNT(*) FROM activity_session WHERE user_id = ? AND NOT stopped_early")
+                .param(Uuids.toBytes(userId)).query(Integer.class).single();
     }
 
     static LocalDateTime utc(Instant instant) {
@@ -182,7 +194,8 @@ class PlanStore {
             SELECT id, week_id, position, activity_id, version_id, pillar, status, rating FROM plan_slot WHERE user_id = ?""";
 
     private static final String SELECT_SESSION = """
-            SELECT a.id, a.slot_id, a.activity_id, a.stopped_early, a.duration_seconds, a.minutes_walked, a.done_on, s.rating
+            SELECT a.id, a.slot_id, a.activity_id, a.stopped_early, a.duration_seconds, a.minutes_walked, a.done_on,
+                a.recorded_at, s.rating
             FROM activity_session a LEFT JOIN plan_slot s ON s.id = a.slot_id AND s.user_id = a.user_id
             WHERE a.user_id = ?""";
 
@@ -202,6 +215,10 @@ class PlanStore {
         return new Session(Uuids.read(row, "id"), Uuids.read(row, "slot_id"), row.getString("activity_id"),
                 row.getBoolean("stopped_early"), row.getInt("duration_seconds"), integer(row, "minutes_walked"),
                 row.getObject("done_on", LocalDate.class), integer(row, "rating"));
+    }
+
+    private static Place place(ResultSet row) throws SQLException {
+        return new Place(row.getObject("recorded_at", LocalDateTime.class).toInstant(ZoneOffset.UTC), Uuids.read(row, "id"));
     }
 
     private static @Nullable Integer integer(ResultSet row, String column) throws SQLException {

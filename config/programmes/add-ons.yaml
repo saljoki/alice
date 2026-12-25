@@ -13,7 +13,7 @@ weeks:
         title: Setting up worry time
         evidence: [E29]
         parts: [{activity: CAL-24}]
-  - theme: What you can and can't act on
+  - theme: What you can and can’t act on
     sessions:
       - id: AO-W2-S1
         title: Can I act on this?
@@ -72,7 +72,7 @@ areas:
       parts: [{activity: AOM-02}]
   - area: uncertainty
     title: Living with uncertainty
-    description: Eight short sessions for when you don't know what is coming.
+    description: Eight short sessions for when you don’t know what is coming.
     learn:
       id: AO-U-W1-S1
       title: Why uncertainty is hard

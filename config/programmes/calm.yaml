@@ -107,7 +107,7 @@ weeks:
         title: Mindful movement 2
         optional: true
         evidence: [E25]
-        parts: [{activity: CAL-13, versions: [standing-longer, chair-longer]}]
+        parts: [{activity: CAL-13, versions: [standing, chair, standing-longer, chair-longer]}]
       - id: CP-W4-S5
         title: Walking meditation or just walk
         optional: true
@@ -131,13 +131,13 @@ weeks:
         parts:
           - anyOf:
               - {activity: CAL-12, versions: [short, longer]}
-              - {activity: CAL-13, versions: [standing-longer, chair-longer]}
+              - {activity: CAL-13, versions: [standing, chair, standing-longer, chair-longer]}
       - id: CP-W5-S4
         title: Mountain meditation or sounds
         titleIfReplaced: Resting with sounds
         optional: true
         evidence: [E25, E28]
-        parts: [{anyOf: [{activity: CAL-17}, {activity: CAL-18}]}]
+        parts: [{anyOf: [{activity: CAL-17}, {activity: CAL-18, versions: [short, standard, longer]}]}]
       - id: CP-W5-S5
         title: Journalling
         optional: true
@@ -183,9 +183,9 @@ weeks:
           - anyOf:  # the practices of weeks 1 to 6, at their usual lengths
               - {activity: CAL-14, versions: [breath-short, open-awareness-short, open-awareness]}
               - {activity: CAL-12, versions: [short, longer]}
-              - {activity: CAL-13, versions: [standing-longer, chair-longer]}
+              - {activity: CAL-13, versions: [standing, chair, standing-longer, chair-longer]}
               - {activity: CAL-02}
-              - {activity: CAL-18}
+              - {activity: CAL-18, versions: [short, standard, longer]}
               - {activity: CAL-17}
               - {activity: CAL-06}
               - {activity: CAL-01}
@@ -202,7 +202,7 @@ weeks:
         title: Mindful movement 3
         optional: true
         evidence: [E25]
-        parts: [{activity: CAL-13, versions: [standing-longer, chair-longer]}]
+        parts: [{activity: CAL-13, versions: [standing, chair, standing-longer, chair-longer]}]
 
   - theme: Keeping it going
     sessions:
@@ -231,9 +231,9 @@ weeks:
           - anyOf:  # as CP-W7-S2
               - {activity: CAL-14, versions: [breath-short, open-awareness-short, open-awareness]}
               - {activity: CAL-12, versions: [short, longer]}
-              - {activity: CAL-13, versions: [standing-longer, chair-longer]}
+              - {activity: CAL-13, versions: [standing, chair, standing-longer, chair-longer]}
               - {activity: CAL-02}
-              - {activity: CAL-18}
+              - {activity: CAL-18, versions: [short, standard, longer]}
               - {activity: CAL-17}
               - {activity: CAL-06}
               - {activity: CAL-01}

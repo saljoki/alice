@@ -13,8 +13,12 @@ import java.util.UUID;
  */
 public interface Safety {
 
-    /** S1. Records the event and says what to show. */
-    SafetyNotice safetyQuestionAnsweredYes(UUID userId);
+    /**
+     * S1. Records the event and says what to show.
+     *
+     * @param answer tells this answer from the user's other answers to the question
+     */
+    SafetyNotice safetyQuestionAnsweredYes(UUID userId, String answer);
 
     /**
      * S2. Call after each saved check-in, inside its transaction and while no other check-in of this user can be saved.
@@ -24,9 +28,17 @@ public interface Safety {
      */
     Optional<SafetyNotice> afterCheckin(UUID userId, Instant recordedAt, RecentStress recentStress);
 
-    /** S3 for the trait anxiety questionnaire. */
-    Optional<SafetyNotice> afterTraitAnxiety(UUID userId, int score);
+    /**
+     * S3 for the trait anxiety questionnaire.
+     *
+     * @param responseId the finished questionnaire with this score
+     */
+    Optional<SafetyNotice> afterTraitAnxiety(UUID userId, UUID responseId, int score);
 
-    /** S3 for perceived stress, which needs two high scores in a row. */
-    Optional<SafetyNotice> afterPerceivedStress(UUID userId, List<Integer> latestScoresNewestFirst);
+    /**
+     * S3 for perceived stress, which needs two high scores in a row.
+     *
+     * @param responseId the finished questionnaire with the newest score
+     */
+    Optional<SafetyNotice> afterPerceivedStress(UUID userId, UUID responseId, List<Integer> latestScoresNewestFirst);
 }

@@ -28,7 +28,7 @@ items:
   - {id: q6, number: 6, topic: Light-headedness sensation, subscale: somatic}
   - {id: q7, number: 7, topic: Lack of bodily strength, subscale: somatic}
   - {id: q8, number: 8, topic: Tremor in the body, subscale: somatic}
-  - {id: q9, number: 9, topic: Negative mental pictures of what's ahead, subscale: cognitive}
+  - {id: q9, number: 9, topic: Negative mental pictures of what’s ahead, subscale: cognitive}
   - {id: q10, number: 10, topic: Persistent unwanted thinking, subscale: cognitive}
   - {id: q11, number: 11, topic: "Forgetfulness, memory problems", subscale: cognitive}
   - {id: q12, number: 12, topic: "Flushing, facial heat", subscale: somatic}
@@ -38,7 +38,7 @@ items:
   - {id: q16, number: 16, topic: Distraction as avoidance, subscale: cognitive}
   - {id: q17, number: 17, topic: Poor focus, subscale: cognitive}
   - {id: q18, number: 18, topic: Altered breathing, subscale: somatic}
-  - {id: q19, number: 19, topic: Doubts about mastering one's thinking, subscale: cognitive}
+  - {id: q19, number: 19, topic: Doubts about mastering one’s thinking, subscale: cognitive}
   - {id: q20, number: 20, topic: Nervous stomach, subscale: somatic}
   - {id: q21, number: 21, topic: Perspiring hands, subscale: somatic}
 

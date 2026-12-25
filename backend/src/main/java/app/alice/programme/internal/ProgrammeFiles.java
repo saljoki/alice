@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 import app.alice.allocation.Allocation.LifeArea;
 import app.alice.config.ConfigFiles;
@@ -56,6 +57,10 @@ class ProgrammeFiles {
 
     List<Programme> all() {
         return List.copyOf(programmes.values());
+    }
+
+    Optional<Programme> programmeOf(String sessionId) {
+        return programmes.values().stream().filter(programme -> programme.session(sessionId).isPresent()).findFirst();
     }
 
     Area area(LifeArea area) {

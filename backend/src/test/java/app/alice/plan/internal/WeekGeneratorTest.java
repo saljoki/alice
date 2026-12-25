@@ -24,6 +24,7 @@ import app.alice.plan.internal.WeekGenerator.Input;
 import app.alice.plan.internal.WeekGenerator.Reason;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -184,6 +185,16 @@ class WeekGeneratorTest {
                 .extracting(week -> ids(week).getFirst()).containsExactly("CAL-02", "CAL-09", "CAL-02", "CAL-09");
         assertThat(simulate(with(Breathing.BOX, gratitude, Set.of(Condition.LOW_SELF_ACCEPTANCE), CONNECT), 1, 30, 4, LIKES_ALL))
                 .extracting(week -> ids(week).getFirst()).containsOnly("CAL-02");
+    }
+
+    /** The catalogue recommends CAL-11 for low Conscientiousness or low Openness. As the fallback it isn't recommended. */
+    @ParameterizedTest
+    @EnumSource(value = Condition.class, names = {"LOW_CONSCIENTIOUSNESS", "LOW_OPENNESS"})
+    void briefPromptsComeFirstForThePeopleTheySuit(Condition condition) {
+        List<Journalling> brief = List.of(Journalling.BRIEF_PROMPTED);
+
+        assertThat(ids(firstWeek(with(Breathing.CYCLIC_SIGHING, brief, Set.of(condition), CALM)))).first().isEqualTo("CAL-11");
+        assertThat(ids(firstWeek(with(Breathing.CYCLIC_SIGHING, brief, Set.of(), CALM)))).doesNotContain("CAL-11");
     }
 
     @Test

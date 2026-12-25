@@ -56,7 +56,7 @@ activities:
           - Close your eyes, or keep them open and looking gently downwards. You can change your mind at any point.
           - Spend a minute noticing the weight of your body, from your feet up to your shoulders and head.
           - Now find your breath. Pick the place where it is easiest to feel, such as your nose, your chest or your belly.
-          - Stay with one breath in and one breath out. Let your breath choose its own speed. It doesn't have to be deep.
+          - Stay with one breath in and one breath out. Let your breath choose its own speed. It doesn’t have to be deep.
           - If it helps, count quietly. One for the first breath out, two for the next, up to ten, and then start again at one.
           - When you notice your mind has gone elsewhere, there is no need to work out how. Come back to the next breath.
           - After a while, let go of the counting. See whether you can notice the small pause where one breath ends and another begins.
@@ -81,29 +81,29 @@ activities:
         steps:
           - Sit or lie down comfortably. Close your eyes or leave them open, whichever you prefer.
           - Take a few ordinary breaths and let your shoulders drop.
-          - You are going to repeat some short wishes silently. You don't have to feel anything in particular. Saying the words is enough.
-          - Start with yourself. "May I be safe. May today be kind to me. May I find some ease." Repeat the three wishes slowly, leaving a breath between them.
-          - If wishing yourself well feels strange, try "May I give myself a chance", or choose words of your own.
-          - Now think of anyone who has been good to you, recently or long ago. A name is enough. "May you be safe. May today be kind to you. May you find some ease."
+          - You are going to repeat some short wishes silently. You don’t have to feel anything in particular. Saying the words is enough.
+          - Start with yourself. “May I be safe. May today be kind to me. May I find some ease.” Repeat the three wishes slowly, leaving a breath between them.
+          - If wishing yourself well feels strange, try “May I give myself a chance”, or choose words of your own.
+          - Now think of anyone who has been good to you, recently or long ago. A name is enough. “May you be safe. May today be kind to you. May you find some ease.”
           - Next, choose someone you see but hardly know, such as a neighbour or a person in a shop. Repeat the same wishes for them.
           - When your mind wanders, pick up the next phrase where you left off.
-          - To finish, include everyone, yourself too. "May we be safe. May today be kind to us. May we find some ease."
+          - To finish, include everyone, yourself too. “May we be safe. May today be kind to us. May we find some ease.”
           - Let the words go, take a breath, and notice the room around you again.
       - id: phrases-long
         minutes: 20
         steps:
           - Sit or lie down comfortably. Close your eyes or leave them open, whichever you prefer.
           - Take a few ordinary breaths and let your shoulders drop.
-          - You are going to repeat some short wishes silently. You don't have to feel anything in particular. Saying the words is enough.
-          - Start with yourself. "May I be safe. May today be kind to me. May I find some ease." Repeat the three wishes slowly, leaving a breath between them.
-          - If wishing yourself well feels strange, try "May I give myself a chance", or choose words of your own.
+          - You are going to repeat some short wishes silently. You don’t have to feel anything in particular. Saying the words is enough.
+          - Start with yourself. “May I be safe. May today be kind to me. May I find some ease.” Repeat the three wishes slowly, leaving a breath between them.
+          - If wishing yourself well feels strange, try “May I give myself a chance”, or choose words of your own.
           - Stay with these wishes for a few minutes. Let each one have a whole breath to itself.
-          - Now think of anyone who has been good to you, recently or long ago. A name is enough. "May you be safe. May today be kind to you. May you find some ease."
+          - Now think of anyone who has been good to you, recently or long ago. A name is enough. “May you be safe. May today be kind to you. May you find some ease.”
           - Next, choose someone you see but hardly know, such as a neighbour or a person in a shop. Repeat the same wishes for them.
           - If you would like to, choose someone you find a little difficult. Pick a small difficulty, not a painful one. You can also stay with the person before.
           - Offer them the same words, as far as you are willing. If it becomes too much, go back to the wishes for yourself.
           - When your mind wanders, pick up the next phrase where you left off.
-          - Now widen the wishes to the people in your street, your town and beyond. "May we be safe. May today be kind to us. May we find some ease."
+          - Now widen the wishes to the people in your street, your town and beyond. “May we be safe. May today be kind to us. May we find some ease.”
           - Come back to yourself for the last round, and say the three wishes once more.
           - Let the words go, take a breath, and notice the room around you again.
 
@@ -253,7 +253,7 @@ activities:
     evidence: [E20]
     steps:
       - Choose something that is bothering you at the moment. Leave out anything that feels too painful to write about on your own.
-      - Write without stopping to correct anything. Spelling doesn't matter, and nobody else will read it.
+      - Write without stopping to correct anything. Spelling doesn’t matter, and nobody else will read it.
       - Writing about something difficult can stir up feelings for a while. You can stop, or change the subject, at any point.
     prompts:
       - What has been on your mind, and what happened?
@@ -292,7 +292,7 @@ activities:
     steps:
       - Choose a point in the future, perhaps a year or five years from now.
       - Suppose you worked at what matters to you and it went as well as it realistically could. Write about your life then.
-      - Lists and half sentences are fine. You don't have to picture it to write about it.
+      - Lists and half sentences are fine. You don’t have to picture it to write about it.
     prompts:
       - What does an ordinary day look like for you then?
       - What did you do that helped you get there?
@@ -308,7 +308,7 @@ activities:
     pillars: [calm]
     kind: journal
     offeredIn: [flexible_plan, calm_programme]
-    recommendedFor: [low_conscientiousness]
+    recommendedFor: [low_conscientiousness, low_openness]
     evidence: [E20]
     steps:
       - One line for each question is enough.

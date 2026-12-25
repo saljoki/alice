@@ -114,7 +114,7 @@ class AllocationService implements Allocations, Copy {
         fired.addAll(decision.rules());
 
         PlanChoice inForce = store.choiceInForce(userId).map(Choice::plan).orElse(null);
-        boolean offer = isOfferDue(userId, decision.result().recommended(), inForce);
+        boolean offer = isOfferDue(userId, occasion, decision.result().recommended(), inForce);
         OfferReason reason = inForce == null ? OfferReason.FIRST : OfferReason.REASSESSMENT;
         boolean stored = store.add(new Stored(userId, UUID.randomUUID(), occasion, inputs, fired, decision.result(),
                 configFiles.releaseId(), now(), offer ? OfferStatus.OPEN : OfferStatus.NONE, offer ? reason : null,
@@ -132,13 +132,24 @@ class AllocationService implements Allocations, Copy {
         return occasion != Occasion.MONTHLY || release.offered().calmProgramme();
     }
 
-    /** Also makes room for a new offer by closing one that is out of date. */
-    private boolean isOfferDue(UUID userId, PlanChoice recommended, @Nullable PlanChoice inForce) {
+    /** Tells the other modules, so that a running programme follows the user's new time at once (R23). */
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void timeCommitmentChanged(Accounts.TimeCommitmentChanged change) {
+        store.choiceInForce(change.userId()).ifPresent(choice ->
+                events.publishEvent(new PlanChanged(change.userId(), allocation(change.userId(), choice))));
+    }
+
+    /**
+     * Also makes room for a new offer by closing one that is out of date. After a decline, only the checks between the
+     * reassessments wait: weeks 4 and 8 always lead to an offer if the result differs (R12).
+     */
+    private boolean isOfferDue(UUID userId, Occasion occasion, PlanChoice recommended, @Nullable PlanChoice inForce) {
         OfferPolicy.Answered lastAnswer = store.lastAnswered(userId).map(answered -> new OfferPolicy.Answered(
                 answered.result().recommended(),
                 answered.offerStatus() == OfferStatus.DECLINED ? localDate(userId, answered.decidedAt()) : null)).orElse(null);
-        boolean due = OfferPolicy.isDue(recommended, inForce, lastAnswer, accounts.today(userId),
-                rules.config().reallocation().waitDaysAfterDecline());
+        int waitDays = occasion == Occasion.MONTHLY ? rules.config().reallocation().waitDaysAfterDecline() : 0;
+        boolean due = OfferPolicy.isDue(recommended, inForce, lastAnswer, accounts.today(userId), waitDays);
         Optional<Stored> open = store.openOffer(userId);
         if (open.isEmpty()) {
             return due;
@@ -192,7 +203,7 @@ class AllocationService implements Allocations, Copy {
         requireOpen(offer);
         PlanChoice recommended = offer.result().recommended();
         PlanChoice chosen = new PlanChoice(plan == null ? recommended.plan() : plan,
-                focusAreas == null ? recommended.focusAreas() : focusAreas, paceAfterAccepting(userId, recommended));
+                focusAreas == null ? recommended.focusAreas() : focusAreas, paceAfterAccepting(userId, offer));
         if (chosen.plan() == Plan.CORE_ONLY) {
             throw ApiException.invalid("invalid_plan", "Decline the offer to keep only the core features");
         }
@@ -209,12 +220,22 @@ class AllocationService implements Allocations, Copy {
     }
 
     /** The offer names a pace only for the Calm Programme. Otherwise the pace of the plan in force stays. */
-    private Pace paceAfterAccepting(UUID userId, PlanChoice recommended) {
-        if (recommended.plan() == Plan.CALM) {
-            return recommended.pace();
-        }
-        return store.choiceInForce(userId).map(Choice::plan).filter(inForce -> inForce.plan() != Plan.CORE_ONLY)
-                .map(PlanChoice::pace).orElse(recommended.pace());
+    private Pace paceAfterAccepting(UUID userId, Stored offer) {
+        Time time = time(accounts.get(userId).profile());
+        Optional<Choice> inForce = store.choiceInForce(userId).filter(choice -> choice.plan().plan() != Plan.CORE_ONLY);
+        return offer.result().recommended().plan() == Plan.CALM || inForce.isEmpty() ? pace(offer, time)
+                : pace(inForce.get(), time);
+    }
+
+    /** What the user chose, for as many days as they chose it for. See {@link AllocationRules#pace}. */
+    private Pace pace(Choice choice, Time time) {
+        return time.daysPerWeek() == choice.daysPerWeek() ? choice.plan().pace()
+                : rules.pace(store.newest(choice.userId()).orElseThrow().inputs(), time.daysPerWeek());
+    }
+
+    private Pace pace(Stored offer, Time time) {
+        return time.daysPerWeek() == offer.inputs().daysPerWeek() ? offer.result().recommended().pace()
+                : rules.pace(offer.inputs(), time.daysPerWeek());
     }
 
     /** Someone without a plan keeps the core features only (D-54). Someone with a plan keeps that plan. */
@@ -229,8 +250,8 @@ class AllocationService implements Allocations, Copy {
         store.close(userId, offerId, OfferStatus.DECLINED, now());
         if (store.choiceInForce(userId).isEmpty()) {
             PlanChoice recommended = offer.result().recommended();
-            putInForce(userId, offerId, MadeBy.DECLINE,
-                    new PlanChoice(Plan.CORE_ONLY, recommended.focusAreas(), recommended.pace()));
+            putInForce(userId, offerId, MadeBy.DECLINE, new PlanChoice(Plan.CORE_ONLY, recommended.focusAreas(),
+                    pace(offer, time(accounts.get(userId).profile()))));
         }
         return currentPlan(userId);
     }
@@ -239,8 +260,10 @@ class AllocationService implements Allocations, Copy {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     @Nullable CurrentPlan change(UUID userId, @Nullable Plan plan, @Nullable List<FocusArea> focusAreas, @Nullable Pace pace) {
         store.lock(userId);
-        PlanChoice before = store.choiceInForce(userId).map(Choice::plan).orElseThrow(
+        Choice inForce = store.choiceInForce(userId).orElseThrow(
                 () -> ApiException.conflict("no_plan_yet", "The user hasn't answered their first offer"));
+        PlanChoice before = new PlanChoice(inForce.plan().plan(), inForce.plan().focusAreas(),
+                pace(inForce, time(accounts.get(userId).profile())));
         PlanChoice after = new PlanChoice(plan == null ? before.plan() : plan,
                 focusAreas == null ? before.focusAreas() : focusAreas, pace == null ? before.pace() : pace);
         if (after.equals(before)) {
@@ -295,7 +318,7 @@ class AllocationService implements Allocations, Copy {
         Stored newest = store.newest(userId).orElseThrow();
         Decision.Result details = newest.result();
         Time time = time(accounts.get(userId).profile());
-        return new Allocation(newest.id(), details.need(), choice.plan().plan(), choice.plan().pace(),
+        return new Allocation(newest.id(), details.need(), choice.plan().plan(), pace(choice, time),
                 choice.plan().focusAreas(), details.breathing(), details.journalling(), details.shorterMeditations(),
                 details.imagery(), details.chairMovement(), conditions(userId, details), details.addOnAreas(),
                 sessionsPerWeek(choice, time), time.minutesPerDay(), newest.releaseId(), newest.decidedAt(),
@@ -319,14 +342,14 @@ class AllocationService implements Allocations, Copy {
      */
     private int sessionsPerWeek(Choice choice, Time time) {
         return time.daysPerWeek() == choice.daysPerWeek() ? choice.sessionsPerWeek()
-                : rules.sessionsPerWeek(choice.plan().plan(), choice.plan().pace(), time.daysPerWeek());
+                : rules.sessionsPerWeek(choice.plan().plan(), pace(choice, time), time.daysPerWeek());
     }
 
     private @Nullable CurrentPlan currentPlan(UUID userId) {
         return store.choiceInForce(userId).map(choice -> {
             Time time = time(accounts.get(userId).profile());
             return new CurrentPlan(choice.plan().plan(), choice.plan().focusAreas(), sessionsPerWeek(choice, time),
-                    time.minutesPerDay(), choice.plan().pace(), localDate(userId, choice.chosenAt()));
+                    time.minutesPerDay(), pace(choice, time), localDate(userId, choice.chosenAt()));
         }).orElse(null);
     }
 
@@ -334,14 +357,15 @@ class AllocationService implements Allocations, Copy {
         Decision.Result result = offer.result();
         PlanChoice recommended = result.recommended();
         Time time = time(accounts.get(offer.userId()).profile());
+        Pace pace = pace(offer, time);
         List<WhyLine> why = new ArrayList<>(result.why());
         if (offer.offerReason() == OfferReason.REASSESSMENT) {
             why.addFirst(WhyLine.LATEST_ANSWERS);
         }
         return new Offer(offer.id(), offer.offerReason(), recommended.plan(), texts.style(result.style()),
-                recommended.focusAreas(), rules.sessionsPerWeek(recommended.plan(), recommended.pace(), time.daysPerWeek()),
+                recommended.focusAreas(), rules.sessionsPerWeek(recommended.plan(), pace, time.daysPerWeek()),
                 time.minutesPerDay(), texts.why(why),
-                recommended.plan() == Plan.CALM ? new Calm(recommended.pace()) : null);
+                recommended.plan() == Plan.CALM ? new Calm(pace) : null);
     }
 
     private void trackShown(Stored offer) {

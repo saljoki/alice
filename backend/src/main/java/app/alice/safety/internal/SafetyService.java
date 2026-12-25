@@ -2,8 +2,6 @@ package app.alice.safety.internal;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,9 +33,8 @@ class SafetyService implements Safety {
 
     @Override
     @Transactional
-    public SafetyNotice safetyQuestionAnsweredYes(UUID userId) {
-        Instant now = clock.instant();
-        record(userId, Trigger.S1, dayOf(now), now, null);
+    public SafetyNotice safetyQuestionAnsweredYes(UUID userId, String answer) {
+        record(userId, Trigger.S1, answer, clock.instant(), null);
         return new SafetyNotice(Trigger.S1, Display.SCREEN);
     }
 
@@ -64,33 +61,27 @@ class SafetyService implements Safety {
 
     @Override
     @Transactional
-    public Optional<SafetyNotice> afterTraitAnxiety(UUID userId, int score) {
+    public Optional<SafetyNotice> afterTraitAnxiety(UUID userId, UUID responseId, int score) {
         return rules.highTraitAnxiety(score)
-                ? Optional.of(highScore(userId, "sticsa_trait", List.of(score)))
+                ? Optional.of(highScore(userId, responseId, "sticsa_trait", List.of(score)))
                 : Optional.empty();
     }
 
     @Override
     @Transactional
-    public Optional<SafetyNotice> afterPerceivedStress(UUID userId, List<Integer> latestScoresNewestFirst) {
+    public Optional<SafetyNotice> afterPerceivedStress(UUID userId, UUID responseId, List<Integer> latestScoresNewestFirst) {
         return rules.repeatedHighPerceivedStress(latestScoresNewestFirst)
-                ? Optional.of(highScore(userId, "pss10", rules.latestPerceivedStress(latestScoresNewestFirst)))
+                ? Optional.of(highScore(userId, responseId, "pss10", rules.latestPerceivedStress(latestScoresNewestFirst)))
                 : Optional.empty();
     }
 
-    private SafetyNotice highScore(UUID userId, String questionnaire, List<Integer> scores) {
-        Instant now = clock.instant();
-        record(userId, Trigger.S3, questionnaire + ":" + dayOf(now), now, json(questionnaire, scores));
+    private SafetyNotice highScore(UUID userId, UUID responseId, String questionnaire, List<Integer> scores) {
+        record(userId, Trigger.S3, responseId.toString(), clock.instant(), json(questionnaire, scores));
         return new SafetyNotice(Trigger.S3, Display.SCREEN);
     }
 
     private void record(UUID userId, Trigger trigger, String cause, Instant now, @Nullable String inputs) {
         events.record(userId, new SafetyEvents.Event(trigger, cause, now, now, releaseId, SafetyEvents.SCREEN, null, inputs));
-    }
-
-    /** S1 and S3 can't truly happen twice in a day: the same questionnaire is weeks apart. */
-    private static String dayOf(Instant now) {
-        return LocalDate.ofInstant(now, ZoneOffset.UTC).toString();
     }
 
     private static String json(String name, List<Integer> numbers) {

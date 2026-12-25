@@ -37,7 +37,7 @@ items:
   - {id: q10, number: 10, topic: Trouble sustaining closeness, subscale: positive_relations, reversed: true}
   - {id: q11, number: 11, topic: Feeling purposeful, subscale: purpose_in_life}
   - {id: q12, number: 12, topic: Self-confidence and positivity, subscale: self_acceptance}
-  - {id: q13, number: 13, topic: Concern about others' judgement, subscale: autonomy, reversed: true}
+  - {id: q13, number: 13, topic: Concern about others’ judgement, subscale: autonomy, reversed: true}
   - {id: q14, number: 14, topic: Not belonging locally, subscale: environmental_mastery, reversed: true}
   - {id: q15, number: 15, topic: Lack of personal progress, subscale: personal_growth, reversed: true}
   - {id: q16, number: 16, topic: Shortage of people to confide in, subscale: positive_relations, reversed: true}
@@ -65,7 +65,7 @@ items:
   - {id: q38, number: 38, topic: Suitable living arrangements, subscale: environmental_mastery}
   - {id: q39, number: 39, topic: No longer seeking change, subscale: personal_growth, reversed: true}
   - {id: q40, number: 40, topic: Reliable friendships, subscale: positive_relations}
-  - {id: q41, number: 41, topic: Sense that life's work is finished, subscale: purpose_in_life, reversed: true}
+  - {id: q41, number: 41, topic: Sense that life’s work is finished, subscale: purpose_in_life, reversed: true}
   - {id: q42, number: 42, topic: Favourable comparison with peers, subscale: self_acceptance}
 
 scores:

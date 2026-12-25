@@ -137,7 +137,7 @@ tables:
     then: Deleted
   - name: questionnaire_draft
     schema: service
-    purpose: Answers to a questionnaire you haven't finished yet
+    purpose: Answers to a questionnaire you haven’t finished yet
     sensitivity: health
     basis: explicit_consent
     keep: P1D
@@ -221,7 +221,7 @@ tables:
     then: Deleted
   - name: add_on_decline
     schema: service
-    purpose: When you turned down an extra programme, so that we don't ask again too soon
+    purpose: When you turned down an extra programme, so that we don’t ask again too soon
     sensitivity: health
     basis: explicit_consent
     keep: account_life

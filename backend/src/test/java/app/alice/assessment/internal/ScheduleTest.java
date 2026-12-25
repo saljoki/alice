@@ -92,6 +92,26 @@ class ScheduleTest {
         assertThat(open(firstRelease.due(onboarded, onboardedOn(START), START.plusDays(84)).orElseThrow())).containsExactly("pss10");
     }
 
+    /** They joined before the release that needs these questions, so the next occasion asks them, once (D-43). */
+    @ParameterizedTest
+    @CsvSource({"28, 1", "56, 2", "84, 3", "140, 5"})
+    void whoeverJoinedBeforeTheCalmProgrammeIsAskedItsQuestionsOnce(int day, int number) {
+        Schedule schedule = new Schedule(RealConfig.SETTINGS, new Release.Offered(true, true, false));
+        Progress progress = new Progress(START, number - 1);
+        Map<String, Completion> latest = onboardedOn(START);
+        latest.keySet().removeAll(List.of("vviq", "life_areas", "mcoi"));
+
+        Due due = schedule.due(progress, latest, START.plusDays(day)).orElseThrow();
+        assertThat(open(due)).endsWith("life_areas", "vviq");
+
+        latest.put("vviq", new Completion(number, START.plusDays(day)));
+        latest.put("life_areas", new Completion(number, START.plusDays(day)));
+        assertThat(schedule.occasion(number, latest, START.plusDays(day)).asks("vviq")).isFalse();
+        assertThat(schedule.occasion(number + 1, latest, START.plusDays(day + 28)).steps()).extracting(Step::questionnaire)
+                .doesNotContain("vviq");
+        assertThat(schedule.occasion(3, latest, START.plusDays(day + 28)).asks("life_areas")).isEqualTo(false);
+    }
+
     @Test
     void aFinishedOccasionStaysClosedUntilTheNextOne() {
         Map<String, Completion> latest = onboardedOn(START);

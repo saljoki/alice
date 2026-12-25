@@ -52,7 +52,7 @@ class EmailsTest {
         UUID userId = UUID.randomUUID();
         EmailAddress address = EmailAddress.of("sam@example.com");
         Identities identities = mock(Identities.class);
-        when(identities.find(userId)).thenReturn(Optional.of(new Identity(userId, address, Instant.EPOCH)));
+        when(identities.find(userId)).thenReturn(Optional.of(new Identity(userId, address, Instant.EPOCH, Instant.EPOCH)));
         MailSender sender = mock(MailSender.class);
         doThrow(new MailSendException("550 <sam@example.com> unknown")).when(sender).send(any(SimpleMailMessage.class));
         production.withPropertyValues("spring.mail.host=smtp.example.com").run(context -> {

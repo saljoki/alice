@@ -1,6 +1,7 @@
 package app.alice.assessment.internal;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,14 +19,16 @@ class AssessmentData implements PersonalData {
     static final Set<String> TABLES = Set.of("assessment_progress", "questionnaire_draft", "questionnaire_response",
             "questionnaire_score");
 
-    record Export(List<Finished> finished, List<Unfinished> unfinished) {
+    record Export(@Nullable String lastFinishedSet, @Nullable LocalDate fourWeeksCountedFrom, List<Finished> finished,
+            List<Unfinished> unfinished) {
     }
 
     /** @param answers empty for the safety question, and for answers whose retention period is over */
-    record Finished(String questionnaire, Instant completedAt, List<Answer> answers, List<Result> scores) {
+    record Finished(String questionnaire, String askedAt, Instant completedAt, LocalDate completedOn, List<Answer> answers,
+            List<Result> scores) {
     }
 
-    record Unfinished(String questionnaire, Instant startedAt, List<Answer> answers) {
+    record Unfinished(String questionnaire, Instant startedAt, Instant canBeResumedUntil, List<Answer> answers) {
     }
 
     record Answer(String question, String answer) {
@@ -57,14 +60,27 @@ class AssessmentData implements PersonalData {
     public Export export(UUID userId) {
         List<Finished> finished = store.responses(userId).stream().map(response -> {
             Questionnaire questionnaire = questionnaires.get(response.questionnaire());
-            return new Finished(questionnaire.title(), response.completedAt(), answers(questionnaire, response.answers()),
+            return new Finished(questionnaire.title(), describe(response.occasion()), response.completedAt(),
+                    response.completedOn(), answers(questionnaire, response.answers()),
                     results(questionnaire, store.scoresOf(response)));
         }).toList();
         List<Unfinished> unfinished = store.drafts(userId).values().stream().map(draft -> {
             Questionnaire questionnaire = questionnaires.get(draft.questionnaire());
-            return new Unfinished(questionnaire.title(), draft.startedAt(), answers(questionnaire, draft.answers()));
+            return new Unfinished(questionnaire.title(), draft.startedAt(), draft.expiresAt(),
+                    answers(questionnaire, draft.answers()));
         }).toList();
-        return new Export(finished, unfinished);
+        Schedule.Progress progress = store.progress(userId);
+        return new Export(progress.finished() == null ? null : describe(progress.finished()), progress.clockStartedOn(),
+                finished, unfinished);
+    }
+
+    private static String describe(int occasion) {
+        return switch (occasion) {
+            case 0 -> "When you joined";
+            case 1 -> "Week 4";
+            case 2 -> "Week 8";
+            default -> "Monthly";
+        };
     }
 
     private static List<Answer> answers(Questionnaire questionnaire, @Nullable Map<String, Integer> answers) {

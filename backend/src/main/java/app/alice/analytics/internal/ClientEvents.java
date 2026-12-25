@@ -3,6 +3,7 @@ package app.alice.analytics.internal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,7 +34,8 @@ class ClientEvents {
     @Transactional
     public void accept(UUID userId, List<ClientEvent> sent) {
         Instant now = clock.instant();
-        for (ClientEvent event : sent) {
+        // Always in the same order: two requests with the same events must not wait for each other.
+        for (ClientEvent event : sent.stream().sorted(Comparator.comparing(ClientEvent::id)).toList()) {
             events.store(userId, event.id(), check(event, now), event.occurredAt(), now);
         }
     }

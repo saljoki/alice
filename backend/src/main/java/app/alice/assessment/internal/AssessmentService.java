@@ -129,8 +129,14 @@ class AssessmentService {
     }
 
     /** Records a Yes to the safety question. Null for everything else. Call it before {@link #complete}. */
+    @Transactional
     @Nullable SafetyNotice recordYes(UUID userId, String id, Map<String, Integer> answers) {
-        return saidYes(accepting(id, answers), answers) ? safety.safetyQuestionAnsweredYes(userId) : null;
+        if (!saidYes(accepting(id, answers), answers)) {
+            return null;
+        }
+        long answered = store.responses(userId).stream().filter(response -> response.questionnaire().equals(id)).count();
+        // While the question is due, this is the next answer. Afterwards, it is the last one again.
+        return safety.safetyQuestionAnsweredYes(userId, id + ":" + (isDue(situation(userId), id) ? answered + 1 : answered));
     }
 
     /**
@@ -166,7 +172,7 @@ class AssessmentService {
             store.saveResponse(response);
             store.saveScores(response, scores, questionnaire.version(), releaseId);
             store.deleteDraft(userId, id);
-            notice = highScoreNotice(userId, scores);
+            notice = highScoreNotice(response, scores);
         }
         track(userId, id, draft, completedAt);
 
@@ -199,20 +205,18 @@ class AssessmentService {
         if (earlier == null) {
             throw notDue(questionnaire.id());
         }
-        SafetyNotice notice = afterYes;
-        if (notice == null && earlier.completedOn().equals(now.today())) {
-            notice = highScoreNotice(userId, store.scoresOf(earlier));
-        }
+        SafetyNotice notice = afterYes == null ? highScoreNotice(earlier, store.scoresOf(earlier)) : afterYes;
         return new Completed(now.due().flatMap(Due::next).orElse(null), notice, now.due().isEmpty());
     }
 
     /** S3. Call it once the scores are stored. */
-    private @Nullable SafetyNotice highScoreNotice(UUID userId, Map<ScoreKey, Integer> scores) {
+    private @Nullable SafetyNotice highScoreNotice(Response response, Map<ScoreKey, Integer> scores) {
+        UUID userId = response.userId();
         Optional<SafetyNotice> notice = Optional.empty();
         if (scores.containsKey(ScoreKey.STICSA_TRAIT)) {
-            notice = safety.afterTraitAnxiety(userId, scores.get(ScoreKey.STICSA_TRAIT));
+            notice = safety.afterTraitAnxiety(userId, response.id(), scores.get(ScoreKey.STICSA_TRAIT));
         } else if (scores.containsKey(ScoreKey.PSS10)) {
-            notice = safety.afterPerceivedStress(userId,
+            notice = safety.afterPerceivedStress(userId, response.id(),
                     store.scores(userId, ScoreKey.PSS10).stream().map(DatedScore::value).toList().reversed());
         }
         return notice.orElse(null);

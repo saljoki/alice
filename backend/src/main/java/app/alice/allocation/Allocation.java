@@ -55,6 +55,6 @@ public record Allocation(UUID id, Need need, Plan plan, Pace pace, List<FocusAre
     /** Profile conditions that the content catalogue refers to. */
     public enum Condition {
         LOW_ACTIVITY, LONELY, LOW_POSITIVE_RELATIONS, HIGHER_ANXIETY, LOWER_FITNESS, LOW_CONSCIENTIOUSNESS,
-        LOW_SELF_ACCEPTANCE, HIGH_DAILY_STRESS
+        LOW_OPENNESS, LOW_SELF_ACCEPTANCE, HIGH_DAILY_STRESS
     }
 }

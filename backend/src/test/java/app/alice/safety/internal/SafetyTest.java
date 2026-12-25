@@ -76,9 +76,9 @@ class SafetyTest {
     void s1ShowsTheScreenEveryTimeAndIsRecordedOnce() {
         SafetyNotice screen = new SafetyNotice(Trigger.S1, Display.SCREEN);
 
-        assertThat(safety.safetyQuestionAnsweredYes(user)).isEqualTo(screen);
-        clock.forward(Duration.ofSeconds(30));
-        assertThat(safety.safetyQuestionAnsweredYes(user)).isEqualTo(screen);
+        assertThat(safety.safetyQuestionAnsweredYes(user, "first")).isEqualTo(screen);
+        clock.forward(Duration.ofDays(1));
+        assertThat(safety.safetyQuestionAnsweredYes(user, "first")).isEqualTo(screen);
 
         assertThat(events.all(user)).singleElement().satisfies(event -> {
             assertThat(event.trigger()).isEqualTo(Trigger.S1);
@@ -116,11 +116,12 @@ class SafetyTest {
 
     @Test
     void s3ForTraitAnxiety() {
-        assertThat(safety.afterTraitAnxiety(user, 42)).isEmpty();
+        UUID response = UUID.randomUUID();
+        assertThat(safety.afterTraitAnxiety(user, UUID.randomUUID(), 42)).isEmpty();
         assertThat(events.all(user)).isEmpty();
 
-        assertThat(safety.afterTraitAnxiety(user, 43)).contains(new SafetyNotice(Trigger.S3, Display.SCREEN));
-        assertThat(safety.afterTraitAnxiety(user, 43)).contains(new SafetyNotice(Trigger.S3, Display.SCREEN));
+        assertThat(safety.afterTraitAnxiety(user, response, 43)).contains(new SafetyNotice(Trigger.S3, Display.SCREEN));
+        assertThat(safety.afterTraitAnxiety(user, response, 43)).contains(new SafetyNotice(Trigger.S3, Display.SCREEN));
 
         assertThat(events.all(user)).singleElement()
                 .satisfies(event -> assertThat(json.readTree(event.inputs()).toString()).isEqualTo("{\"sticsa_trait\":[43]}"));
@@ -131,10 +132,10 @@ class SafetyTest {
 
     @Test
     void s3ForPerceivedStressIsAnEventOfItsOwn() {
-        safety.afterTraitAnxiety(user, 50);
+        safety.afterTraitAnxiety(user, UUID.randomUUID(), 50);
 
-        assertThat(safety.afterPerceivedStress(user, List.of(30))).isEmpty();
-        assertThat(safety.afterPerceivedStress(user, List.of(30, 27, 5)))
+        assertThat(safety.afterPerceivedStress(user, UUID.randomUUID(), List.of(30))).isEmpty();
+        assertThat(safety.afterPerceivedStress(user, UUID.randomUUID(), List.of(30, 27, 5)))
                 .contains(new SafetyNotice(Trigger.S3, Display.SCREEN));
 
         assertThat(events.all(user)).hasSize(2)
@@ -202,8 +203,8 @@ class SafetyTest {
     @Test
     void exportsInPlainTermsAndDeletesOnlyThisUser() {
         UUID other = TestUsers.create(jdbc);
-        safety.safetyQuestionAnsweredYes(other);
-        safety.afterTraitAnxiety(user, 60);
+        safety.safetyQuestionAnsweredYes(other, "first");
+        safety.afterTraitAnxiety(user, UUID.randomUUID(), 60);
 
         JsonNode event = json.readTree(json.writeValueAsString(personalData.export(user))).get(0);
         assertThat(event.get("trigger").asString()).isEqualTo("s3");

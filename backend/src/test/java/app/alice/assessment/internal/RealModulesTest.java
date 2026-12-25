@@ -1,5 +1,6 @@
 package app.alice.assessment.internal;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,10 +10,12 @@ import java.util.concurrent.Executors;
 
 import app.alice.BackendTest;
 import app.alice.TestUsers;
+import app.alice.checkin.MovableClock;
 import app.alice.common.Uuids;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -24,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Needs the safety, account and analytics modules. */
 @BackendTest
+@Import(MovableClock.class)
 class RealModulesTest {
 
     @Autowired
@@ -32,11 +36,14 @@ class RealModulesTest {
     JdbcClient db;
     @Autowired
     JsonMapper json;
+    @Autowired
+    MovableClock.Settable clock;
 
     private UUID user;
 
     @BeforeEach
     void setUp() {
+        clock.set("2026-01-20T23:59:50Z");
         user = TestUsers.create(db);
     }
 
@@ -82,6 +89,31 @@ class RealModulesTest {
 
         assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).isEqualTo(1);
         assertThat(count("allocation WHERE user_id = ?")).isZero();
+    }
+
+    @Test
+    void requestsRepeatedAfterMidnightGetTheSameReplyAndLeaveOneSafetyEventEach() throws Exception {
+        Map<String, Integer> anxious = ScoringTest.answers(RealConfig.QUESTIONNAIRES.get("sticsa_trait"), number -> 4);
+        JsonNode trait = reply(complete("sticsa_trait", anxious));
+        JsonNode yes = reply(complete("safety_question", Map.of("q1", 1)));
+
+        clock.forward(Duration.ofSeconds(20));
+        assertThat(reply(complete("sticsa_trait", anxious))).isEqualTo(trait);
+        assertThat(reply(complete("safety_question", Map.of("q1", 1)))).isEqualTo(yes);
+
+        assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's3'")).isEqualTo(1);
+        assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).isEqualTo(1);
+    }
+
+    /** A slow onboarding asks the question again (D-42), and then a second Yes is an event of its own. */
+    @Test
+    void theNextYesToTheSafetyQuestionIsRecordedToo() throws Exception {
+        complete("safety_question", Map.of("q1", 1));
+        clock.forward(Duration.ofDays(8));
+        complete("safety_question", Map.of("q1", 1));
+        complete("safety_question", Map.of("q1", 1));
+
+        assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).isEqualTo(2);
     }
 
     private int count(String fromWhere) {

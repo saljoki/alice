@@ -78,6 +78,19 @@ class AuthController {
     @PostMapping("/sign-out")
     ResponseEntity<Void> signOut(HttpServletRequest http) {
         SessionCookie.read(http).ifPresent(sessions::revoke);
+        return signedOut();
+    }
+
+    /** For a phone that was lost, or a shared computer that is still signed in. Works for a locked account too. */
+    @PostMapping("/sign-out-everywhere")
+    ResponseEntity<Void> signOutEverywhere(@CurrentUser @Nullable UUID userId) {
+        if (userId != null) {
+            sessions.revokeAll(userId);
+        }
+        return signedOut();
+    }
+
+    private static ResponseEntity<Void> signedOut() {
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, SessionCookie.clear()).build();
     }
 }

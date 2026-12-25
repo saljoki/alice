@@ -3,6 +3,8 @@ package app.alice.plan.internal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,11 +23,15 @@ import app.alice.allocation.Allocations;
 import app.alice.analytics.Analytics;
 import app.alice.checkin.Checkins;
 import app.alice.common.ApiException;
+import app.alice.common.Uuids;
 import app.alice.config.ConfigFiles;
 import app.alice.plan.Activity;
 import app.alice.plan.Activity.Pillar;
 import app.alice.plan.Activity.Status;
 import app.alice.plan.Activity.Version;
+import app.alice.plan.SessionsElsewhere;
+import app.alice.plan.SessionsElsewhere.Finished;
+import app.alice.plan.SessionsElsewhere.Place;
 import app.alice.plan.internal.PlanStore.PastSlot;
 import app.alice.plan.internal.PlanStore.Session;
 import app.alice.plan.internal.PlanStore.Slot;
@@ -57,6 +63,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Transactional(isolation = Isolation.READ_COMMITTED)
 class PlanService {
 
+    /** The order of the database, which compares IDs as unsigned bytes. */
+    private static final Comparator<Finished> NEWEST_FIRST = Comparator.comparing((Finished one) -> one.place().at())
+            .thenComparing(one -> Uuids.toBytes(one.place().id()), Arrays::compareUnsigned).reversed();
+
     private final PlanStore store;
     private final WeekGenerator generator;
     private final PlanConfig config;
@@ -64,12 +74,13 @@ class PlanService {
     private final Allocations allocations;
     private final Accounts accounts;
     private final Checkins checkins;
+    private final SessionsElsewhere elsewhere;
     private final Analytics analytics;
     private final ConfigFiles files;
     private final Clock clock;
 
     PlanService(PlanStore store, WeekGenerator generator, PlanConfig config, Catalogue catalogue, Allocations allocations,
-            Accounts accounts, Checkins checkins, Analytics analytics, ConfigFiles files, Clock clock) {
+            Accounts accounts, Checkins checkins, SessionsElsewhere elsewhere, Analytics analytics, ConfigFiles files, Clock clock) {
         this.store = store;
         this.generator = generator;
         this.config = config;
@@ -77,6 +88,7 @@ class PlanService {
         this.allocations = allocations;
         this.accounts = accounts;
         this.checkins = checkins;
+        this.elsewhere = elsewhere;
         this.analytics = analytics;
         this.files = files;
         this.clock = clock;
@@ -173,13 +185,19 @@ class PlanService {
     }
 
     List<HistoryItem> history(UUID userId, @Nullable UUID before, int limit) {
-        if (before != null && store.session(userId, before).isEmpty()) {
-            throw ApiException.notFound("History item");
-        }
-        return store.history(userId, before, limit).stream().map(session -> {
-            Activity activity = catalogue.get(session.activityId());
-            return new HistoryItem(session.id(), activity.name(), activity.pillars(), session.doneOn(), minutes(session), session.rating());
-        }).toList();
+        Place start = before == null ? null : store.placeOf(userId, before).or(() -> elsewhere.placeOf(userId, before))
+                .orElseThrow(() -> ApiException.notFound("History item"));
+        return Stream.concat(store.history(userId, start, limit).stream().map(this::finished),
+                        elsewhere.finished(userId, start, limit).stream())
+                .sorted(NEWEST_FIRST).limit(limit)
+                .map(one -> new HistoryItem(one.place().id(), one.name(), one.pillars(), one.on(), one.minutes(), one.rating()))
+                .toList();
+    }
+
+    private Finished finished(PlanStore.PastSession past) {
+        Session session = past.session();
+        Activity activity = catalogue.get(session.activityId());
+        return new Finished(past.place(), activity.name(), activity.pillars(), session.doneOn(), minutes(session), session.rating());
     }
 
     /** The minutes the user gave for a walk, otherwise the time it took. */
@@ -327,7 +345,7 @@ class PlanService {
                     ActivitySummary.of(activity, version(activity, slot.versionId())));
         }).toList();
         int done = (int) slots.stream().filter(slot -> slot.status() == SlotStatus.DONE).count();
-        return new WeekView(WeekStatus.ACTIVE, week.start(), week.end(), done, slots.size(), slots);
+        return new WeekView(WeekStatus.ACTIVE, week.start(), week.end(), done, slots.size(), store.finishedCount(userId), slots);
     }
 
     /** Falls back to the shortest version if a release has removed the planned one. */

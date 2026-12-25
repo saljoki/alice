@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 class Identities implements LastUse {
 
-    record Identity(UUID userId, EmailAddress email, Instant createdAt) {
+    record Identity(UUID userId, EmailAddress email, Instant createdAt, Instant lastActiveAt) {
     }
 
     private final JdbcClient identity;
@@ -27,12 +27,12 @@ class Identities implements LastUse {
     }
 
     Optional<Identity> find(UUID userId) {
-        return identity.sql("SELECT user_id, email, created_at FROM account_identity WHERE user_id = ?")
+        return identity.sql("SELECT user_id, email, created_at, last_active_at FROM account_identity WHERE user_id = ?")
                 .param(Uuids.toBytes(userId)).query(Identities::read).optional();
     }
 
     Optional<Identity> find(EmailAddress email) {
-        return identity.sql("SELECT user_id, email, created_at FROM account_identity WHERE email = ?")
+        return identity.sql("SELECT user_id, email, created_at, last_active_at FROM account_identity WHERE email = ?")
                 .param(email.value()).query(Identities::read).optional();
     }
 
@@ -61,6 +61,6 @@ class Identities implements LastUse {
 
     private static Identity read(ResultSet row, int n) throws SQLException {
         return new Identity(Uuids.read(row, "user_id"), new EmailAddress(row.getString("email")),
-                row.getTimestamp("created_at").toInstant());
+                row.getTimestamp("created_at").toInstant(), row.getTimestamp("last_active_at").toInstant());
     }
 }

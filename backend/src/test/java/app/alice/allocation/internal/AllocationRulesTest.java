@@ -198,6 +198,24 @@ class AllocationRulesTest {
                 average().withDailyStress(before, now).inputs()).isPresent()).isEqualTo(expected);
     }
 
+    /** Averages over 3 days: 5/3 and 11/3 are exactly two points apart. */
+    @ParameterizedTest
+    @CsvSource({"5,11,true", "11,5,true", "7,13,true", "5,10,false", "10,5,false"})
+    void dailyStressAveragesExactlyTwoApartCount(int sumBefore, int sumNow, boolean expected) {
+        assertThat(RULES.reallocationCheck(Occasion.MONTHLY, average().inputs(),
+                average().withDailyStress(sumBefore / 3.0, sumNow / 3.0).inputs()).isPresent()).isEqualTo(expected);
+    }
+
+    @Test
+    void aFirstAnswerToANewQuestionChecksAgain() {
+        Person before = average();
+        for (Person now : List.of(before.with(IMAGERY, 50), before.willing(false), before.withBmi("22.0"))) {
+            assertThat(RULES.reallocationCheck(Occasion.MONTHLY, before.inputs(), now.inputs())).isPresent();
+            assertThat(RULES.reallocationCheck(Occasion.MONTHLY, now.inputs(), now.inputs())).isEmpty();
+            assertThat(RULES.reallocationCheck(Occasion.MONTHLY, now.inputs(), before.inputs())).isEmpty();
+        }
+    }
+
     // R13
 
     @ParameterizedTest
@@ -305,7 +323,7 @@ class AllocationRulesTest {
     @ParameterizedTest
     @CsvSource({"ACTIVE_DAYS,2,1,LOW_ACTIVITY", "LONELINESS,5,6,LONELY", "POSITIVE_RELATIONS,22,21,LOW_POSITIVE_RELATIONS",
             "STICSA_STATE,43,44,HIGHER_ANXIETY", "STICSA_TRAIT,39,40,HIGHER_ANXIETY", "PERCEIVED_FITNESS,4,3,LOWER_FITNESS",
-            "CONSCIENTIOUSNESS,10,9,LOW_CONSCIENTIOUSNESS", "SELF_ACCEPTANCE,22,21,LOW_SELF_ACCEPTANCE"})
+            "CONSCIENTIOUSNESS,10,9,LOW_CONSCIENTIOUSNESS", "OPENNESS,10,9,LOW_OPENNESS", "SELF_ACCEPTANCE,22,21,LOW_SELF_ACCEPTANCE"})
     void catalogueConditions(ScoreKey score, int justNot, int just, Condition condition) {
         assertThat(decide(average().with(score, justNot)).result().recommendedFor()).isEmpty();
         assertThat(decide(average().with(score, just)).result().recommendedFor()).containsExactly(condition);

@@ -44,6 +44,9 @@ final class AllocationRules {
             LifeArea.WORK, LIFE_WORK, LifeArea.UNCERTAINTY, LIFE_UNCERTAINTY, LifeArea.HEALTH, LIFE_HEALTH,
             LifeArea.OTHER, LIFE_OTHER));
 
+    /** Averages such as 5/3 and 11/3 are exactly 2 apart, but not when they are stored as doubles. */
+    private static final double ROUNDING = 1e-9;
+
     private final AllocationConfig config;
     private final ToneRules toneRules;
 
@@ -58,7 +61,10 @@ final class AllocationRules {
         Need need = need(in, fired);
         boolean structureSuited = structureSuited(in, fired);
         Plan plan = plan(need, structureSuited, in, fired);
-        Pace pace = pace(in, fired);
+        Pace pace = pace(in, in.daysPerWeek());
+        if (hasGentlerProfile(in)) {
+            fired.add(new FiredRule("R07", scores(in, NEUROTICISM, STICSA_TRAIT), "pace gentler"));
+        }
         List<FocusArea> focusAreas = focusAreas(in, fired);
         List<LifeArea> addOnAreas = addOnAreas(in);
         List<LifeArea> addOnFirst = highestRated(addOnAreas, in, fired);
@@ -86,7 +92,7 @@ final class AllocationRules {
 
     /**
      * R12: whether to run the rules again. Weeks 4 and 8 always do. Between them, a clear change in either stress
-     * measure does (D-53 says when that is used).
+     * measure does (D-53 says when that is used), and so do the first answers to questions that a new release asks.
      *
      * @param last the inputs of the previous decision
      */
@@ -94,17 +100,33 @@ final class AllocationRules {
         if (occasion == Occasion.WEEK_4 || occasion == Occasion.WEEK_8) {
             return Optional.of(new FiredRule("R12", inputs("occasion", name(occasion)), "check again: scheduled"));
         }
+        if (!last.scores().keySet().containsAll(now.scores().keySet())
+                || last.willingToFollowPlan() == null && now.willingToFollowPlan() != null
+                || last.bmi() == null && now.bmi() != null) {
+            return Optional.of(new FiredRule("R12", inputs("occasion", name(occasion)),
+                    "check again: questions answered for the first time"));
+        }
         int perceivedStressChange = Math.abs(now.score(PSS10) - last.score(PSS10));
         if (perceivedStressChange >= config.reallocation().perceivedStressChangeAtLeast()) {
             return Optional.of(new FiredRule("R12", inputs("pss10_before", last.score(PSS10), "pss10", now.score(PSS10)),
                     "check again: perceived stress changed"));
         }
         if (now.dailyStress() != null && now.dailyStressBefore() != null && Math.abs(now.dailyStress()
-                - now.dailyStressBefore()) >= config.reallocation().dailyStressChangeAtLeast()) {
+                - now.dailyStressBefore()) + ROUNDING >= config.reallocation().dailyStressChangeAtLeast()) {
             return Optional.of(new FiredRule("R12", inputs("daily_stress_before", now.dailyStressBefore(), "daily_stress",
                     now.dailyStress()), "check again: daily stress changed"));
         }
         return Optional.empty();
+    }
+
+    /**
+     * Worked out for everyone, because add-ons need it too (R07). R23 can only make it gentler.
+     *
+     * @param daysPerWeek what the user has now, which may differ from what they had when the inputs were taken
+     */
+    Pace pace(Inputs in, int daysPerWeek) {
+        return hasGentlerProfile(in) || daysPerWeek <= config.timeCommitment().gentlerDaysAtMost()
+                ? Pace.GENTLER : Pace.STANDARD;
     }
 
     /** R07 against R23: the lower number wins (DECISIONS section 4). The Flexible Plan follows D-46. */
@@ -175,14 +197,9 @@ final class AllocationRules {
         return Plan.FLEXIBLE;
     }
 
-    /** Worked out for everyone, because add-ons need it too. R23 can only make it gentler. */
-    private Pace pace(Inputs in, List<FiredRule> fired) {
-        boolean gentler = in.score(NEUROTICISM) >= config.gentlerPace().neuroticismAtLeast()
+    private boolean hasGentlerProfile(Inputs in) {
+        return in.score(NEUROTICISM) >= config.gentlerPace().neuroticismAtLeast()
                 || in.score(STICSA_TRAIT) >= config.gentlerPace().traitAnxietyAtLeast();
-        if (gentler) {
-            fired.add(new FiredRule("R07", scores(in, NEUROTICISM, STICSA_TRAIT), "pace gentler"));
-        }
-        return gentler || in.daysPerWeek() <= config.timeCommitment().gentlerDaysAtMost() ? Pace.GENTLER : Pace.STANDARD;
     }
 
     /**
@@ -354,6 +371,7 @@ final class AllocationRules {
         met.put(Condition.LOWER_FITNESS, hasLowerFitness(in));
         met.put(Condition.LOW_CONSCIENTIOUSNESS,
                 in.score(CONSCIENTIOUSNESS) <= config.catalogueConditions().lowConscientiousnessAtMost());
+        met.put(Condition.LOW_OPENNESS, in.score(OPENNESS) <= config.journalling().briefOpennessAtMost());
         met.put(Condition.LOW_SELF_ACCEPTANCE,
                 in.score(SELF_ACCEPTANCE) <= config.catalogueConditions().lowSelfAcceptanceAtMost());
         met.put(Condition.HIGH_DAILY_STRESS, isHighDailyStress(in.dailyStress()));

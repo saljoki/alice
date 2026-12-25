@@ -14,6 +14,7 @@ reuseForDays:
 
 # offeredWith: only asked when release.yaml offers at least one of these.
 # askAgainAfterDays: asked again if the set is still unfinished more than this many days after it was answered.
+# once: only asked if the user has never answered it, because they joined before a release that needs it.
 occasions:
   onboarding:
     - {id: active_days}
@@ -35,6 +36,7 @@ occasions:
     - {id: pss10}
     - {id: sticsa_state}
     - {id: life_areas, offeredWith: [add_ons, full_profile]}
+    - {id: vviq, offeredWith: [calm_programme, full_profile], once: true}
   week_8:
     - {id: active_days}
     - {id: fitness}
@@ -43,5 +45,8 @@ occasions:
     - {id: sticsa_state}
     - {id: ryff42}
     - {id: life_areas, offeredWith: [add_ons, full_profile]}
+    - {id: vviq, offeredWith: [calm_programme, full_profile], once: true}
   monthly:
     - {id: pss10}
+    - {id: life_areas, offeredWith: [add_ons, full_profile], once: true}
+    - {id: vviq, offeredWith: [calm_programme, full_profile], once: true}

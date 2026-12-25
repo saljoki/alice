@@ -75,10 +75,14 @@ final class Schedule {
             default -> Occasion.MONTHLY;
         };
         List<Step> steps = settings.occasions().get(occasion).stream()
-                .filter(entry -> entry.isAsked(offered))
+                .filter(entry -> entry.isAsked(offered) && !isBehindThem(entry, number, latest.get(entry.id())))
                 .map(entry -> new Step(entry.id(), isDone(entry, number, latest.get(entry.id()), today)))
                 .toList();
         return new Due(number, occasion, steps);
+    }
+
+    private static boolean isBehindThem(AssessmentSettings.Entry entry, int number, @Nullable Completion last) {
+        return Boolean.TRUE.equals(entry.once()) && last != null && last.occasion() < number;
     }
 
     private boolean isDone(AssessmentSettings.Entry entry, int number, @Nullable Completion last, LocalDate today) {

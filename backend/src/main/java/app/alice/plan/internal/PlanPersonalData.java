@@ -1,5 +1,9 @@
 package app.alice.plan.internal;
 
+import java.sql.Date;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -7,6 +11,7 @@ import java.util.UUID;
 
 import app.alice.common.PersonalData;
 import app.alice.common.Uuids;
+import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class PlanPersonalData implements PersonalData {
 
-    record Export(List<Map<String, Object>> weeklyPlan, List<Map<String, Object>> activitiesDone, List<Map<String, Object>> sosExercises) {
+    record Export(@Nullable Instant weeklyPlanSince, List<Map<String, Object>> weeklyPlan, List<Map<String, Object>> activitiesDone, List<Map<String, Object>> sosExercises) {
     }
 
     private final JdbcClient jdbc;
@@ -37,12 +42,16 @@ class PlanPersonalData implements PersonalData {
 
     @Override
     public Export export(UUID userId) {
-        return new Export(
+        Instant since = jdbc.sql("SELECT created_at FROM flexible_plan WHERE user_id = ?").param(Uuids.toBytes(userId))
+                .query((row, n) -> row.getObject("created_at", LocalDateTime.class).toInstant(ZoneOffset.UTC))
+                .optional().orElse(null);
+        return new Export(since,
                 rows(userId, """
-                        SELECT s.activity_id AS activity, s.planned_activity_id AS firstPlanned, w.starts_on AS weekStart,
+                        SELECT s.activity_id AS activity, s.version_id AS version, s.planned_activity_id AS firstPlanned,
+                               s.position AS position, w.number AS week, w.starts_on AS weekStart,
                                w.ends_on AS weekEnd, w.focus_areas AS focusAreas, LOWER(s.pillar) AS pillar,
                                LOWER(s.status) AS status, s.rating AS rating, LOWER(s.reason) AS whyChosen,
-                               s.score AS scoreWhenChosen, s.release_id AS rulesVersion
+                               s.score AS scoreWhenChosen, s.created_at AS plannedAtUtc, s.release_id AS rulesVersion
                         FROM plan_slot s JOIN plan_week w ON w.id = s.week_id
                         WHERE s.user_id = ? ORDER BY w.number, s.position"""),
                 rows(userId, """
@@ -65,8 +74,12 @@ class PlanPersonalData implements PersonalData {
 
     private List<Map<String, Object>> rows(UUID userId, String sql) {
         List<Map<String, Object>> rows = jdbc.sql(sql).param(Uuids.toBytes(userId)).query().listOfRows();
-        rows.forEach(row -> row.replaceAll((column, value) ->
-                column.equals("activity") || column.equals("firstPlanned") ? catalogue.get((String) value).name() : value));
+        rows.forEach(row -> row.replaceAll((column, value) -> switch (value) {
+            case String id when column.equals("activity") || column.equals("firstPlanned") -> catalogue.get(id).name();
+            // Otherwise JSON would turn a day into midnight UTC.
+            case Date day -> day.toLocalDate();
+            case null, default -> value;
+        }));
         return rows;
     }
 }

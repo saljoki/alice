@@ -23,12 +23,16 @@ final class PlanViews {
         ACTIVE, NONE
     }
 
-    /** Without a Flexible Plan there is only the status. */
+    /**
+     * Without a Flexible Plan there is only the status.
+     *
+     * @param doneEver every activity the user has finished since they started, repeats included (D-57)
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record WeekView(WeekStatus status, @Nullable LocalDate weekStart, @Nullable LocalDate weekEnd, @Nullable Integer done,
-            @Nullable Integer total, @Nullable List<SlotView> slots) {
+            @Nullable Integer total, @Nullable Integer doneEver, @Nullable List<SlotView> slots) {
 
-        static final WeekView NONE = new WeekView(WeekStatus.NONE, null, null, null, null, null);
+        static final WeekView NONE = new WeekView(WeekStatus.NONE, null, null, null, null, null, null);
     }
 
     record SlotView(UUID id, int position, SlotStatus status, @Nullable Integer rating, ActivitySummary activity) {

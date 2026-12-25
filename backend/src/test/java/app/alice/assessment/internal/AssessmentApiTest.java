@@ -116,10 +116,10 @@ class AssessmentApiTest {
         when(accounts.today(any())).thenAnswer(call -> LocalDate.ofInstant(now, ZONE));
         when(accounts.get(any())).thenAnswer(call -> new Accounts.Account(call.getArgument(0), START.minusSeconds(120), ZONE,
                 new Profile(1990, null, null, null, null, null)));
-        when(safety.safetyQuestionAnsweredYes(any())).thenReturn(S1);
-        when(safety.afterTraitAnxiety(any(), anyInt()))
-                .thenAnswer(call -> (int) call.getArgument(1) >= 43 ? Optional.of(S3) : Optional.empty());
-        when(safety.afterPerceivedStress(any(), anyList())).thenReturn(Optional.empty());
+        when(safety.safetyQuestionAnsweredYes(any(), any())).thenReturn(S1);
+        when(safety.afterTraitAnxiety(any(), any(), anyInt()))
+                .thenAnswer(call -> (int) call.getArgument(2) >= 43 ? Optional.of(S3) : Optional.empty());
+        when(safety.afterPerceivedStress(any(), any(), anyList())).thenReturn(Optional.empty());
         user = TestUsers.create(db);
     }
 
@@ -143,7 +143,7 @@ class AssessmentApiTest {
                 "{\"occasion\":null,\"questionnaires\":[],\"itemsTotal\":0,\"itemsAnswered\":0,\"next\":null}"));
         assertThat(assessments.latestScores(user)).contains(entry(ScoreKey.PSS10, 16), entry(ScoreKey.STICSA_TRAIT, 21),
                 entry(ScoreKey.ACTIVE_DAYS, 0)).hasSize(ScoreKey.values().length - 10);
-        verify(safety, never()).safetyQuestionAnsweredYes(any());
+        verify(safety, never()).safetyQuestionAnsweredYes(any(), any());
         verify(analytics).track(user, "onboarding_completed", Map.of("duration_s", 120L));
         verify(analytics, times(ONBOARDING.size())).track(eq(user), eq("measure_completed"), any());
     }
@@ -250,23 +250,24 @@ class AssessmentApiTest {
         assertThat(second).isEqualTo(first);
         assertThat(lowerAnswers).isEqualTo(first);
         assertThat(assessments.history(user, ScoreKey.STICSA_TRAIT)).containsExactly(new Assessments.DatedScore(84, START));
-        verify(safety, never()).afterTraitAnxiety(user, 21);
+        verify(safety, never()).afterTraitAnxiety(eq(user), any(), eq(21));
         verify(analytics, times(1)).track(eq(user), eq("measure_completed"), any());
 
         // A late automatic save must not bring the finished questionnaire back.
         assertThat(body(save("sticsa_trait", Map.of("q1", 1))).at("/answered").asInt()).isEqualTo(21);
         assertThat(rows("questionnaire_draft")).isZero();
+        // Tried again a day later, because the first reply never arrived.
         now = START.plus(Duration.ofDays(1));
-        assertThat(body(complete("sticsa_trait", high)).at("/safety").isNull()).as("no longer a retry").isTrue();
+        assertThat(text(complete("sticsa_trait", high))).isEqualTo(first);
     }
 
     @Test
     void aNoThatBecomesAYesAfterGoingBackIsNotMissed() {
         assertThat(body(complete("safety_question", Map.of("q1", 0))).at("/safety").isNull()).isTrue();
-        verify(safety, never()).safetyQuestionAnsweredYes(any());
+        verify(safety, never()).safetyQuestionAnsweredYes(any(), any());
 
         assertThat(body(complete("safety_question", Map.of("q1", 1))).at("/safety/trigger").asString()).isEqualTo("s1");
-        verify(safety).safetyQuestionAnsweredYes(user);
+        verify(safety).safetyQuestionAnsweredYes(user, "safety_question:1");
     }
 
     @Test
@@ -307,7 +308,7 @@ class AssessmentApiTest {
         assertThat(body(get("/due")).at("/occasion").isNull()).isTrue();
 
         now = START.plus(Duration.ofDays(28));
-        when(safety.afterPerceivedStress(user, List.of(24, 16))).thenReturn(Optional.of(S3));
+        when(safety.afterPerceivedStress(eq(user), any(), eq(List.of(24, 16)))).thenReturn(Optional.of(S3));
         assertThat(body(get("/due")).at("/occasion").asString()).isEqualTo("week_4");
         assertThat(body(complete("pss10", highest("pss10"))).at("/safety/trigger").asString()).isEqualTo("s3");
         for (String id : List.of("active_days", "fitness", "loneliness", "sticsa_state")) {

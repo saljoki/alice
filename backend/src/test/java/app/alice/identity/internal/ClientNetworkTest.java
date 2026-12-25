@@ -17,4 +17,9 @@ class ClientNetworkTest {
         assertThat(ClientNetwork.of("2001:db8:1:2::1")).isEqualTo(ClientNetwork.of("2001:db8:1:2:ffff:ffff:ffff:ffff"));
         assertThat(ClientNetwork.of("2001:db8:1:2::1")).isNotEqualTo(ClientNetwork.of("2001:db8:1:3::1"));
     }
+
+    @Test
+    void whatIsNoAddressSharesOneLimit() {
+        assertThat(ClientNetwork.of("not an address")).isEqualTo(ClientNetwork.of("203.0.113.7:4711"));
+    }
 }

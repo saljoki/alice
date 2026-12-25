@@ -35,7 +35,8 @@ class SafetyPersonalData implements PersonalData {
     public Object export(UUID userId) {
         return events.all(userId).stream()
                 .map(event -> new Exported(event.trigger(), values.file().explanations().get(event.trigger()),
-                        event.occurredAt(), event.openedFrom(), event.inputs(), event.releaseId()))
+                        event.occurredAt(), event.recordedAt(), event.shown(), event.openedFrom(), event.inputs(),
+                        event.releaseId()))
                 .toList();
     }
 
@@ -45,7 +46,7 @@ class SafetyPersonalData implements PersonalData {
     }
 
     /** @param basedOn the numbers the rule looked at, already JSON */
-    record Exported(Trigger trigger, String explanation, Instant occurredAt, @Nullable String openedFrom,
-            @JsonRawValue @Nullable String basedOn, String releaseId) {
+    record Exported(Trigger trigger, String explanation, Instant occurredAt, Instant recordedAt, String shown,
+            @Nullable String openedFrom, @JsonRawValue @Nullable String basedOn, String releaseId) {
     }
 }

@@ -23,7 +23,8 @@ record AssessmentSettings(String status, int resumeWithinHours, int daysBetweenO
         CALM_PROGRAMME, ADD_ONS, FULL_PROFILE
     }
 
-    record Entry(String id, @Nullable List<Offer> offeredWith, @Nullable Integer askAgainAfterDays) {
+    /** @param once skipped when the user answered it on an earlier occasion */
+    record Entry(String id, @Nullable List<Offer> offeredWith, @Nullable Integer askAgainAfterDays, @Nullable Boolean once) {
 
         boolean isAsked(Release.Offered offered) {
             return offeredWith == null || offeredWith.stream().anyMatch(offer -> switch (offer) {

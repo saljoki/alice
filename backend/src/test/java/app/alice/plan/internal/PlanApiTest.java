@@ -2,6 +2,8 @@ package app.alice.plan.internal;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationEventPublisher;
@@ -332,6 +335,21 @@ class PlanApiTest {
     }
 
     @Test
+    void allFinishedActivitiesAreCountedForGoodRepeatsIncluded() {
+        accept(CALM);
+        assertThat(week().get("doneEver").asInt()).isZero();
+        String slot = slotId(week(), 0);
+        complete(slot, UUID.randomUUID(), true);
+        complete(slot, UUID.randomUUID(), false);
+        complete(slot, UUID.randomUUID(), false);
+
+        now = Instant.parse("2026-01-12T09:00:00Z");
+
+        assertThat(week().get("done").asInt()).isZero();
+        assertThat(week().get("doneEver").asInt()).isEqualTo(2);
+    }
+
+    @Test
     void repeatingACompletionStillWorksWhenTheSlotHasGone() {
         accept(CALM);
         String slot = slotId(week(), 0);
@@ -486,6 +504,17 @@ class PlanApiTest {
         assertThat(count("sos_use")).isEqualTo(1);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"-1000000000-01-01T00:00:00Z", "0000-01-01T00:00:00Z", "1969-12-31T23:59:59Z", "+1000000000-12-31T23:59:59Z"})
+    void anSosUseWithAnImpossibleTimeCountsAsNow(String usedAt) {
+        String use = sosUse(UUID.randomUUID(), "SOS-02", "8", "3").replace("2026-01-05T09:00:00Z", usedAt);
+
+        assertThat(post("/api/sos/uses", use)).hasStatus(204);
+
+        assertThat(jdbc.sql("SELECT used_at FROM sos_use WHERE user_id = ?").param(Uuids.toBytes(user))
+                .query(LocalDateTime.class).single()).isAfter(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(5));
+    }
+
     @Test
     void everythingAboutAUserCanBeExportedAndDeleted() {
         accept(CALM);
@@ -498,6 +527,8 @@ class PlanApiTest {
         JsonNode export = json.readTree(json.writeValueAsString(personalData.export(user)));
         assertThat(export.get("weeklyPlan")).hasSize(3);
         assertThat(export.get("activitiesDone").get(0).get("activity").asString()).isEqualTo("Breathing meditation");
+        assertThat(export.get("activitiesDone").get(0).get("date").asString()).isEqualTo("2026-01-05");
+        assertThat(export.get("weeklyPlan").get(0).get("weekEnd").asString()).isEqualTo("2026-01-11");
         assertThat(export.get("sosExercises").get(0).get("ratingBefore").asInt()).isEqualTo(8);
 
         personalData.delete(user);

@@ -81,11 +81,12 @@ class CheckinRepository {
 
     List<Stored> all(UUID userId) {
         return jdbc.sql("""
-                SELECT checkin_date, stress, mood, recorded_at FROM checkin WHERE user_id = ? ORDER BY checkin_date
+                SELECT checkin_date, stress, mood, recorded_at, saved_at FROM checkin WHERE user_id = ? ORDER BY checkin_date
                 """)
                 .param(Uuids.toBytes(userId))
                 .query((row, number) -> new Stored(row.getObject("checkin_date", LocalDate.class), row.getInt("stress"),
-                        row.getInt("mood"), row.getObject("recorded_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)))
+                        row.getInt("mood"), row.getObject("recorded_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                        row.getObject("saved_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)))
                 .list();
     }
 
@@ -123,7 +124,7 @@ class CheckinRepository {
         return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
-    record Stored(LocalDate date, int stress, int mood, Instant recordedAt) {
+    record Stored(LocalDate date, int stress, int mood, Instant recordedAt, Instant savedAt) {
     }
 
     record Week(LocalDate weekStart, int checkins, BigDecimal averageStress, BigDecimal averageMood) {

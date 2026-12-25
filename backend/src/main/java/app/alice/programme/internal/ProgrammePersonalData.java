@@ -1,5 +1,6 @@
 package app.alice.programme.internal;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,11 +35,12 @@ class ProgrammePersonalData implements PersonalData {
     @Transactional(readOnly = true)
     public Object export(UUID userId) {
         return Map.of("programmes", rows(userId, """
-                        SELECT programme_id AS programme, status, left_plan AS changedToAnotherPlan, pace,
-                            sessions_per_week AS sessionsPerWeek, started_on AS startedOn, ended_at AS endedAtUtc
+                        SELECT programme_id AS programme, kind, status, left_plan AS changedToAnotherPlan, pace,
+                            sessions_per_week AS sessionsPerWeek, started_on AS startedOn,
+                            started_at AS startedAtUtc, ended_at AS endedAtUtc, release_id AS rulesVersion
                         FROM programme_enrolment WHERE user_id = ? ORDER BY started_at"""),
                 "completedSessions", rows(userId, """
-                        SELECT session_id AS session, activity_id AS chosenActivity, duration_seconds AS durationSeconds,
+                        SELECT session_id AS session, title, activity_id AS chosenActivity, duration_seconds AS durationSeconds,
                             rating, area_rating AS lifeAreaRating, completed_on AS completedOn, completed_at AS completedAtUtc
                         FROM programme_completion WHERE user_id = ? ORDER BY completed_at"""),
                 "declinedAddOns", rows(userId,
@@ -54,6 +56,9 @@ class ProgrammePersonalData implements PersonalData {
     }
 
     private List<Map<String, Object>> rows(UUID userId, String sql) {
-        return db.sql(sql).param(Uuids.toBytes(userId)).query().listOfRows();
+        List<Map<String, Object>> rows = db.sql(sql).param(Uuids.toBytes(userId)).query().listOfRows();
+        // Otherwise JSON would turn a day into midnight UTC.
+        rows.forEach(row -> row.replaceAll((column, value) -> value instanceof Date day ? day.toLocalDate() : value));
+        return rows;
     }
 }

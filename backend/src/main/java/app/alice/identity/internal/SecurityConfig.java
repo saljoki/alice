@@ -9,6 +9,8 @@ import app.alice.identity.AccountAccess.Lock;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,11 +19,14 @@ import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -37,14 +42,29 @@ class SecurityConfig {
     private static final String PERMISSIONS_POLICY =
             "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()";
 
+    /** Shared caches may keep these answers and give them to anyone, so they never set a cookie. */
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    SecurityFilterChain cacheable(HttpSecurity http) throws Exception {
+        return http
+                .securityMatcher("/assets/**", "/api/safety/resources")
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .headers(SecurityConfig::headers)
+                .build();
+    }
+
     @Bean
     SecurityFilterChain api(HttpSecurity http, Sessions sessions, IdentityValues values, AccountAccess access,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) throws Exception {
+        // Without this, Spring takes every request for a new sign-in and replaces the CSRF token. A request that is
+        // already on its way with the former one would then be refused.
+        SecurityContextRepository contexts = new RequestAttributeSecurityContextRepository();
         return http
+                .securityContext(context -> context.securityContextRepository(contexts))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/actuator/**", "/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/account").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/safety/resources").permitAll()
                         // What a locked account can still do (D-33). Without /api/me the app couldn't tell it is locked.
                         .requestMatchers("/api/consents").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/me", "/api/privacy/export").authenticated()
@@ -53,19 +73,22 @@ class SecurityConfig {
                         .anyRequest().permitAll())
                 .csrf(csrf -> csrf.spa())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(new SessionFilter(sessions, values.session().fresh()), AnonymousAuthenticationFilter.class)
+                .addFilterBefore(new SessionFilter(sessions, values.session().fresh(), contexts), AnonymousAuthenticationFilter.class)
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                         .accessDeniedHandler((request, response, denied) ->
                                 errors.resolveException(request, response, null, refusal(denied))))
-                .headers(headers -> headers
-                        .contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_SECURITY_POLICY))
-                        .referrerPolicy(policy -> policy.policy(ReferrerPolicy.NO_REFERRER))
-                        .permissionsPolicyHeader(policy -> policy.policy(PERMISSIONS_POLICY)))
+                .headers(SecurityConfig::headers)
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout.disable())
                 .build();
+    }
+
+    private static void headers(HeadersConfigurer<HttpSecurity> headers) {
+        headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_SECURITY_POLICY))
+                .referrerPolicy(policy -> policy.policy(ReferrerPolicy.NO_REFERRER))
+                .permissionsPolicyHeader(policy -> policy.policy(PERMISSIONS_POLICY));
     }
 
     private record Locked(Lock lock) implements AuthorizationResult {

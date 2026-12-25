@@ -24,6 +24,7 @@ CREATE TABLE programme_completion (
     completion_id    BINARY(16)  NOT NULL COMMENT 'Chosen by the client, so that a repeated request counts once',
     enrolment_id     BINARY(16)  NOT NULL,
     session_id       VARCHAR(20) NOT NULL,
+    title            VARCHAR(100) NOT NULL COMMENT 'As the user saw it. It can depend on their profile at the time',
     activity_id      VARCHAR(10) NULL COMMENT 'Only when the user could choose',
     duration_seconds INT         NOT NULL,
     rating           TINYINT     NULL COMMENT '1 to 5, how the user liked it',
@@ -31,7 +32,8 @@ CREATE TABLE programme_completion (
     completed_on     DATE        NOT NULL COMMENT 'Local day',
     completed_at     DATETIME(6) NOT NULL COMMENT 'UTC',
     PRIMARY KEY (user_id, completion_id),
-    KEY by_enrolment (user_id, enrolment_id, session_id)
+    KEY by_enrolment (user_id, enrolment_id, session_id),
+    KEY by_time (user_id, completed_at)
 );
 
 CREATE TABLE add_on_decline (

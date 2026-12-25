@@ -4,6 +4,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.stream.Stream;
 
 import app.alice.BackendTest;
 import app.alice.TestUsers;
@@ -154,13 +157,29 @@ class AnalyticsTest {
     }
 
     @Test
+    void theSameEventsInAnotherOrderAtTheSameMomentDoNotDeadlock() throws Exception {
+        for (int round = 0; round < 5; round++) {
+            List<String> batch = Stream.generate(() -> SOS_OPENED.formatted(UUID.randomUUID())).limit(20).toList();
+            Callable<Integer> forwards = () -> send(String.join(",", batch)).getResponse().getStatus();
+            Callable<Integer> backwards = () -> send(String.join(",", batch.reversed())).getResponse().getStatus();
+            try (var threads = Executors.newFixedThreadPool(4)) {
+                for (var answer : threads.invokeAll(List.of(forwards, backwards, forwards, backwards))) {
+                    assertThat(answer.get()).isEqualTo(204);
+                }
+            }
+        }
+        assertThat(events.all(user)).hasSize(100);
+    }
+
+    @Test
     void exportsAndDeletesOnlyThisUser() {
         UUID other = TestUsers.create(jdbc);
         analytics.track(user, "activity_rated", Map.of("activity_id", "CAL-01", "rating", 4));
         analytics.track(other, "checkin_completed", Map.of());
 
         assertThat((List<?>) personalData.export(user)).singleElement()
-                .isEqualTo(new AnalyticsEvents.Stored("activity_rated", clock.instant(), Map.of("activity_id", "CAL-01", "rating", 4)));
+                .isEqualTo(new AnalyticsEvents.Stored("activity_rated", clock.instant(), clock.instant(),
+                        Map.of("activity_id", "CAL-01", "rating", 4)));
         personalData.delete(user);
         personalData.delete(user);
 

@@ -41,10 +41,11 @@ class AnalyticsEvents {
     }
 
     List<Stored> all(UUID userId) {
-        return jdbc.sql("SELECT name, occurred_at, properties FROM analytics_event WHERE user_id = ? ORDER BY occurred_at, id")
+        return jdbc.sql("SELECT name, occurred_at, received_at, properties FROM analytics_event WHERE user_id = ? ORDER BY occurred_at, id")
                 .param(Uuids.toBytes(userId))
                 .query((row, number) -> new Stored(row.getString("name"),
                         row.getObject("occurred_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                        row.getObject("received_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
                         json.readValue(row.getString("properties"), PROPERTIES)))
                 .list();
     }
@@ -68,6 +69,6 @@ class AnalyticsEvents {
         return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
-    record Stored(String name, Instant occurredAt, Map<String, Object> properties) {
+    record Stored(String name, Instant occurredAt, Instant receivedAt, Map<String, Object> properties) {
     }
 }

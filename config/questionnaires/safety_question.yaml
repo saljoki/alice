@@ -9,12 +9,12 @@ instruction: >-
 recall: The past two weeks
 evidence: []
 licence: >-
-  Alice's own question. Draft wording from the specification.
+  Alice’s own question. Draft wording from the specification.
 
 scale:
   type: yes_no
 
 items:
-  - {id: q1, number: 1, topic: Safety, text: "In the past two weeks, have you had thoughts of harming yourself, or that you'd be better off not here?"}
+  - {id: q1, number: 1, topic: Safety, text: "In the past two weeks, have you had thoughts of harming yourself, or that you’d be better off not here?"}
 
 scores: []

@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +17,7 @@ import java.util.UUID;
 import app.alice.allocation.Allocation.Pace;
 import app.alice.assessment.Assessments.DatedScore;
 import app.alice.common.Uuids;
+import app.alice.plan.SessionsElsewhere.Place;
 import app.alice.programme.internal.Programme.Kind;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -85,16 +87,40 @@ class EnrolmentStore {
                 .params(Uuids.toBytes(userId), Uuids.toBytes(completionId)).query(Integer.class).single() > 0;
     }
 
-    void complete(Enrolment enrolment, UUID completionId, String sessionId, @Nullable String activityId, int durationSeconds,
-            @Nullable Integer rating, @Nullable Integer areaRating, LocalDate day, Instant at) {
+    void complete(Enrolment enrolment, UUID completionId, String sessionId, String title, @Nullable String activityId,
+            int durationSeconds, @Nullable Integer rating, @Nullable Integer areaRating, LocalDate day, Instant at) {
         db.sql("""
-                INSERT INTO programme_completion (user_id, completion_id, enrolment_id, session_id, activity_id,
+                INSERT INTO programme_completion (user_id, completion_id, enrolment_id, session_id, title, activity_id,
                     duration_seconds, rating, area_rating, completed_on, completed_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE completion_id = completion_id""")
                 .params(Uuids.toBytes(enrolment.userId()), Uuids.toBytes(completionId), Uuids.toBytes(enrolment.id()),
-                        sessionId, activityId, durationSeconds, rating, areaRating, day, utc(at))
+                        sessionId, title, activityId, durationSeconds, rating, areaRating, day, utc(at))
                 .update();
+    }
+
+    record Completed(UUID id, String sessionId, String title, @Nullable String activityId, int durationSeconds,
+            @Nullable Integer rating, LocalDate on, Instant at) {
+    }
+
+    /** Newest first. With {@code before}, only what comes before that moment and ID. */
+    List<Completed> completed(UUID userId, @Nullable Place before, int limit) {
+        LocalDateTime at = before == null ? null : utc(before.at());
+        return db.sql("""
+                SELECT * FROM programme_completion
+                WHERE user_id = ? AND (? IS NULL OR (completed_at, completion_id) < (?, ?))
+                ORDER BY completed_at DESC, completion_id DESC LIMIT ?""")
+                .params(Arrays.asList(Uuids.toBytes(userId), at, at, before == null ? null : Uuids.toBytes(before.id()), limit))
+                .query((row, number) -> new Completed(Uuids.read(row, "completion_id"), row.getString("session_id"),
+                        row.getString("title"), row.getString("activity_id"), row.getInt("duration_seconds"),
+                        row.getObject("rating", Integer.class), row.getObject("completed_on", LocalDate.class),
+                        instant(row, "completed_at"))).list();
+    }
+
+    Optional<Instant> completedAt(UUID userId, UUID completionId) {
+        return db.sql("SELECT completed_at FROM programme_completion WHERE user_id = ? AND completion_id = ?")
+                .params(Uuids.toBytes(userId), Uuids.toBytes(completionId))
+                .query((row, number) -> instant(row, "completed_at")).optional();
     }
 
     /** The day on which each session was first done. */

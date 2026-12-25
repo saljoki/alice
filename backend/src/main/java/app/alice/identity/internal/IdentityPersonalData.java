@@ -16,7 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class IdentityPersonalData implements PersonalData {
 
-    record Export(@Nullable String email, @Nullable Instant signedUpAt, List<ConsentLedger.Entry> consentDecisions,
+    record Export(@Nullable String email, @Nullable String newEmailToConfirm, @Nullable Instant signedUpAt,
+            @Nullable Instant lastActiveAt, List<ConsentLedger.Entry> consentDecisions,
             List<OpenSession> openSessions) {
     }
 
@@ -48,10 +49,16 @@ class IdentityPersonalData implements PersonalData {
     @Override
     public Object export(UUID userId) {
         var found = identities.find(userId);
-        return new Export(found.map(known -> known.email().value()).orElse(null),
-                found.map(Identities.Identity::createdAt).orElse(null), ledger.history(userId),
+        return new Export(found.map(known -> known.email().value()).orElse(null), newEmailToConfirm(userId),
+                found.map(Identities.Identity::createdAt).orElse(null),
+                found.map(Identities.Identity::lastActiveAt).orElse(null), ledger.history(userId),
                 sessions.of(userId).stream()
                         .map(session -> new OpenSession(session.authenticatedAt(), session.lastUsedAt())).toList());
+    }
+
+    private @Nullable String newEmailToConfirm(UUID userId) {
+        return identity.sql("SELECT email FROM one_time_code WHERE purpose = 'EMAIL_CHANGE' AND holder = ?")
+                .param(userId.toString()).query(String.class).optional().orElse(null);
     }
 
     /** Keeps the consent records, as proof (D-63). Rate limits hold nothing readable and are purged within days. */

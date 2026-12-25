@@ -36,7 +36,7 @@ It doesn't start without the [database settings](#databases) and these:
 
 | Setting | What it is |
 |---|---|
-| `SPRING_MAIL_HOST` (and `_PORT`, `_USERNAME`, `_PASSWORD`) | The SMTP server of the email provider (D-25) |
+| `SPRING_MAIL_HOST` (and `_PORT`, `_USERNAME`, `_PASSWORD`) | The SMTP server of the email provider (D-25). It must offer STARTTLS, which is port 587 at most providers. For port 465, also set `SPRING_MAIL_SSL_ENABLED=true` |
 | `ALICE_IDENTITY_MAILFROM` | The sender's address |
 | `ALICE_IDENTITY_SECRET` | At least 32 random characters. Changing it only cancels the codes sent in the last 10 minutes and restarts the rate limits |
 | `ALICE_QUESTIONNAIRETEXTS` | Path of the private file with the licensed questionnaire wording (D-72), see [`config/questionnaires`](../config/questionnaires/README.md) |

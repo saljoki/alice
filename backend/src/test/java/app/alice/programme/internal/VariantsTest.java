@@ -125,6 +125,22 @@ class VariantsTest {
     }
 
     @Test
+    void movementIsShortForSomeoneWithLittleTime() {
+        assertThat(versions(prepare("CP-W4-S4", PLAIN.withMinutes(15)))).containsExactly("standing");
+        assertThat(versions(prepare("CP-W7-S5", PLAIN.withMinutes(15).withChairMovement()))).containsExactly("chair");
+        assertThat(versions(prepare("CP-W7-S5", PLAIN.withMinutes(30)))).containsExactly("standing-longer");
+    }
+
+    @Test
+    void onlyWeekEightIsLightlyGuided() {
+        assertThat(versions(prepare("CP-W5-S4", PLAIN))).containsExactly("longer");
+        for (Profiles person : List.of(PLAIN, PLAIN.withImagery())) {
+            assertThat(prepare("CP-W7-S2", person).choices()).extracting(choice -> choice.version().id())
+                    .doesNotContain("light");
+        }
+    }
+
+    @Test
     void higherTraitAnxietyGivesShorterEyesOpenVersions() {
         Profiles anxious = PLAIN.withShorterMeditations();
         for (String session : List.of("CP-W1-S2", "CP-W2-S2", "CP-W3-S2", "CP-W4-S2", "CP-W6-S3", "CP-W8-S2")) {

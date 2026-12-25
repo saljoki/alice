@@ -8,7 +8,7 @@ instruction: >-
 recall: At the moment
 evidence: []
 licence: >-
-  Alice's own question. Wording to be confirmed (L-2).
+  Alice’s own question. Wording to be confirmed (L-2).
 
 scale:
   type: slider

@@ -205,7 +205,7 @@ class CheckinTest {
         service.save(other, new Checkin(TODAY, 1, 1), NINE);
 
         assertThat(personalData.export(user)).isEqualTo(new CheckinPersonalData.Exported(
-                List.of(new CheckinRepository.Stored(TODAY, 4, 7, NINE)), List.of()));
+                List.of(new CheckinRepository.Stored(TODAY, 4, 7, NINE, NINE)), List.of()));
         personalData.delete(user);
         personalData.delete(user);
 

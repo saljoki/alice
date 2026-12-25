@@ -4,8 +4,7 @@ version: "1"
 status: draft
 title: Your active days
 instruction: >-
-  Count the days with 30 minutes or more of activity that made you breathe faster. Leave out your job and
-  housework.
+  Choose how many of these days you were active on.
 recall: The past 7 days
 evidence: [E07]
 licence: >-

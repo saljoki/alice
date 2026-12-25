@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import app.alice.BackendTest;
@@ -73,6 +74,8 @@ class ProgrammeApiTest {
     private PlatformTransactionManager transactions;
     @Autowired
     private ProgrammePersonalData data;
+    @Autowired
+    private ProgrammeFiles files;
 
     private UUID user;
 
@@ -433,6 +436,26 @@ class ProgrammeApiTest {
     }
 
     @Test
+    void aNewTimeCommitmentReachesTheProgrammeAndTheAddOn() {
+        choose(PLAIN);
+        rate(ScoreKey.LIFE_WORK, 9);
+        post("/api/programmes/add-ons/work/start", "").is(200);
+        doSession("AO-J-W1-S1");
+        choose(PLAIN.withPace(Pace.GENTLER, 3));
+
+        Answer now = get("/api/programmes");
+        assertThat(now.<Integer>at("$.calm.sessionsPerWeek")).isEqualTo(3);
+        assertThat(now.text("$.addOn.pace")).isEqualTo("gentler");
+        assertThat(now.<Integer>at("$.addOn.sessionsPerWeek")).isEqualTo(1);
+        assertThat(now.<List<?>>at("$.addOn.weeks")).hasSize(8);
+        assertThat(now.text("$.addOn.weeks[0].sessions[0].state")).isEqualTo("done");
+
+        put("/api/programmes/add-on", "{'sessionsPerWeek': 2}").is(200);
+        choose(PLAIN.withPace(Pace.GENTLER, 3));  // for example other focus areas
+        assertThat(get("/api/programmes").<Integer>at("$.addOn.sessionsPerWeek")).as("their own choice").isEqualTo(2);
+    }
+
+    @Test
     void anAddOnThatHelpedIsNotOfferedAgain() {
         choose(PLAIN);
         rate(ScoreKey.LIFE_UNCERTAINTY, 9);
@@ -529,6 +552,51 @@ class ProgrammeApiTest {
     }
 
     // ---------- everything else ----------
+
+    @Test
+    void sessionsAreInTheHistoryBetweenTheActivitiesOfTheWeek() {
+        choose(PLAIN.withPace(Pace.STANDARD, 5));
+        doSession("CP-W1-S1");
+        rate(ScoreKey.LIFE_HEALTH, 9);
+        post("/api/programmes/add-ons/health/start", "").is(200);
+        NEIGHBOURS.clock.forwardDays(1);
+        doSession("CP-W1-S2");  // sounds, because of the add-on
+        NEIGHBOURS.clock.forwardDays(1);
+        UUID walk = UUID.randomUUID();
+        db.sql("""
+                INSERT INTO activity_session (user_id, id, slot_id, activity_id, stopped_early, duration_seconds, done_on, recorded_at)
+                VALUES (?, ?, ?, 'MOV-05', FALSE, 600, '2026-01-09', '2026-01-09 11:00:00')""")
+                .params(Uuids.toBytes(user), Uuids.toBytes(walk), Uuids.toBytes(UUID.randomUUID())).update();
+        doSession("CP-W1-S3");
+        put("/api/programmes/add-on", "{'status': 'paused'}").is(200);
+
+        assertThat(get("/api/history").is(200).<List<String>>at("$.items[*].activityName"))
+                .containsExactly("The breath as an anchor", "Just walk", "Resting with sounds 1", "Welcome: what mindfulness is");
+        Answer firstPage = get("/api/history?limit=2");
+        assertThat(firstPage.<List<String>>at("$.items[*].activityName")).containsExactly("The breath as an anchor", "Just walk");
+        assertThat(firstPage.<List<String>>at("$.items[0].pillars")).containsExactly("calm");
+        assertThat(firstPage.<Integer>at("$.items[0].minutes")).isEqualTo(10);
+        assertThat(firstPage.<Integer>at("$.items[0].rating")).isEqualTo(4);
+        assertThat(firstPage.text("$.items[0].completedOn")).isEqualTo("2026-01-09");
+        Answer secondPage = get("/api/history?limit=1&before=" + walk);
+        assertThat(secondPage.<List<String>>at("$.items[*].activityName")).containsExactly("Resting with sounds 1");
+        Answer thirdPage = get("/api/history?limit=5&before=" + secondPage.text("$.items[0].id"));
+        assertThat(thirdPage.<List<String>>at("$.items[*].activityName")).containsExactly("Welcome: what mindfulness is");
+
+        String someoneElses = thirdPage.text("$.items[0].id");
+        user = TestUsers.create(db);
+        get("/api/history?before=" + someoneElses).isProblem(404, "not_found");
+    }
+
+    @Test
+    void theClientMayReportTheStartOfEverySession() {
+        for (Programme programme : files.all()) {
+            String started = programme.weeks().stream().flatMap(week -> week.sessions().stream())
+                    .map(session -> "{'id': '%s', 'name': 'session_started', 'occurredAt': '%s', 'properties': {'session_id': '%s'}}"
+                            .formatted(UUID.randomUUID(), START, session.id())).collect(Collectors.joining(","));
+            assertThat(post("/api/events", "{'events': [" + started + "]}").status()).as(programme.id()).isEqualTo(204);
+        }
+    }
 
     @Test
     void nobodySeesOrChangesAnotherUsersProgramme() {

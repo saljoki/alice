@@ -8,8 +8,8 @@ import java.util.UUID;
  *
  * <p>The account and the identity are in two databases without a common transaction. So the caller first asks for the
  * reserved ID, then stores the account under it, then calls {@link #complete}. Whatever fails on the way, the same
- * request can be sent again. An account without an identity is unreachable, and the next sign-up with the same address
- * within the hour picks it up.
+ * request can be sent again. An account without an identity is unreachable. The next sign-up with the same address
+ * within the hour picks it up, and otherwise {@link #neverFinished} finds it.
  */
 public interface Signups {
 
@@ -21,4 +21,7 @@ public interface Signups {
 
     /** Stores the identity and the consents. Safe to repeat. Returns the value of the session cookie header. */
     String complete(String signupToken, List<Consents.Choice> consents);
+
+    /** Those of these accounts that have no identity, and that no sign-up can still pick up. */
+    List<UUID> neverFinished(List<UUID> userIds);
 }

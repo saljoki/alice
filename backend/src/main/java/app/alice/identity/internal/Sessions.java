@@ -72,11 +72,18 @@ class Sessions {
                 .list();
     }
 
-    void revoke(String token) {
+    /** Signs out. A sign-up token works for an hour, so it goes too, or it would sign the same person in again. */
+    @Transactional("identityTransactionManager")
+    public void revoke(String token) {
+        identity.sql("DELETE FROM pending_signup WHERE user_id = (SELECT user_id FROM user_session WHERE token_hash = ?)")
+                .param(Tokens.hash(token)).update();
         identity.sql("DELETE FROM user_session WHERE token_hash = ?").param(Tokens.hash(token)).update();
     }
 
-    void revokeAll(UUID userId) {
+    /** Also ends a sign-up token, as {@link #revoke} does. */
+    @Transactional("identityTransactionManager")
+    public void revokeAll(UUID userId) {
+        identity.sql("DELETE FROM pending_signup WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
         identity.sql("DELETE FROM user_session WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
     }
 }

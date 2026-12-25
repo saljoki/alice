@@ -69,9 +69,9 @@ class SosService {
         if (!config.sos().containsValue(use.exerciseId)) {
             throw ApiException.invalid("invalid_exercise", "Not an SOS exercise");
         }
-        // A device's clock can run ahead
+        // The use counts even if the device's clock is wrong, so a time that can't be right counts as now.
         Instant now = clock.instant();
-        Instant usedAt = use.usedAt.isAfter(now) ? now : use.usedAt;
+        Instant usedAt = use.usedAt.isAfter(now) || use.usedAt.isBefore(Instant.EPOCH) ? now : use.usedAt;
         try {
             jdbc.sql("""
                     INSERT INTO sos_use (user_id, id, exercise_id, duration_seconds, stress_before, stress_after, entry_screen, used_at)

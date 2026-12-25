@@ -333,15 +333,13 @@ class AllocationOfferTest {
     }
 
     @Test
-    void afterADeclineTheNextOfferWaitsTwentyEightDays() {
-        UUID offer = offerAfterOnboarding();
-        // Counted from the offer. Counted from this answer, the check on day 28 would always come too early.
-        afterDays(10);
-        assertThat(post("/api/allocation/offers/" + offer + "/decline", "")).hasStatusOk();
+    void weeksFourAndEightLeadToAnOfferHoweverLateTheLastOneWasDeclined() {
+        assertThat(post("/api/allocation/offers/" + offerAfterOnboarding() + "/decline", "")).hasStatusOk();
 
-        reassess(Occasion.WEEK_4, 17, LOW_ACTIVITY);
-        assertThat(store.openOffer(userId)).isEmpty();
-        reassess(Occasion.WEEK_8, 1, LOW_ACTIVITY);
+        // Week 4 answered three days late, so week 8 follows after 25 days.
+        reassess(Occasion.WEEK_4, 31, LOW_ACTIVITY);
+        assertThat(post("/api/allocation/offers/" + openOffer() + "/decline", "")).hasStatusOk();
+        reassess(Occasion.WEEK_8, 25, LOW_ACTIVITY);
         assertThat(store.openOffer(userId)).isPresent();
     }
 
@@ -372,13 +370,9 @@ class AllocationOfferTest {
         assertThat(store.all(userId)).hasSize(1);
     }
 
-    /** The release switch is off, so this puts the service together by hand with the switch on. */
     @Test
     void withTheCalmProgrammeOfferedItCanBeRecommendedChosenAndLeft() {
-        Release release = mock();
-        when(release.offered()).thenReturn(new Release.Offered(true, true, false));
-        AllocationService service = new AllocationService(store, rules, texts, fakes, accounts, fakes, release, Person.FILES,
-                fakes, events, clock);
+        AllocationService service = serviceThatOffersTheProgrammes();
         fakes.people.put(userId, Person.suitedToCalm().with(STICSA_TRAIT, 40).with(LIFE_MONEY, 8));
 
         AllocationService.Offer offer = transactions.execute(transaction -> {
@@ -394,11 +388,9 @@ class AllocationOfferTest {
         assertThat(service.change(userId, null, null, Pace.STANDARD).sessionsPerWeek()).isEqualTo(5);
 
         // Perceived stress moves by less than five points, then by more (R12).
-        fakes.people.put(userId, Person.suitedToCalm().with(PSS10, 26));
-        transactions.executeWithoutResult(transaction -> service.decide(new SetCompleted(userId, Occasion.MONTHLY)));
+        decide(service, Occasion.MONTHLY, Person.suitedToCalm().with(PSS10, 26));
         assertThat(store.all(userId)).hasSize(1);
-        fakes.people.put(userId, Person.suitedToCalm().with(PSS10, 25));
-        transactions.executeWithoutResult(transaction -> service.decide(new SetCompleted(userId, Occasion.MONTHLY)));
+        decide(service, Occasion.MONTHLY, Person.suitedToCalm().with(PSS10, 25));
         assertThat(store.openOffer(userId).orElseThrow().result().recommended().plan()).isEqualTo(Plan.FLEXIBLE);
         assertThat(service.current(userId).orElseThrow().plan()).isEqualTo(Plan.CALM);
     }
@@ -439,6 +431,44 @@ class AllocationOfferTest {
     }
 
     @Test
+    void thePaceFollowsTheTimeCommitmentAndTheOtherModulesHearOfIt() {
+        accept(offerAfterOnboarding());
+        assertThat(changeTime(LOW_ACTIVITY.withTime(3, 30)).pace()).isEqualTo(Pace.GENTLER);
+        assertThat(get("/api/allocation")).bodyJson().extractingPath("$.current.pace").isEqualTo("gentler");
+
+        // The new focus is chosen at the pace of today, not at that of the first offer.
+        assertThat(put("/api/allocation/current", "{\"focusAreas\": [\"calm\"]}")).hasStatusOk();
+        assertThat(allocations.current(userId).orElseThrow().pace()).isEqualTo(Pace.GENTLER);
+        assertThat(changeTime(LOW_ACTIVITY.withTime(4, 30)).pace()).isEqualTo(Pace.STANDARD);
+    }
+
+    @Test
+    void moreDaysDoNotEndTheGentlerPaceOfSomeoneItSuits() {
+        fakes.people.put(userId, LOW_ACTIVITY.with(STICSA_TRAIT, 40).withTime(3, 30));
+        accept(offerAfterOnboarding());
+        assertThat(changeTime(LOW_ACTIVITY.with(STICSA_TRAIT, 40).withTime(6, 30)).pace()).isEqualTo(Pace.GENTLER);
+    }
+
+    @Test
+    void anOfferAnsweredAfterTheTimeHasChangedHasTheRightPace() {
+        UUID offer = offerAfterOnboarding();
+        transactions.executeWithoutResult(transaction -> {
+            fakes.people.put(userId, LOW_ACTIVITY.withTime(2, 30));
+            events.publishEvent(new Accounts.TimeCommitmentChanged(userId));
+        });
+        assertThat(fakes.planChangesOf(userId)).as("no plan yet").isEmpty();
+        accept(offer);
+        assertThat(allocations.current(userId).orElseThrow().pace()).isEqualTo(Pace.GENTLER);
+    }
+
+    /** What the account module does when the user saves another time in the settings. */
+    private Allocation changeTime(Person person) {
+        fakes.people.put(userId, person);
+        transactions.executeWithoutResult(transaction -> events.publishEvent(new Accounts.TimeCommitmentChanged(userId)));
+        return fakes.planChangesOf(userId).getLast().allocation();
+    }
+
+    @Test
     void highDailyStressIsReadAfresh() {
         accept(offerAfterOnboarding());
         LocalDate today = fakes.today(userId);
@@ -461,16 +491,17 @@ class AllocationOfferTest {
     }
 
     @Test
-    void daysAreCountedInTheUsersTimeZone() {
+    void theWaitAfterADeclineIsCountedInTheUsersTimeZone() {
         clock.set(Instant.parse("2026-06-01T23:30:00Z")); // 2 June in London
         assertThat(post("/api/allocation/offers/" + offerAfterOnboarding() + "/decline", "")).bodyJson()
                 .extractingPath("$.current.since").isEqualTo("2026-06-02");
 
+        AllocationService service = serviceThatOffersTheProgrammes();
         clock.set(Instant.parse("2026-06-29T22:59:00Z")); // 27 days later there, although 28 in UTC
-        complete(Occasion.WEEK_4);
+        decide(service, Occasion.MONTHLY, LOW_ACTIVITY.with(PSS10, 20));
         assertThat(store.openOffer(userId)).isEmpty();
         clock.set(Instant.parse("2026-06-29T23:00:00Z"));
-        complete(Occasion.WEEK_8);
+        decide(service, Occasion.MONTHLY, LOW_ACTIVITY.with(PSS10, 10));
         assertThat(store.openOffer(userId)).isPresent();
     }
 
@@ -514,6 +545,18 @@ class AllocationOfferTest {
     private Void complete(Occasion occasion) {
         transactions.executeWithoutResult(transaction -> events.publishEvent(new SetCompleted(userId, occasion)));
         return null;
+    }
+
+    /** The release switch is off, so this puts the service together by hand with the switch on. */
+    private AllocationService serviceThatOffersTheProgrammes() {
+        Release release = mock();
+        when(release.offered()).thenReturn(new Release.Offered(true, true, false));
+        return new AllocationService(store, rules, texts, fakes, accounts, fakes, release, Person.FILES, fakes, events, clock);
+    }
+
+    private void decide(AllocationService service, Occasion occasion, Person person) {
+        fakes.people.put(userId, person);
+        transactions.executeWithoutResult(transaction -> service.decide(new SetCompleted(userId, occasion)));
     }
 
     private void reassess(Occasion occasion, int daysLater, Person person) {
