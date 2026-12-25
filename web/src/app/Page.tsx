@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import { hasStartedAgain } from './serviceWorker.ts'
 
-let firstScreen = true
+let firstScreen = !hasStartedAgain()
 
 type Props = {
   /** The heading and the name of the browser tab. */

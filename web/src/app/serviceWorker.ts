@@ -7,6 +7,15 @@ export function registerServiceWorker(): void {
   })
 }
 
+const startedAgain = 'alice.started-again'
+
+/** Whether this page is such a new start. For the user it is a change of screen, not a first visit. Says so once. */
+export function hasStartedAgain(): boolean {
+  const yes = sessionStorage.getItem(startedAgain) !== null
+  sessionStorage.removeItem(startedAgain)
+  return yes
+}
+
 /**
  * A new release removes the files of the one before. A page that has been open since then can't load its later screens
  * any more, so it starts again with the new files, on the screen that was asked for. At most once a minute, and only
@@ -21,6 +30,7 @@ export async function startAgainAfterRelease(isWanted: () => boolean): Promise<b
   )
   if (!answers || !isWanted()) return false
   sessionStorage.setItem(last, String(Date.now()))
+  sessionStorage.setItem(startedAgain, 'yes')
   window.location.reload()
   return true
 }

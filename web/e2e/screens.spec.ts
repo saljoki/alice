@@ -124,6 +124,14 @@ test('a screen that can’t be loaded leaves the rest of the app working (D-39)'
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
 })
 
+test('when files of an older release are gone, the app starts again on the screen that was asked for', async ({ page }) => {
+  await open(page, 'home')
+  await page.route(settingsFile, (route) => route.fulfill({ status: 404 }), { times: 1 })
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
+  expect(await page.evaluate(() => performance.getEntriesByType('navigation').map((entry) => (entry as PerformanceNavigationTiming).type))).toEqual(['reload'])
+})
+
 test('a screen that fails to load interrupts nobody who has moved on', async ({ page }) => {
   await open(page, 'home')
   const held: Route[] = []
