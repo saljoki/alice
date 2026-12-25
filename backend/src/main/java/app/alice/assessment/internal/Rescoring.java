@@ -2,18 +2,17 @@ package app.alice.assessment.internal;
 
 import java.util.List;
 
+import app.alice.common.Job;
 import app.alice.config.ConfigFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Calculates stored scores again from the raw answers, after a scoring key was corrected. Safe to repeat. */
+/** Calculates the stored scores of the questionnaires in {@code alice.rescore} again, after a scoring key was corrected. */
 @Component
-class Rescoring implements ApplicationRunner {
+class Rescoring implements Job {
 
     private static final Logger log = LoggerFactory.getLogger(Rescoring.class);
 
@@ -33,8 +32,18 @@ class Rescoring implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments arguments) {
+    public String name() {
+        return "rescore";
+    }
+
+    @Override
+    public int run() {
+        if (requested.isEmpty()) {
+            log.error("alice.rescore must name at least one questionnaire");
+            return 1;
+        }
         requested.forEach(this::rescore);
+        return 0;
     }
 
     /** All or nothing: an answer that doesn't fit the present items stops it. */

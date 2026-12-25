@@ -19,10 +19,6 @@ public interface Consents {
     record Withdrawal(Type type, Instant at) {
     }
 
-    boolean given(UUID userId, Type type);
-
-    List<Choice> current(UUID userId);
-
     /** The withdrawals that lock the account, earliest first. */
     List<Withdrawal> withdrawals(UUID userId);
 

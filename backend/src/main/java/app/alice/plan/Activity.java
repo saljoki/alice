@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Set;
 
 import app.alice.allocation.Allocation;
-import org.jspecify.annotations.Nullable;
 
 /**
  * One activity from the catalogue.
@@ -48,10 +47,9 @@ public record Activity(String id, String name, String description, List<Pillar> 
      * @param steps       the script, as short paragraphs
      * @param prompts     questions for a journal activity
      * @param rhythm      phases of one breath for a breathing activity
-     * @param audio       file name of the recording, or null while there is none
      */
     public record Version(String id, int minutes, boolean eyesOpen, boolean imagery, boolean chair, List<String> steps,
-            List<String> prompts, List<Phase> rhythm, @Nullable String audio) {
+            List<String> prompts, List<Phase> rhythm) {
     }
 
     public record Phase(String label, double seconds) {

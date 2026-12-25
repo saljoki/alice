@@ -3,10 +3,7 @@ package app.alice.allocation.internal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,6 +19,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
+
+import static app.alice.common.Columns.code;
+import static app.alice.common.Columns.fromCode;
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
 
 @Repository
 class AllocationStore {
@@ -80,11 +82,11 @@ class AllocationStore {
                     INSERT INTO allocation (user_id, id, occasion, inputs, rules, result, release_id, decided_at,
                         offer_status, offer_reason)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
-                    .params(Uuids.toBytes(decision.userId()), Uuids.toBytes(decision.id()), name(decision.occasion()),
+                    .params(Uuids.toBytes(decision.userId()), Uuids.toBytes(decision.id()), code(decision.occasion()),
                             json.writeValueAsString(decision.inputs()), json.writeValueAsString(decision.rules()),
                             json.writeValueAsString(decision.result()), decision.releaseId(), utc(decision.decidedAt()),
-                            name(decision.offerStatus()),
-                            decision.offerReason() == null ? null : name(decision.offerReason()))
+                            code(decision.offerStatus()),
+                            decision.offerReason() == null ? null : code(decision.offerReason()))
                     .update();
             return true;
         } catch (DuplicateKeyException e) {
@@ -101,7 +103,7 @@ class AllocationStore {
     /** Does nothing if the offer is no longer open, so an answer is never overwritten. */
     void close(UUID userId, UUID id, OfferStatus status, Instant now) {
         jdbc.sql("UPDATE allocation SET offer_status = ?, closed_at = ? WHERE user_id = ? AND id = ? AND offer_status = 'open'")
-                .params(name(status), utc(now), Uuids.toBytes(userId), Uuids.toBytes(id)).update();
+                .params(code(status), utc(now), Uuids.toBytes(userId), Uuids.toBytes(id)).update();
     }
 
     Optional<Choice> choiceInForce(UUID userId) {
@@ -119,9 +121,9 @@ class AllocationStore {
                 INSERT INTO allocation_choice (user_id, allocation_id, made_by, plan, focus_areas, pace, days_per_week,
                     sessions_per_week, minutes_per_day, chosen_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
-                .params(Uuids.toBytes(choice.userId()), Uuids.toBytes(choice.allocationId()), name(choice.madeBy()),
-                        name(choice.plan().plan()), json.writeValueAsString(choice.plan().focusAreas()),
-                        name(choice.plan().pace()), choice.daysPerWeek(), choice.sessionsPerWeek(),
+                .params(Uuids.toBytes(choice.userId()), Uuids.toBytes(choice.allocationId()), code(choice.madeBy()),
+                        code(choice.plan().plan()), json.writeValueAsString(choice.plan().focusAreas()),
+                        code(choice.plan().pace()), choice.daysPerWeek(), choice.sessionsPerWeek(),
                         choice.minutesPerDay(), utc(choice.chosenAt()))
                 .update();
     }
@@ -133,13 +135,13 @@ class AllocationStore {
 
     private Stored stored(ResultSet row, int number) throws SQLException {
         String reason = row.getString("offer_reason");
-        return new Stored(Uuids.read(row, "user_id"), Uuids.read(row, "id"), value(Occasion.class, row.getString("occasion")),
+        return new Stored(Uuids.read(row, "user_id"), Uuids.read(row, "id"), fromCode(Occasion.class, row.getString("occasion")),
                 json.readValue(row.getString("inputs"), Inputs.class),
                 json.readValue(row.getString("rules"), new TypeReference<>() {
                 }),
                 json.readValue(row.getString("result"), Decision.Result.class), row.getString("release_id"),
-                instant(row, "decided_at"), value(OfferStatus.class, row.getString("offer_status")),
-                reason == null ? null : value(OfferReason.class, reason), instant(row, "shown_at"),
+                instant(row, "decided_at"), fromCode(OfferStatus.class, row.getString("offer_status")),
+                reason == null ? null : fromCode(OfferReason.class, reason), instant(row, "shown_at"),
                 instant(row, "closed_at"));
     }
 
@@ -147,27 +149,10 @@ class AllocationStore {
         List<FocusArea> focusAreas = json.readValue(row.getString("focus_areas"), new TypeReference<>() {
         });
         return new Choice(Uuids.read(row, "user_id"), Uuids.read(row, "allocation_id"),
-                value(MadeBy.class, row.getString("made_by")),
-                new PlanChoice(value(Plan.class, row.getString("plan")), focusAreas, value(Pace.class, row.getString("pace"))),
+                fromCode(MadeBy.class, row.getString("made_by")),
+                new PlanChoice(fromCode(Plan.class, row.getString("plan")), focusAreas, fromCode(Pace.class, row.getString("pace"))),
                 row.getInt("days_per_week"), row.getInt("sessions_per_week"), row.getInt("minutes_per_day"),
                 instant(row, "chosen_at"));
-    }
-
-    private static String name(Enum<?> value) {
-        return value.name().toLowerCase(Locale.ROOT);
-    }
-
-    private static <E extends Enum<E>> E value(Class<E> type, String name) {
-        return Enum.valueOf(type, name.toUpperCase(Locale.ROOT));
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-    }
-
-    private static @Nullable Instant instant(ResultSet row, String column) throws SQLException {
-        LocalDateTime time = row.getObject(column, LocalDateTime.class);
-        return time == null ? null : time.toInstant(ZoneOffset.UTC);
     }
 
     enum OfferStatus {

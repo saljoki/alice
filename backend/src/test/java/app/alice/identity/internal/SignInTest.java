@@ -197,12 +197,25 @@ class SignInTest {
         someoneElse.signUp(Browser.newAddress());
 
         assertThat(laptop.post("/api/auth/sign-out-everywhere", null)).hasStatus(HttpStatus.NO_CONTENT);
-        assertThat(laptop.post("/api/auth/sign-out-everywhere", null)).hasStatus(HttpStatus.NO_CONTENT);
 
         assertThat(phone.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(laptop.get("/api/me")).hasStatus(HttpStatus.UNAUTHORIZED);
         assertThat(phone.createAccount(signupToken)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(someoneElse.get("/api/me")).hasStatusOk();
+    }
+
+    /** Otherwise someone who lost a phone would believe that it is signed out. */
+    @Test
+    void signingOutEverywhereWithoutASessionSaysThatNothingHappened() {
+        String address = Browser.newAddress();
+        Browser phone = new Browser(mvc, mail);
+        phone.signUp(address);
+        Browser laptop = new Browser(mvc, mail);
+        laptop.verify(address, laptop.requestCode(address));
+        laptop.post("/api/auth/sign-out", null);
+
+        assertThat(laptop.post("/api/auth/sign-out-everywhere", null)).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(phone.get("/api/me")).hasStatusOk();
     }
 
     @Test

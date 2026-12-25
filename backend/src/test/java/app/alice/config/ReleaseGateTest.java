@@ -37,7 +37,6 @@ class ReleaseGateTest {
                 assertThat(context).getFailure().rootCause()
                         .hasMessageContaining("safety.yaml: status is draft")
                         .hasMessageContaining("retention.yaml: status is draft")
-                        .hasMessageContaining("alice.questionnaire-texts isn't set")
                         .hasMessageContaining("the wording of pss10 is missing"));
     }
 

@@ -18,6 +18,6 @@ class WordingCheck implements ReleaseCheck {
     @Override
     public List<String> blockers() {
         return service.asked().stream().filter(Questionnaire::draftWording)
-                .map(each -> "The exact wording of questionnaire " + each.id() + " is missing").toList();
+                .map(each -> "The exact wording of questionnaire " + each.id() + " is missing (alice.questionnaire-texts)").toList();
     }
 }

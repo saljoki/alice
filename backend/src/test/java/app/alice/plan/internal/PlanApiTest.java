@@ -363,6 +363,109 @@ class PlanApiTest {
     }
 
     @Test
+    void whatWasFinishedOfflineCountsOnItsOwnDayAndInItsOwnWeek() {
+        zone = ZoneId.of("Pacific/Auckland");
+        Instant arrival = Instant.now();
+        LocalDate day = arrival.atZone(zone).toLocalDate().minusDays(13);
+        now = day.atStartOfDay(zone).toInstant();
+        accept(CALM);
+        String slot = slotId(week(), 0);
+        now = arrival;
+        complete(slotId(week(), 1), UUID.randomUUID(), false);
+        UUID completion = UUID.randomUUID();
+        // Half past midnight there is still the day before in UTC
+        String finishedAt = day.atTime(0, 30).atZone(zone).toInstant().toString();
+
+        JsonNode week = body(completeAt(slot, completion, finishedAt));
+
+        assertThat(body(completeAt(slot, completion, finishedAt))).as("sent twice").isEqualTo(week);
+        assertThat(week.get("done").asInt()).as("this week has its own").isEqualTo(1);
+        assertThat(jdbc.sql("SELECT status FROM plan_slot WHERE id = ?").param(Uuids.toBytes(UUID.fromString(slot))).query(String.class).single())
+                .isEqualTo("DONE");
+        assertThat(body(get("/api/history")).get("items").valueStream().map(item -> item.get("completedOn").asString()))
+                .containsExactly(arrival.atZone(zone).toLocalDate().toString(), day.toString());
+    }
+
+    @Test
+    void aFinishedActivityArrivesAtMostAsLateAsACheckin() {
+        now = Instant.now();
+        accept(CALM);
+        String slot = slotId(week(), 0);
+        Instant earliest = now.atZone(zone).toLocalDate().minusDays(14).atStartOfDay(zone).toInstant();
+
+        for (String tooOld : List.of(earliest.minusMillis(1).toString(), "-1000000000-01-01T00:00:00Z")) {
+            assertCode(completeAt(slot, UUID.randomUUID(), tooOld), 422, "invalid_date");
+        }
+        assertThat(count("activity_session")).isZero();
+        assertThat(completeAt(slot, UUID.randomUUID(), earliest.toString())).hasStatusOk();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2126-01-01T00:00:00Z", "+1000000000-12-31T23:59:59Z"})
+    void nothingIsFinishedInTheFuture(String finishedAt) {
+        now = Instant.now();
+        accept(CALM);
+
+        assertThat(status(completeAt(slotId(week(), 0), UUID.randomUUID(), finishedAt), 0)).isEqualTo("done");
+
+        assertThat(body(get("/api/history")).get("items").get(0).get("completedOn").asString()).isEqualTo(accounts.today(user).toString());
+        assertThat(jdbc.sql("SELECT recorded_at FROM activity_session WHERE user_id = ?").param(Uuids.toBytes(user))
+                .query(LocalDateTime.class).single()).isBeforeOrEqualTo(LocalDateTime.now(ZoneOffset.UTC));
+    }
+
+    @Test
+    void whatWasDoneCountsEvenIfItWasSwappedMeanwhile() {
+        accept(CALM);
+        String slot = slotId(week(), 0);
+        UUID completion = UUID.randomUUID();
+        swap(slot, "CAL-07");
+
+        complete(slot, UUID.randomUUID(), "CAL-01", true);
+        assertThat(activity(week(), 0)).as("stopping early changes nothing").isEqualTo("CAL-07");
+        JsonNode week = body(complete(slot, completion, "CAL-01", false));
+
+        assertThat(activity(week, 0)).isEqualTo("CAL-01");
+        assertThat(week.get("slots").get(0).get("status").asString()).isEqualTo("done");
+        assertThat(body(complete(slot, completion, "CAL-01", false))).isEqualTo(week);
+        assertThat(history()).containsExactly("Breathing meditation, null");
+        verify(analytics).track(user, "activity_completed", Map.of("activity_id", "CAL-01", "duration_s", 540));
+        assertCode(complete(slot, UUID.randomUUID(), "CAL-12", false), 422, "invalid_activity");
+        assertCode(complete(slot, UUID.randomUUID(), "nothing", false), 422, "invalid_activity");
+    }
+
+    @Test
+    void whatWasDoneCountsInTheSlotThatHasItByNow() {
+        accept(CALM);
+        String first = slotId(week(), 0);
+        String second = slotId(week(), 1);
+        UUID completion = UUID.randomUUID();
+        swap(first, "CAL-07");
+        swap(second, "CAL-01");
+
+        JsonNode week = body(complete(first, completion, "CAL-01", false));
+
+        assertThat(activities(week)).startsWith("CAL-07", "CAL-01");
+        assertThat(week.get("slots").valueStream().map(slot -> slot.get("status").asString())).startsWith("planned", "done");
+        assertThat(body(complete(first, completion, "CAL-01", false))).isEqualTo(week);
+        assertThat(count("activity_session")).isEqualTo(1);
+    }
+
+    @Test
+    void twoWindowsCanBothFinishTheirActivityInOneSlot() {
+        accept(CALM);
+        String slot = slotId(week(), 0);
+        swap(slot, "CAL-07");
+        complete(slot, UUID.randomUUID(), "CAL-07", false);
+        post("/api/plan/slots/" + slot + "/rating", "{\"rating\": 2}");
+
+        JsonNode week = body(complete(slot, UUID.randomUUID(), "CAL-01", false));
+
+        assertThat(activity(week, 0)).isEqualTo("CAL-07");
+        assertThat(week.get("done").asInt()).isEqualTo(1);
+        assertThat(history()).as("a rating belongs to what was rated").containsExactly("Breathing meditation, null", "Noticing nature, 2");
+    }
+
+    @Test
     void onlyADoneActivityCanBeRated() {
         accept(CALM);
         String slot = slotId(week(), 0);
@@ -571,6 +674,26 @@ class PlanApiTest {
 
     private MvcTestResult complete(String slotId, UUID completionId, boolean stoppedEarly) {
         return post("/api/plan/slots/" + slotId + "/complete", completion(completionId, stoppedEarly));
+    }
+
+    private MvcTestResult complete(String slotId, UUID completionId, String activityId, boolean stoppedEarly) {
+        return post("/api/plan/slots/" + slotId + "/complete",
+                completion(completionId, stoppedEarly).replace("}", ", \"activityId\": \"" + activityId + "\"}"));
+    }
+
+    private MvcTestResult completeAt(String slotId, UUID completionId, String finishedAt) {
+        return post("/api/plan/slots/" + slotId + "/complete",
+                completion(completionId, false).replace("}", ", \"finishedAt\": \"" + finishedAt + "\"}"));
+    }
+
+    private void swap(String slotId, String activityId) {
+        assertThat(post("/api/plan/slots/" + slotId + "/swap", "{\"activityId\": \"" + activityId + "\"}")).hasStatusOk();
+    }
+
+    /** What was done and how it was rated, newest first. */
+    private List<String> history() {
+        return body(get("/api/history")).get("items").valueStream()
+                .map(item -> item.get("activityName").asString() + ", " + item.get("rating")).toList();
     }
 
     private static String completion(UUID id, boolean stoppedEarly) {

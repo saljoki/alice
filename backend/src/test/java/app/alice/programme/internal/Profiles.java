@@ -9,7 +9,6 @@ import app.alice.allocation.Allocation;
 import app.alice.allocation.Allocation.Breathing;
 import app.alice.allocation.Allocation.FocusArea;
 import app.alice.allocation.Allocation.Journalling;
-import app.alice.allocation.Allocation.Need;
 import app.alice.allocation.Allocation.Pace;
 import app.alice.allocation.Allocation.Plan;
 
@@ -54,7 +53,7 @@ record Profiles(Plan plan, Pace pace, int sessionsPerWeek, int minutesPerDay, Br
 
     Allocation allocation() {
         Instant now = Instant.parse("2026-01-05T09:00:00Z");
-        return new Allocation(UUID.randomUUID(), Need.ELEVATED, plan, pace, List.of(FocusArea.CALM), breathing, journalling,
-                shorterMeditations, imagery, chairMovement, Set.of(), List.of(), sessionsPerWeek, minutesPerDay, "test", now, now);
+        return new Allocation(UUID.randomUUID(), plan, pace, List.of(FocusArea.CALM), breathing, journalling,
+                shorterMeditations, imagery, chairMovement, Set.of(), sessionsPerWeek, minutesPerDay, now);
     }
 }

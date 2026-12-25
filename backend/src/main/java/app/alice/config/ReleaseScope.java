@@ -24,8 +24,6 @@ record ReleaseScope(Map<String, Object> trees, Offered offered) {
             "allocation.yaml > addOn", Offered::addOns,
             "allocation.yaml > chairMovement", Offered::calmProgramme,
             "allocation.yaml > imagery", offered -> offered.calmProgramme() || offered.fullProfile(),
-            // Only logged. Start to Run (R4) has no switch yet: name it here when it gets one.
-            "allocation.yaml > startToRun", offered -> false,
             "evidence.yaml > others > M14", Offered::calmProgramme,
             "evidence.yaml > others > M16", Offered::calmProgramme);
 

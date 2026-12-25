@@ -112,7 +112,7 @@ class AnalyticsTest {
 
     @Test
     void inProductionAWrongEventCostsTheUserNothing() {
-        new AnalyticsService(events, configFiles, clock, false).track(user, "checkin_complete", Map.of());
+        new AnalyticsService(events, new EventList(Map.of()), clock, false).track(user, "checkin_complete", Map.of());
         assertThat(events.all(user)).isEmpty();
     }
 

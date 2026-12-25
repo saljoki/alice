@@ -17,19 +17,17 @@ class RepeatedValuesTest {
 
     @ParameterizedTest
     @CsvSource({
-            // The offer of an add-on and its pace (R11, R22)
+            // The offer of an add-on (R11)
             "allocation.yaml > addOn > lifeAreaAtLeast, programmes/add-ons.yaml > offerAtRating",
-            "allocation.yaml > addOn > standard > sessionsPerWeek, programmes/add-ons.yaml > sessionsPerWeek > standard",
-            "allocation.yaml > addOn > gentler > sessionsPerWeek, programmes/add-ons.yaml > sessionsPerWeek > gentler",
             // The pace of the Calm Programme (R07, R23)
             "allocation.yaml > timeCommitment > calmStandardSessions, programmes/calm.yaml > sessionsPerWeek > standard",
             "allocation.yaml > timeCommitment > calmGentlerSessions, programmes/calm.yaml > sessionsPerWeek > gentler",
             // Time per day (R23)
-            "allocation.yaml > timeCommitment > shortestVersionsBelowMinutes, plan.yaml > length > shortestBelowMinutes",
-            "allocation.yaml > timeCommitment > shortestVersionsBelowMinutes, programmes/variants.yaml > shortestVersionsBelowMinutes",
-            "allocation.yaml > timeCommitment > extendedPracticeMinutesAtLeast, programmes/variants.yaml > extendedPracticeMinutesAtLeast",
+            "plan.yaml > length > shortestBelowMinutes, programmes/variants.yaml > shortestVersionsBelowMinutes",
             // The offer says how many activities a week has, the plan makes them (D-46)
             "allocation.yaml > timeCommitment > flexibleSessionsAtMost, plan.yaml > week > maxSlots",
+            // What was done offline arrives as late as a check-in made offline (D-60)
+            "checkin.yaml > lateSyncDays, plan.yaml > lateSyncDays",
             // R17 and the catalogue's reasons for CAL-09 and CAL-11
             "allocation.yaml > journalling > briefConscientiousnessAtMost, allocation.yaml > catalogueConditions > lowConscientiousnessAtMost",
             "allocation.yaml > journalling > gratitudeSelfAcceptanceAtMost, allocation.yaml > catalogueConditions > lowSelfAcceptanceAtMost",

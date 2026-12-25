@@ -1,4 +1,4 @@
-# Raise the version with every change to a value in this folder.
+# Raise the version for a release. A single change doesn't need it: the release ID also has a fingerprint of all files here.
 version: 0.1.0
 
 offered:

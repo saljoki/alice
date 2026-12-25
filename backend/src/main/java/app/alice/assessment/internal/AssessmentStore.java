@@ -4,8 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -13,7 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import app.alice.assessment.Assessments.DatedScore;
+import app.alice.assessment.Assessments;
 import app.alice.assessment.ScoreKey;
 import app.alice.common.Uuids;
 import org.jspecify.annotations.Nullable;
@@ -22,9 +20,12 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
+
 /** All SQL of this module. */
 @Repository
-class AssessmentStore {
+class AssessmentStore implements Assessments {
 
     record Draft(String questionnaire, String version, Map<String, Integer> answers, Instant startedAt, Instant expiresAt) {
     }
@@ -132,7 +133,8 @@ class AssessmentStore {
                 .update());
     }
 
-    Map<ScoreKey, Integer> latestScores(UUID userId) {
+    @Override
+    public Map<ScoreKey, Integer> latestScores(UUID userId) {
         Map<ScoreKey, Integer> latest = new EnumMap<>(ScoreKey.class);
         db.sql("SELECT score_key, value FROM questionnaire_score WHERE user_id = ? ORDER BY completed_at")
                 .param(Uuids.toBytes(userId))
@@ -142,8 +144,8 @@ class AssessmentStore {
         return latest;
     }
 
-    /** Oldest first. */
-    List<DatedScore> scores(UUID userId, ScoreKey key) {
+    @Override
+    public List<DatedScore> history(UUID userId, ScoreKey key) {
         return db.sql("SELECT value, completed_at FROM questionnaire_score WHERE user_id = ? AND score_key = ? ORDER BY completed_at")
                 .params(Uuids.toBytes(userId), key.name())
                 .query((row, n) -> new DatedScore(row.getInt("value"), instant(row, "completed_at"))).list();
@@ -184,13 +186,5 @@ class AssessmentStore {
         return Optional.ofNullable(row.getString("answers"))
                 .map(answers -> json.readValue(answers, new TypeReference<Map<String, Integer>>() {
                 })).orElse(null);
-    }
-
-    private static Instant instant(ResultSet row, String column) throws SQLException {
-        return row.getObject(column, LocalDateTime.class).toInstant(ZoneOffset.UTC);
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 }

@@ -34,9 +34,13 @@ class AccountController {
         ACTIVE, LOCKED
     }
 
-    /** The user's own view. The BMI is never shown, only whether there is one. */
-    record Me(Access access, @Nullable Lock lockedBecause, @Nullable LocalDate deletionOn, MyProfile profile, Asks asks,
-            String timeZone, LocalDate today) {
+    /**
+     * The user's own view. The BMI is never shown, only whether there is one.
+     *
+     * @param accountId lets a browser keep what it couldn't send for the same person only
+     */
+    record Me(UUID accountId, Access access, @Nullable Lock lockedBecause, @Nullable LocalDate deletionOn, MyProfile profile,
+            Asks asks, String timeZone, LocalDate today) {
     }
 
     record MyProfile(Profile.@Nullable Sex sex, @Nullable Integer daysPerWeek, @Nullable Integer minutesPerDay,
@@ -92,7 +96,7 @@ class AccountController {
         AccountService.Status status = accounts.status(userId);
         Profile profile = status.account().profile();
         boolean calm = accounts.asksForCalmProgramme();
-        return new Me(status.lock().isPresent() ? Access.LOCKED : Access.ACTIVE, status.lock().orElse(null),
+        return new Me(userId, status.lock().isPresent() ? Access.LOCKED : Access.ACTIVE, status.lock().orElse(null),
                 status.deletionOn().orElse(null),
                 new MyProfile(profile.sex(), profile.daysPerWeek(), profile.minutesPerDay(),
                         profile.willingToFollowPlan(), profile.bmi() != null),

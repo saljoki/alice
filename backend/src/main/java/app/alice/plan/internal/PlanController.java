@@ -1,5 +1,6 @@
 package app.alice.plan.internal;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import app.alice.common.CurrentUser;
@@ -34,7 +35,8 @@ class PlanController {
     }
 
     record CompleteRequest(@NotNull UUID completionId, @NotNull @Min(0) @Max(86_400) Integer durationSeconds,
-            @Nullable @Min(0) @Max(1_440) Integer minutesWalked, boolean stoppedEarly) {
+            @Nullable @Min(0) @Max(1_440) Integer minutesWalked, boolean stoppedEarly, @Nullable String activityId,
+            @Nullable Instant finishedAt) {
     }
 
     record RatingRequest(@NotNull @Min(1) @Max(5) Integer rating) {
@@ -67,8 +69,8 @@ class PlanController {
 
     @PostMapping("/plan/slots/{slotId}/complete")
     WeekView complete(@CurrentUser UUID userId, @PathVariable UUID slotId, @Valid @RequestBody CompleteRequest request) {
-        return plans.complete(userId, slotId, request.completionId(), request.durationSeconds(), request.minutesWalked(),
-                request.stoppedEarly());
+        return plans.complete(userId, slotId, new PlanService.Completion(request.completionId(), request.durationSeconds(),
+                request.minutesWalked(), request.stoppedEarly(), request.activityId(), request.finishedAt()));
     }
 
     @PostMapping("/plan/slots/{slotId}/rating")

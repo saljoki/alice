@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import app.alice.config.ConfigFiles;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -24,11 +23,10 @@ class Reports {
     private final int minimumGroupSize;
     private final List<String> onboardingSteps;
 
-    Reports(JdbcClient jdbc, ConfigFiles configFiles) {
-        AnalyticsFile.Reports settings = configFiles.load("analytics.yaml", AnalyticsFile.class).reports();
+    Reports(JdbcClient jdbc, AnalyticsFile file) {
         this.jdbc = jdbc;
-        this.minimumGroupSize = settings.minimumGroupSize();
-        this.onboardingSteps = settings.onboardingSteps();
+        this.minimumGroupSize = file.reports().minimumGroupSize();
+        this.onboardingSteps = file.reports().onboardingSteps();
     }
 
     /** How many of the people who started onboarding in this period have reached each step so far. */

@@ -89,6 +89,12 @@ class RealModulesTest {
 
         assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).isEqualTo(1);
         assertThat(count("allocation WHERE user_id = ?")).isZero();
+
+        complete("safety_question", Map.of("q1", 1));
+        assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).as("tried again").isEqualTo(1);
+        clock.forward(Duration.ofDays(4));
+        complete("safety_question", Map.of("q1", 1));
+        assertThat(count("safety_event WHERE user_id = ? AND trigger_id = 's1'")).as("answered again").isEqualTo(2);
     }
 
     @Test

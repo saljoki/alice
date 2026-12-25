@@ -5,8 +5,8 @@ import java.util.Objects;
 
 /** {@code config/allocation.yaml}: the numbers behind the rules. Refuses values outside the scale they belong to. */
 record AllocationConfig(NeedBand needBand, StructureFit structureFit, GentlerPace gentlerPace, FocusAreas focusArea,
-        AddOn addOn, Reallocation reallocation, StartToRun startToRun, Journalling journalling, Breathing breathing,
-        Imagery imagery, ChairMovement chairMovement, ShorterMeditations shorterMeditations,
+        AddOn addOn, Reallocation reallocation, Journalling journalling, Breathing breathing, Imagery imagery,
+        ChairMovement chairMovement, ShorterMeditations shorterMeditations,
         TimeCommitment timeCommitment, CatalogueConditions catalogueConditions) {
 
     enum Status {
@@ -14,7 +14,7 @@ record AllocationConfig(NeedBand needBand, StructureFit structureFit, GentlerPac
     }
 
     AllocationConfig {
-        for (Object section : new Object[] {needBand, structureFit, gentlerPace, focusArea, addOn, reallocation, startToRun,
+        for (Object section : new Object[] {needBand, structureFit, gentlerPace, focusArea, addOn, reallocation,
                 journalling, breathing, imagery, chairMovement, shorterMeditations, timeCommitment, catalogueConditions}) {
             Objects.requireNonNull(section, "allocation.yaml lacks a section");
         }
@@ -57,19 +57,10 @@ record AllocationConfig(NeedBand needBand, StructureFit structureFit, GentlerPac
         }
     }
 
-    record AddOn(Status status, List<String> evidence, int lifeAreaAtLeast, Schedule standard, Schedule gentler) {
+    record AddOn(Status status, List<String> evidence, int lifeAreaAtLeast) {
         AddOn {
             checkSource(status, evidence);
             checkWithin(0, 10, lifeAreaAtLeast);
-            Objects.requireNonNull(standard);
-            Objects.requireNonNull(gentler);
-        }
-    }
-
-    record Schedule(int sessionsPerWeek, int weeks) {
-        Schedule {
-            checkWithin(1, 7, sessionsPerWeek);
-            checkWithin(1, 12, weeks);
         }
     }
 
@@ -80,18 +71,6 @@ record AllocationConfig(NeedBand needBand, StructureFit structureFit, GentlerPac
             checkWithin(1, 40, perceivedStressChangeAtLeast);
             checkWithin(1, 10, dailyStressChangeAtLeast);
             checkWithin(1, 90, dailyStressDays, waitDaysAfterDecline);
-        }
-    }
-
-    record StartToRun(Status status, List<String> evidence, int walkBmiAtLeast, int walkFitnessAtMost,
-            int shortDistanceFitnessAtMost, int shortDistanceActiveDaysAtMost, int daysPerWeekAtLeast,
-            int minutesPerDayAtLeast) {
-        StartToRun {
-            checkSource(status, evidence);
-            checkWithin(10, 60, walkBmiAtLeast);
-            checkWithin(1, 7, walkFitnessAtMost, shortDistanceFitnessAtMost, daysPerWeekAtLeast);
-            checkWithin(0, 7, shortDistanceActiveDaysAtMost);
-            checkWithin(15, 120, minutesPerDayAtLeast);
         }
     }
 
@@ -140,12 +119,10 @@ record AllocationConfig(NeedBand needBand, StructureFit structureFit, GentlerPac
     }
 
     record TimeCommitment(Status status, List<String> evidence, int flexibleSessionsAtMost, int calmStandardSessions,
-            int calmGentlerSessions, int gentlerDaysAtMost, int shortestVersionsBelowMinutes,
-            int extendedPracticeMinutesAtLeast, WhenNotGiven whenNotGiven) {
+            int calmGentlerSessions, int gentlerDaysAtMost, WhenNotGiven whenNotGiven) {
         TimeCommitment {
             checkSource(status, evidence);
             checkWithin(1, 7, flexibleSessionsAtMost, calmStandardSessions, calmGentlerSessions, gentlerDaysAtMost);
-            checkWithin(15, 120, shortestVersionsBelowMinutes, extendedPracticeMinutesAtLeast);
             Objects.requireNonNull(whenNotGiven);
             if (calmGentlerSessions > calmStandardSessions) {
                 throw new IllegalArgumentException("The gentler pace can't have more sessions than the standard pace");

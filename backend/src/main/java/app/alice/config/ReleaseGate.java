@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 /**
  * Keeps drafts away from real people (M0-7): the application doesn't start while anything in {@code config} that this
@@ -19,13 +18,9 @@ class ReleaseGate {
     private static final Logger log = LoggerFactory.getLogger(ReleaseGate.class);
 
     ReleaseGate(ConfigFiles files, List<ReleaseCheck> checks,
-            @Value("${alice.release.allow-draft:false}") boolean allowDraft,
-            @Value("${alice.questionnaire-texts:}") String questionnaireTexts) {
+            @Value("${alice.release.allow-draft:false}") boolean allowDraft) {
         List<String> blockers = new ArrayList<>(SignOffs.missing(files.trees(), files.load("evidence.yaml", EvidenceFile.class),
                 files.load("release.yaml", ConfigFiles.ReleaseFile.class).offered()));
-        if (!StringUtils.hasText(questionnaireTexts)) {
-            blockers.add("alice.questionnaire-texts isn't set, so the licensed questionnaire wording is missing");
-        }
         checks.forEach(check -> blockers.addAll(check.blockers()));
 
         if (blockers.isEmpty()) {

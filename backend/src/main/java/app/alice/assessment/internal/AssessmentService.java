@@ -134,9 +134,11 @@ class AssessmentService {
         if (!saidYes(accepting(id, answers), answers)) {
             return null;
         }
-        long answered = store.responses(userId).stream().filter(response -> response.questionnaire().equals(id)).count();
-        // While the question is due, this is the next answer. Afterwards, it is the last one again.
-        return safety.safetyQuestionAnsweredYes(userId, id + ":" + (isDue(situation(userId), id) ? answered + 1 : answered));
+        Situation now = situation(userId);
+        Response last = now.latest().get(id);
+        // The day tells one answer from the next. A finished one that is repeated keeps its day, also after midnight.
+        LocalDate day = last == null || isDue(now, id) ? now.today() : last.completedOn();
+        return safety.safetyQuestionAnsweredYes(userId, id + ":" + day);
     }
 
     /**
@@ -217,7 +219,7 @@ class AssessmentService {
             notice = safety.afterTraitAnxiety(userId, response.id(), scores.get(ScoreKey.STICSA_TRAIT));
         } else if (scores.containsKey(ScoreKey.PSS10)) {
             notice = safety.afterPerceivedStress(userId, response.id(),
-                    store.scores(userId, ScoreKey.PSS10).stream().map(DatedScore::value).toList().reversed());
+                    store.history(userId, ScoreKey.PSS10).stream().map(DatedScore::value).toList().reversed());
         }
         return notice.orElse(null);
     }

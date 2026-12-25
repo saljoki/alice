@@ -9,7 +9,6 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -128,11 +127,6 @@ class Neighbours {
         @Override
         public List<Checkin> latest(UUID userId, int count) {
             return new ArrayList<>();
-        }
-
-        @Override
-        public Optional<Checkin> on(UUID userId, LocalDate date) {
-            return Optional.empty();
         }
 
         @Override

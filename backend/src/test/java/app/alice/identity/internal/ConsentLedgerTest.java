@@ -10,7 +10,6 @@ import java.util.UUID;
 import app.alice.BackendTest;
 import app.alice.Browser;
 import app.alice.common.ApiException;
-import app.alice.identity.Consents.Choice;
 import app.alice.identity.Consents.Type;
 import app.alice.identity.Consents.Withdrawal;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,11 +52,10 @@ class ConsentLedgerTest {
         onDay(0).decide(userId, Type.REMINDERS, true, "reminders-draft-1");
         onDay(1).decide(userId, Type.REMINDERS, false, "whatever the client says");
         onDay(1).decide(userId, Type.REMINDERS, false, "reminders-draft-1");
-        assertThat(onDay(1).given(userId, Type.REMINDERS)).isFalse();
+        assertThat(onDay(1).latest(userId)).extracting(ConsentLedger.Entry::given).containsExactly(false);
         onDay(2).decide(userId, Type.REMINDERS, true, "reminders-draft-1");
-        assertThat(onDay(2).given(userId, Type.REMINDERS)).isTrue();
 
-        assertThat(onDay(2).current(userId)).containsExactly(new Choice(Type.REMINDERS, true, "reminders-draft-1"));
+        assertThat(onDay(2).latest(userId)).extracting(ConsentLedger.Entry::given).containsExactly(true);
         assertThat(onDay(2).history(userId)).containsExactly(
                 new ConsentLedger.Entry(Type.REMINDERS, true, "reminders-draft-1", "web", START),
                 new ConsentLedger.Entry(Type.REMINDERS, false, "reminders-draft-1", "web", START.plus(Duration.ofDays(1))),

@@ -1,5 +1,6 @@
 # SOS: short versions of the breathing activities. The rhythm comes from the activity named in rhythmFrom, so there is
-# only one place to change it. The specification allows 1 to 5 minutes. 3 is a working default.
+# only one place to change it. plan.yaml says which one is suggested to whom. The specification allows 1 to 5 minutes. 3 is
+# a working default.
 status: draft
 
 activities:
@@ -9,12 +10,8 @@ activities:
     pillars: [calm]
     kind: breathing
     offeredIn: [sos]
-    recommendedFor: [higher_anxiety]
     evidence: [E17]
     rhythmFrom: CAL-03
-    steps:
-      - Follow the circle. If a hold feels too long, skip it and keep breathing.
-      - You can stop at any time.
     versions:
       - {id: standard, minutes: 3, eyesOpen: true}
 
@@ -26,9 +23,6 @@ activities:
     offeredIn: [sos]
     evidence: [E17]
     rhythmFrom: CAL-05
-    steps:
-      - Follow the circle. Let the breath out be slow and easy, without pushing.
-      - You can stop at any time.
     versions:
       - {id: standard, minutes: 3, eyesOpen: true}
 
@@ -38,11 +32,7 @@ activities:
     pillars: [calm]
     kind: breathing
     offeredIn: [sos]
-    recommendedFor: [lower_fitness]
     evidence: [E18]
     rhythmFrom: CAL-04
-    steps:
-      - Follow the circle. Keep each breath soft rather than deep.
-      - You can stop at any time.
     versions:
       - {id: standard, minutes: 3, eyesOpen: true}

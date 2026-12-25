@@ -2,7 +2,7 @@
 
 The values behind Alice's behaviour, as YAML: thresholds, activities, questionnaires, safety, tone and texts. These files replace the spreadsheet as the source of values (D-16 and D-17 in [DECISIONS.md](../docs/DECISIONS.md)). The backend reads them when it starts, and stops if a field is missing, unknown or out of range.
 
-- **Raise `version` in `release.yaml`** with every change. Each decision, plan and safety event stores it.
+- **Every change gets its own release ID:** the `version` from `release.yaml` plus a fingerprint of all files here. Each decision, plan and safety event stores it. Raise `version` for a release, not for every change.
 - **Some values are in two files**, because two modules need them. `RepeatedValuesTest` fails if only one is changed.
 
 ## What has to be approved

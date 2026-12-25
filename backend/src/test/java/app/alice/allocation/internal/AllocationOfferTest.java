@@ -21,11 +21,11 @@ import app.alice.allocation.Allocation;
 import app.alice.allocation.Allocation.Condition;
 import app.alice.allocation.Allocation.FocusArea;
 import app.alice.allocation.Allocation.LifeArea;
-import app.alice.allocation.Allocation.Need;
 import app.alice.allocation.Allocation.Pace;
 import app.alice.allocation.Allocation.Plan;
 import app.alice.allocation.Allocations;
 import app.alice.allocation.internal.AllocationStore.OfferStatus;
+import app.alice.allocation.internal.Decision.Need;
 import app.alice.allocation.internal.Neighbours.Fakes;
 import app.alice.allocation.internal.Neighbours.MovableClock;
 import app.alice.assessment.Assessments.Occasion;
@@ -300,7 +300,7 @@ class AllocationOfferTest {
         assertThat(get("/api/allocation")).bodyJson().extractingPath("$.offer").isNull();
         assertThat(store.all(userId)).hasSize(2);
         Allocation current = allocations.current(userId).orElseThrow();
-        assertThat(current.need()).isEqualTo(Need.ELEVATED);
+        assertThat(store.newest(userId).orElseThrow().result().need()).isEqualTo(Need.ELEVATED);
         assertThat(current.breathing()).isEqualTo(Allocation.Breathing.RESONANCE);
         assertThat(fakes.planChangesOf(userId)).hasSize(1);
     }
@@ -384,7 +384,7 @@ class AllocationOfferTest {
         assertThat(offer.sessionsPerWeek()).isEqualTo(3);
 
         assertThat(service.accept(userId, offer.id(), null, null).plan()).isEqualTo(Plan.CALM);
-        assertThat(service.current(userId).orElseThrow().addOnAreas()).containsExactly(LifeArea.MONEY);
+        assertThat(store.newest(userId).orElseThrow().result().addOnAreas()).containsExactly(LifeArea.MONEY);
         assertThat(service.change(userId, null, null, Pace.STANDARD).sessionsPerWeek()).isEqualTo(5);
 
         // Perceived stress moves by less than five points, then by more (R12).

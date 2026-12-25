@@ -8,32 +8,23 @@ import app.alice.allocation.Allocation.Breathing;
 import app.alice.allocation.Allocation.Condition;
 import app.alice.allocation.Allocation.Journalling;
 import app.alice.allocation.Allocation.LifeArea;
-import app.alice.allocation.Allocation.Need;
-import org.jspecify.annotations.Nullable;
 
 /** What the rules made of one set of inputs. */
 record Decision(Result result, List<FiredRule> rules) {
 
     /**
-     * @param structureSuited      R04
-     * @param addOnAreas           every life area over the threshold, highest rated first
-     * @param addOnFirst           the area to offer first, or several when they are rated equally and the user chooses (R11)
-     * @param addOnSchedule        null when there is nothing to offer (R22)
-     * @param extendedPractice     whether to suggest it by default (R21, R23)
-     * @param shortestVersionsOnly little time per day (R23)
-     * @param startToRun           logged only: Start to Run isn't offered yet (R13)
+     * @param addOnAreas every life area over the threshold, highest rated first
+     * @param addOnFirst the area to offer first, or several when they are rated equally and the user chooses (R11)
      */
-    record Result(Need need, boolean structureSuited, PlanChoice recommended, int sessionsPerWeek, int minutesPerDay,
-            List<LifeArea> addOnAreas, List<LifeArea> addOnFirst, AllocationConfig.@Nullable Schedule addOnSchedule,
-            List<Journalling> journalling, Breathing breathing, boolean imagery, boolean chairMovement,
-            boolean shorterMeditations, boolean extendedPractice, boolean shortestVersionsOnly, StartToRun startToRun,
-            Set<Condition> recommendedFor, ToneProfile tone, List<StyleLine> style, List<WhyLine> why) {
+    record Result(Need need, PlanChoice recommended, int sessionsPerWeek, int minutesPerDay, List<LifeArea> addOnAreas,
+            List<LifeArea> addOnFirst, List<Journalling> journalling, Breathing breathing, boolean imagery,
+            boolean chairMovement, boolean shorterMeditations, Set<Condition> recommendedFor,
+            ToneProfile tone, List<StyleLine> style, List<WhyLine> why) {
     }
 
-    enum StartToRun {
-        RUN_3K, RUN_5K, WALK_3K, WALK_5K,
-        /** Not enough time for the programme (R23). */
-        JUST_WALK
+    /** How much support someone may need (R01 to R03). It stays inside this module (D-45, D-55). */
+    enum Need {
+        LOW, MODERATE, ELEVATED
     }
 
     /** One rule that applied, with the values it looked at. For the decision log, never for the user. */

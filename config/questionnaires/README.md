@@ -18,7 +18,7 @@ Never delete a file once people have answered it: their data export needs it. Ta
 
 ## Licensed wording stays out of this repository
 
-The wording of licensed questionnaires is read at start-up from a file outside the repository. Its path is in the setting `alice.questionnaire-texts` (environment variable `ALICE_QUESTIONNAIRE_TEXTS`). Without the file the app shows the topics instead, and the API marks the questionnaire with `draftWording: true`. That is good enough for testing, and not for real users.
+The wording of licensed questionnaires is read at start-up from a file outside the repository. Its path is in the setting `alice.questionnaire-texts` (environment variable `ALICE_QUESTIONNAIRETEXTS`). Without the file the app shows the topics instead, and the API marks the questionnaire with `draftWording: true`. That is good enough for testing, and not for real users.
 
 For each questionnaire the file has the official instruction, answer labels and items:
 
@@ -39,4 +39,4 @@ some_questionnaire:
 
 ## After correcting a scoring key
 
-Raise the `version`, then start the backend once with `alice.rescore` set to the questionnaire's ID (environment variable `ALICE_RESCORE`). It calculates the stored scores again from the raw answers. Decisions already made keep the scores they were based on.
+Raise the `version`, deploy, then run the [`rescore` job](../../docs/RUNBOOK.md#jobs) with the questionnaire's ID. It calculates the stored scores again from the raw answers. Decisions already made keep the scores they were based on.

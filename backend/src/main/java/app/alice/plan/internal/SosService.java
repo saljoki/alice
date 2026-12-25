@@ -13,6 +13,7 @@ import app.alice.allocation.Allocation.Breathing;
 import app.alice.allocation.Allocations;
 import app.alice.analytics.Analytics;
 import app.alice.common.ApiException;
+import app.alice.common.Columns;
 import app.alice.common.Uuids;
 import app.alice.plan.Activity;
 import app.alice.plan.Activity.Phase;
@@ -77,7 +78,7 @@ class SosService {
                     INSERT INTO sos_use (user_id, id, exercise_id, duration_seconds, stress_before, stress_after, entry_screen, used_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)""")
                     .params(Arrays.asList(Uuids.toBytes(userId), Uuids.toBytes(use.id), use.exerciseId, use.durationSeconds, use.before,
-                            use.after, use.entryScreen, PlanStore.utc(usedAt))).update();
+                            use.after, use.entryScreen, Columns.utc(usedAt))).update();
         } catch (DuplicateKeyException alreadyLogged) {
             return;
         }

@@ -8,7 +8,7 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
-/** Sessions that users finish outside their weekly plan. The history shows them together with the plan's activities. */
+/** Sessions that users finish outside their weekly plan. They show and count together with the plan's activities. */
 public interface SessionsElsewhere {
 
     /**
@@ -17,6 +17,8 @@ public interface SessionsElsewhere {
      * @param before leaves out everything from this place on, or null to start with the newest
      */
     List<Finished> finished(UUID userId, @Nullable Place before, int limit);
+
+    int finishedCount(UUID userId);
 
     /** Where one of these sessions stands in the history. */
     Optional<Place> placeOf(UUID userId, UUID id);

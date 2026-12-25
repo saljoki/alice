@@ -32,7 +32,7 @@ final class TestPlan {
 
     static Allocation allocation(Allocation.Plan plan, List<FocusArea> focusAreas, Breathing breathing, List<Journalling> journalling,
             boolean shorterMeditations, Set<Condition> recommendedFor, Instant acceptedAt) {
-        return new Allocation(UUID.randomUUID(), Allocation.Need.LOW, plan, Allocation.Pace.STANDARD, focusAreas, breathing, journalling,
-                shorterMeditations, false, false, recommendedFor, List.of(), 3, 30, "test", acceptedAt, acceptedAt);
+        return new Allocation(UUID.randomUUID(), plan, Allocation.Pace.STANDARD, focusAreas, breathing, journalling,
+                shorterMeditations, false, false, recommendedFor, 3, 30, acceptedAt);
     }
 }

@@ -3,10 +3,7 @@ package app.alice.safety.internal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +12,11 @@ import app.alice.safety.Trigger;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+
+import static app.alice.common.Columns.code;
+import static app.alice.common.Columns.fromCode;
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
 
 @Repository
 class SafetyEvents {
@@ -67,20 +69,8 @@ class SafetyEvents {
     }
 
     private static Event read(ResultSet row, int number) throws SQLException {
-        return new Event(Trigger.valueOf(row.getString("trigger_id").toUpperCase(Locale.ROOT)), row.getString("source_key"),
+        return new Event(fromCode(Trigger.class, row.getString("trigger_id")), row.getString("source_key"),
                 instant(row, "occurred_at"), instant(row, "recorded_at"), row.getString("release_id"),
                 row.getString("shown"), row.getString("opened_from"), row.getString("inputs"));
-    }
-
-    private static String code(Trigger trigger) {
-        return trigger.name().toLowerCase(Locale.ROOT);
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-    }
-
-    private static Instant instant(ResultSet row, String column) throws SQLException {
-        return row.getObject(column, LocalDateTime.class).toInstant(ZoneOffset.UTC);
     }
 }

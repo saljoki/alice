@@ -53,6 +53,12 @@ class AccountRepository {
                 .query((row, n) -> row.getTimestamp("deletion_requested_at").toInstant()).optional();
     }
 
+    /** Makes other changes to this user's profile wait until this transaction ends. */
+    void lock(UUID userId) {
+        db.sql("SELECT user_id FROM account WHERE user_id = ? FOR UPDATE").param(Uuids.toBytes(userId))
+                .query((row, n) -> Uuids.read(row, "user_id")).optional();
+    }
+
     void updateTimeZone(UUID userId, ZoneId timeZone) {
         db.sql("UPDATE account SET time_zone = ? WHERE user_id = ?").params(timeZone.getId(), Uuids.toBytes(userId)).update();
     }

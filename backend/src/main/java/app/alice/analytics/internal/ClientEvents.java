@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.UUID;
 
 import app.alice.common.ApiException;
-import app.alice.config.ConfigFiles;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,11 +21,10 @@ class ClientEvents {
     private final EventList list;
     private final AnalyticsFile.Client client;
 
-    ClientEvents(AnalyticsEvents events, ConfigFiles configFiles, Clock clock) {
-        AnalyticsFile file = configFiles.load("analytics.yaml", AnalyticsFile.class);
+    ClientEvents(AnalyticsEvents events, EventList list, AnalyticsFile file, Clock clock) {
         this.events = events;
         this.clock = clock;
-        this.list = new EventList(file.events());
+        this.list = list;
         this.client = file.client();
     }
 

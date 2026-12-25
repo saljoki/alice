@@ -45,7 +45,7 @@ class CheckinTest {
     @Autowired
     CheckinService service;
     @Autowired
-    CheckinReader checkins;
+    CheckinRepository checkins;
     @Autowired
     CheckinPersonalData personalData;
     @Autowired

@@ -136,6 +136,7 @@ class AllocationService implements Allocations, Copy {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void timeCommitmentChanged(Accounts.TimeCommitmentChanged change) {
+        store.lock(change.userId());
         store.choiceInForce(change.userId()).ifPresent(choice ->
                 events.publishEvent(new PlanChanged(change.userId(), allocation(change.userId(), choice))));
     }
@@ -318,10 +319,9 @@ class AllocationService implements Allocations, Copy {
         Stored newest = store.newest(userId).orElseThrow();
         Decision.Result details = newest.result();
         Time time = time(accounts.get(userId).profile());
-        return new Allocation(newest.id(), details.need(), choice.plan().plan(), pace(choice, time),
-                choice.plan().focusAreas(), details.breathing(), details.journalling(), details.shorterMeditations(),
-                details.imagery(), details.chairMovement(), conditions(userId, details), details.addOnAreas(),
-                sessionsPerWeek(choice, time), time.minutesPerDay(), newest.releaseId(), newest.decidedAt(),
+        return new Allocation(newest.id(), choice.plan().plan(), pace(choice, time), choice.plan().focusAreas(),
+                details.breathing(), details.journalling(), details.shorterMeditations(), details.imagery(),
+                details.chairMovement(), conditions(userId, details), sessionsPerWeek(choice, time), time.minutesPerDay(),
                 choice.madeBy() == MadeBy.DECLINE ? null : choice.chosenAt());
     }
 
@@ -370,8 +370,9 @@ class AllocationService implements Allocations, Copy {
 
     private void trackShown(Stored offer) {
         PlanChoice recommended = offer.result().recommended();
-        Map<String, Object> properties = new HashMap<>(Map.of("tier", name(recommended.plan()), "pace",
-                name(recommended.pace()), "lead_pillars", focusNames(recommended), "rule_version", offer.releaseId()));
+        Pace pace = pace(offer, time(accounts.get(offer.userId()).profile()));
+        Map<String, Object> properties = new HashMap<>(Map.of("tier", name(recommended.plan()), "pace", name(pace),
+                "lead_pillars", focusNames(recommended), "rule_version", offer.releaseId()));
         if (!offer.result().addOnFirst().isEmpty()) {
             properties.put("add_on", names(offer.result().addOnFirst()));
         }

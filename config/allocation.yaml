@@ -1,4 +1,4 @@
-# Thresholds and mappings of the allocation rules R01 to R13 and R17, R19 to R23. R18 (tone) is in tone.yaml.
+# Thresholds and mappings of the allocation rules R01 to R12, R17, R19 to R21 and R23. R18 (tone) is in tone.yaml.
 # The shape of each rule is Java: AllocationRules (D-16). Every value is a starting estimate (E11) until science signs
 # it off. "At least" and "at most" include the number itself.
 # The evidence register gives E11 for the thresholds of R01 to R12. An empty list means that the specification gives none.
@@ -28,12 +28,10 @@ focusArea:                     # R08, R09. R10: Calm when neither applies
   connectLonelinessAtLeast: 6
   connectPositiveRelationsAtMost: 21
 
-addOn:                         # R11, R22
+addOn:                         # R11. R22 is in programmes/add-ons.yaml
   status: draft
   evidence: [E11, E29, E34]
   lifeAreaAtLeast: 7
-  standard: {sessionsPerWeek: 2, weeks: 4}
-  gentler: {sessionsPerWeek: 1, weeks: 8}
 
 reallocation:                  # R12
   status: draft
@@ -42,16 +40,6 @@ reallocation:                  # R12
   dailyStressChangeAtLeast: 2.0
   dailyStressDays: 14
   waitDaysAfterDecline: 28     # D-53. Only for the monthly checks, never for weeks 4 and 8
-
-startToRun:                    # R13. Worked out and logged, not offered before R4
-  status: draft
-  evidence: [E13, E14]
-  walkBmiAtLeast: 30
-  walkFitnessAtMost: 2
-  shortDistanceFitnessAtMost: 4
-  shortDistanceActiveDaysAtMost: 1
-  daysPerWeekAtLeast: 3        # R23: fewer days means Just walk instead
-  minutesPerDayAtLeast: 30     # DECISIONS section 4
 
 journalling:                   # R17, with the tie rule in D-51
   status: draft
@@ -90,15 +78,13 @@ shorterMeditations:            # R21, D-70
   evidence: [E09, E27]
   traitAnxietyAtLeast: 40
 
-timeCommitment:                # R23, and D-46 for the Flexible Plan
+timeCommitment:                # R23, and D-46 for the Flexible Plan. Lengths: plan.yaml and programmes/variants.yaml
   status: draft
   evidence: []
   flexibleSessionsAtMost: 3
   calmStandardSessions: 5
   calmGentlerSessions: 3       # also the fewest sessions a week in the Calm Programme
   gentlerDaysAtMost: 3
-  shortestVersionsBelowMinutes: 20
-  extendedPracticeMinutesAtLeast: 45
   whenNotGiven: {daysPerWeek: 3, minutesPerDay: 15}  # only if the questionnaires were finished without this answer
 
 catalogueConditions:           # Named in the catalogue's "Recommended for" column and not set by a rule above

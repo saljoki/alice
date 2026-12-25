@@ -102,7 +102,7 @@ class PlanRulesTest {
     }
 
     private static Version version(String id, boolean imagery, boolean chair) {
-        return new Version(id, 15, true, imagery, chair, List.of("Step"), List.of(), List.of(), null);
+        return new Version(id, 15, true, imagery, chair, List.of("Step"), List.of(), List.of());
     }
 
     private static Version version(String activityId, int minutesPerDay, boolean shorter) {
@@ -111,8 +111,8 @@ class PlanRulesTest {
 
     private static Allocation allocation(boolean shorter, boolean imagery, boolean chair) {
         Instant now = Instant.parse("2026-01-05T09:00:00Z");
-        return new Allocation(new UUID(0, 1), Allocation.Need.LOW, Allocation.Plan.FLEXIBLE, Allocation.Pace.STANDARD, List.of(CALM),
-                Breathing.BOX, List.of(Journalling.GRATITUDE), shorter, imagery, chair, Set.of(), List.of(), 3, 30, "test", now, now);
+        return new Allocation(new UUID(0, 1), Allocation.Plan.FLEXIBLE, Allocation.Pace.STANDARD, List.of(CALM),
+                Breathing.BOX, List.of(Journalling.GRATITUDE), shorter, imagery, chair, Set.of(), 3, 30, now);
     }
 
     private static double score(List<Integer> ratings, List<Integer> stressChanges, boolean recommended) {

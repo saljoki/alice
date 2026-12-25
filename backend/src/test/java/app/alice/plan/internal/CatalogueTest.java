@@ -81,7 +81,7 @@ class CatalogueTest {
     }
 
     private static VersionEntry step(int minutes) {
-        return new VersionEntry("v" + minutes, minutes, null, null, null, List.of("A step"), null, null, null);
+        return new VersionEntry("v" + minutes, minutes, null, null, null, List.of("A step"), null, null);
     }
 
     private static List<Phase> rhythm(String activityId) {

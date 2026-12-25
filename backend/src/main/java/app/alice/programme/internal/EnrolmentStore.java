@@ -5,11 +5,9 @@ import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +20,11 @@ import app.alice.programme.internal.Programme.Kind;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+
+import static app.alice.common.Columns.code;
+import static app.alice.common.Columns.fromCode;
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
 
 @Repository
 class EnrolmentStore {
@@ -38,7 +41,7 @@ class EnrolmentStore {
     }
 
     Optional<Enrolment> latest(UUID userId, Kind kind) {
-        return db.sql(LATEST).params(Uuids.toBytes(userId), name(kind)).query(EnrolmentStore::enrolment).optional();
+        return db.sql(LATEST).params(Uuids.toBytes(userId), code(kind)).query(EnrolmentStore::enrolment).optional();
     }
 
     /**
@@ -46,7 +49,7 @@ class EnrolmentStore {
      * keeps showing a transaction the data as it was at its first ordinary read.
      */
     Optional<Enrolment> lockLatest(UUID userId, Kind kind) {
-        return db.sql(LATEST + " FOR UPDATE").params(Uuids.toBytes(userId), name(kind)).query(EnrolmentStore::enrolment)
+        return db.sql(LATEST + " FOR UPDATE").params(Uuids.toBytes(userId), code(kind)).query(EnrolmentStore::enrolment)
                 .optional();
     }
 
@@ -64,8 +67,8 @@ class EnrolmentStore {
                     allocated_sessions, started_on, started_at, release_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE id = id""")
-                .params(Uuids.toBytes(enrolment.id()), Uuids.toBytes(enrolment.userId()), name(enrolment.kind()),
-                        enrolment.programmeId(), name(enrolment.status()), name(enrolment.pace()),
+                .params(Uuids.toBytes(enrolment.id()), Uuids.toBytes(enrolment.userId()), code(enrolment.kind()),
+                        enrolment.programmeId(), code(enrolment.status()), code(enrolment.pace()),
                         enrolment.sessionsPerWeek(), enrolment.allocatedSessions(), enrolment.startedOn(),
                         utc(enrolment.startedAt()), enrolment.releaseId())
                 .update();
@@ -76,7 +79,7 @@ class EnrolmentStore {
                 UPDATE programme_enrolment SET status = ?, left_plan = ?, pace = ?, sessions_per_week = ?,
                     allocated_sessions = ?, ended_at = ?
                 WHERE user_id = ? AND id = ?""")
-                .params(name(enrolment.status()), enrolment.leftPlan(), name(enrolment.pace()), enrolment.sessionsPerWeek(),
+                .params(code(enrolment.status()), enrolment.leftPlan(), code(enrolment.pace()), enrolment.sessionsPerWeek(),
                         enrolment.allocatedSessions(), enrolment.endedAt() == null ? null : utc(enrolment.endedAt()),
                         Uuids.toBytes(enrolment.userId()), Uuids.toBytes(enrolment.id()))
                 .update();
@@ -115,6 +118,11 @@ class EnrolmentStore {
                         row.getString("title"), row.getString("activity_id"), row.getInt("duration_seconds"),
                         row.getObject("rating", Integer.class), row.getObject("completed_on", LocalDate.class),
                         instant(row, "completed_at"))).list();
+    }
+
+    int completedCount(UUID userId) {
+        return db.sql("SELECT COUNT(*) FROM programme_completion WHERE user_id = ?").param(Uuids.toBytes(userId))
+                .query(Integer.class).single();
     }
 
     Optional<Instant> completedAt(UUID userId, UUID completionId) {
@@ -160,27 +168,10 @@ class EnrolmentStore {
     }
 
     private static Enrolment enrolment(ResultSet row, int number) throws SQLException {
-        return new Enrolment(Uuids.read(row, "id"), Uuids.read(row, "user_id"), read(Kind.class, row.getString("kind")),
-                row.getString("programme_id"), read(Enrolment.Status.class, row.getString("status")),
-                row.getBoolean("left_plan"), read(Pace.class, row.getString("pace")), row.getInt("sessions_per_week"),
+        return new Enrolment(Uuids.read(row, "id"), Uuids.read(row, "user_id"), fromCode(Kind.class, row.getString("kind")),
+                row.getString("programme_id"), fromCode(Enrolment.Status.class, row.getString("status")),
+                row.getBoolean("left_plan"), fromCode(Pace.class, row.getString("pace")), row.getInt("sessions_per_week"),
                 row.getInt("allocated_sessions"), row.getObject("started_on", LocalDate.class), instant(row, "started_at"),
                 instant(row, "ended_at"), row.getString("release_id"));
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-    }
-
-    private static @Nullable Instant instant(ResultSet row, String column) throws SQLException {
-        LocalDateTime time = row.getObject(column, LocalDateTime.class);
-        return time == null ? null : time.toInstant(ZoneOffset.UTC);
-    }
-
-    private static String name(Enum<?> value) {
-        return value.name().toLowerCase(Locale.ROOT);
-    }
-
-    private static <E extends Enum<E>> E read(Class<E> type, String value) {
-        return Enum.valueOf(type, value.toUpperCase(Locale.ROOT));
     }
 }

@@ -6,6 +6,9 @@ week:
   maxSlots: 3
   firstWeekMinDays: 4   # A plan accepted with fewer days left before Monday runs an extra week
 
+# An activity finished offline can still arrive this many days after its own day, like a check-in (D-60).
+lateSyncDays: 14
+
 # The order in which slots are filled. People with fewer days get the first ones. With two focus areas and one slot,
 # the two take turns. The rules only ever combine Move and Connect. The other pairs exist because a user can pick them.
 slots:

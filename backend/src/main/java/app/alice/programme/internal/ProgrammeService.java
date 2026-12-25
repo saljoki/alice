@@ -267,6 +267,11 @@ class ProgrammeService implements SessionsElsewhere {
     }
 
     @Override
+    public int finishedCount(UUID userId) {
+        return store.completedCount(userId);
+    }
+
+    @Override
     public Optional<Place> placeOf(UUID userId, UUID id) {
         return store.completedAt(userId, id).map(at -> new Place(at, id));
     }

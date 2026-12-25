@@ -38,16 +38,6 @@ class ConsentLedger implements Consents, ConsentProof {
     }
 
     @Override
-    public boolean given(UUID userId, Type type) {
-        return latest(userId).stream().anyMatch(entry -> entry.type() == type && entry.given());
-    }
-
-    @Override
-    public List<Choice> current(UUID userId) {
-        return latest(userId).stream().map(entry -> new Choice(entry.type(), entry.given(), entry.wordingVersion())).toList();
-    }
-
-    @Override
     public List<Withdrawal> withdrawals(UUID userId) {
         return latest(userId).stream()
                 .filter(entry -> !entry.given() && wordings.required().contains(entry.type()))

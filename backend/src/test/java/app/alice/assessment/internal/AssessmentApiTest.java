@@ -28,6 +28,7 @@ import app.alice.assessment.Assessments;
 import app.alice.assessment.Assessments.Occasion;
 import app.alice.assessment.Assessments.SetCompleted;
 import app.alice.assessment.ScoreKey;
+import app.alice.common.Job;
 import app.alice.common.Uuids;
 import app.alice.safety.Safety;
 import app.alice.safety.SafetyNotice;
@@ -37,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -267,7 +269,7 @@ class AssessmentApiTest {
         verify(safety, never()).safetyQuestionAnsweredYes(any(), any());
 
         assertThat(body(complete("safety_question", Map.of("q1", 1))).at("/safety/trigger").asString()).isEqualTo("s1");
-        verify(safety).safetyQuestionAnsweredYes(user, "safety_question:1");
+        verify(safety).safetyQuestionAnsweredYes(user, "safety_question:2026-03-01");
     }
 
     @Test
@@ -400,6 +402,12 @@ class AssessmentApiTest {
     }
 
     @Test
+    void rescoringRunsOnlyAsAJobAndNeedsAQuestionnaire() {
+        assertThat(rescoring).isInstanceOf(Job.class).isNotInstanceOf(ApplicationRunner.class);
+        assertThat(rescoring.run()).isEqualTo(1);
+    }
+
+    @Test
     void purgingRemovesOldAnswersAndExpiredDraftsButKeepsScores() {
         complete("loneliness", Map.of("q1", 1, "q2", 2, "q3", 3));
         save("pss10", Map.of("q1", 3));
@@ -418,7 +426,8 @@ class AssessmentApiTest {
 
     @Test
     void theReleaseIsBlockedWhileTheWordingOfAnAskedQuestionnaireIsMissing() {
-        assertThat(wordingCheck.blockers()).hasSize(6).anyMatch(blocker -> blocker.contains("pss10"))
+        assertThat(wordingCheck.blockers()).hasSize(6).allMatch(blocker -> blocker.contains("alice.questionnaire-texts"))
+                .anyMatch(blocker -> blocker.contains("pss10"))
                 .noneMatch(blocker -> blocker.contains("vviq") || blocker.contains("mini_ipip"));
     }
 

@@ -1,7 +1,9 @@
 package app.alice.plan.internal;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -26,6 +28,7 @@ import app.alice.common.ApiException;
 import app.alice.common.Uuids;
 import app.alice.config.ConfigFiles;
 import app.alice.plan.Activity;
+import app.alice.plan.Activity.OfferedIn;
 import app.alice.plan.Activity.Pillar;
 import app.alice.plan.Activity.Status;
 import app.alice.plan.Activity.Version;
@@ -148,27 +151,69 @@ class PlanService {
                 version.rhythm(), null, disclaimer, activity.status() == Status.DRAFT);
     }
 
-    /** Also accepts a slot from an earlier week, for a session that ran past midnight on Sunday. */
-    WeekView complete(UUID userId, UUID slotId, UUID completionId, int durationSeconds, @Nullable Integer minutesWalked,
-            boolean stoppedEarly) {
+    /**
+     * @param activityId what the user did, or null for the activity that the slot has now
+     * @param finishedAt set by a client that may have been offline since, or null for now
+     */
+    record Completion(UUID id, int durationSeconds, @Nullable Integer minutesWalked, boolean stoppedEarly,
+            @Nullable String activityId, @Nullable Instant finishedAt) {
+    }
+
+    /** Also accepts a slot from an earlier week, for a session that ran past midnight on Sunday or arrives late. */
+    WeekView complete(UUID userId, UUID slotId, Completion completion) {
         store.lock(userId, clock.instant());
         // Before looking for the slot: it can be gone since, after stopping early and then changing the plan
-        Optional<Session> earlier = store.session(userId, completionId);
+        Optional<Session> earlier = store.session(userId, completion.id());
         if (earlier.isPresent()) {
-            if (!earlier.get().slotId().equals(slotId)) {
+            if (!earlier.get().slotId().equals(slotId) && !earlier.get().activityId().equals(completion.activityId())) {
                 throw ApiException.conflict("completion_id_reused", "This completion ID belongs to another slot");
             }
             return week(userId);
         }
+        // A device's clock can run ahead, but nothing is finished in the future
+        Instant now = clock.instant();
+        boolean late = completion.finishedAt() != null && completion.finishedAt().isBefore(now);
+        Instant finishedAt = late ? completion.finishedAt() : now;
+        LocalDate doneOn = accounts.today(userId);
+        if (late) {
+            ZoneId zone = accounts.get(userId).timeZone();
+            if (finishedAt.isBefore(doneOn.minusDays(config.lateSyncDays()).atStartOfDay(zone).toInstant())) {
+                throw ApiException.invalid("invalid_date", "This was finished too long ago");
+            }
+            doneOn = LocalDate.ofInstant(finishedAt, zone);
+        }
         Slot slot = slot(userId, slotId);
-        store.addSession(userId, new Session(completionId, slotId, slot.activityId(), stoppedEarly, durationSeconds, minutesWalked,
-                accounts.today(userId), null), clock.instant());
-        if (!stoppedEarly) {
-            store.setStatus(userId, slotId, SlotStatus.DONE);
+        String activityId = completion.activityId() == null ? slot.activityId() : completion.activityId();
+        if (!activityId.equals(slot.activityId())) {
+            Activity done = catalogue.find(activityId).filter(activity -> activity.offeredIn().contains(OfferedIn.FLEXIBLE_PLAN))
+                    .orElseThrow(() -> ApiException.invalid("invalid_activity", "Not an activity of the Flexible Plan"));
+            if (!completion.stoppedEarly()) {
+                slot = slotFor(userId, done, slot);
+            }
+        }
+        store.addSession(userId, new Session(completion.id(), slot.id(), activityId, completion.stoppedEarly(),
+                completion.durationSeconds(), completion.minutesWalked(), doneOn, null), finishedAt);
+        if (!completion.stoppedEarly()) {
+            store.setStatus(userId, slot.id(), SlotStatus.DONE);
             analytics.track(userId, "activity_completed",
-                    Map.of("activity_id", slot.activityId(), "duration_s", durationSeconds));
+                    Map.of("activity_id", activityId, "duration_s", completion.durationSeconds()));
         }
         return week(userId);
+    }
+
+    /**
+     * Where an activity counts that was swapped for another one while the user did it: in the slot of that week that has
+     * it by now, otherwise back in its own. If the other one is done already, it stays, and only the history has both.
+     */
+    private Slot slotFor(UUID userId, Activity done, Slot asked) {
+        Optional<Slot> having = store.slots(userId, asked.weekId()).stream()
+                .filter(slot -> slot.activityId().equals(done.id())).findFirst();
+        if (having.isEmpty() && asked.status() != SlotStatus.DONE) {
+            Allocation allocation = allocations.current(userId).orElseThrow();
+            store.swap(userId, asked.id(), generator.swapTo(done, asked.pillar(), input(userId, allocation, weekNumber(userId))),
+                    files.releaseId());
+        }
+        return having.orElse(asked);
     }
 
     WeekView rate(UUID userId, UUID slotId, int rating) {
@@ -345,7 +390,8 @@ class PlanService {
                     ActivitySummary.of(activity, version(activity, slot.versionId())));
         }).toList();
         int done = (int) slots.stream().filter(slot -> slot.status() == SlotStatus.DONE).count();
-        return new WeekView(WeekStatus.ACTIVE, week.start(), week.end(), done, slots.size(), store.finishedCount(userId), slots);
+        return new WeekView(WeekStatus.ACTIVE, week.start(), week.end(), done, slots.size(),
+                store.finishedCount(userId) + elsewhere.finishedCount(userId), slots);
     }
 
     /** Falls back to the shortest version if a release has removed the planned one. */

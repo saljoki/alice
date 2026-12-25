@@ -5,20 +5,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.UUID;
 
-import app.alice.checkin.Checkins.Checkin;
+import app.alice.checkin.Checkins;
 import app.alice.common.Uuids;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
+
 @Repository
-class CheckinRepository {
+class CheckinRepository implements Checkins {
 
     private final JdbcClient jdbc;
 
@@ -58,7 +59,8 @@ class CheckinRepository {
                 .params(Uuids.toBytes(userId), date).query(CheckinRepository::read).optional();
     }
 
-    List<Checkin> latest(UUID userId, int count) {
+    @Override
+    public List<Checkin> latest(UUID userId, int count) {
         return jdbc.sql("""
                 SELECT checkin_date, stress, mood FROM checkin WHERE user_id = ? ORDER BY checkin_date DESC LIMIT ?
                 """)
@@ -74,8 +76,8 @@ class CheckinRepository {
                 .params(Uuids.toBytes(userId), from, to).query(CheckinRepository::read).list();
     }
 
-    /** Both dates included. */
-    OptionalDouble averageStress(UUID userId, LocalDate from, LocalDate to) {
+    @Override
+    public OptionalDouble averageStress(UUID userId, LocalDate from, LocalDate to) {
         return between(userId, from, to).stream().mapToInt(Checkin::stress).average();
     }
 
@@ -85,8 +87,7 @@ class CheckinRepository {
                 """)
                 .param(Uuids.toBytes(userId))
                 .query((row, number) -> new Stored(row.getObject("checkin_date", LocalDate.class), row.getInt("stress"),
-                        row.getInt("mood"), row.getObject("recorded_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
-                        row.getObject("saved_at", LocalDateTime.class).toInstant(ZoneOffset.UTC)))
+                        row.getInt("mood"), instant(row, "recorded_at"), instant(row, "saved_at")))
                 .list();
     }
 
@@ -118,10 +119,6 @@ class CheckinRepository {
 
     private static Checkin read(ResultSet row, int number) throws SQLException {
         return new Checkin(row.getObject("checkin_date", LocalDate.class), row.getInt("stress"), row.getInt("mood"));
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     record Stored(LocalDate date, int stress, int mood, Instant recordedAt, Instant savedAt) {

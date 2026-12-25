@@ -31,12 +31,12 @@ record CatalogueFile(@Nullable Status status, List<Entry> activities) {
 
     record VersionEntry(String id, int minutes, @Nullable Boolean eyesOpen, @Nullable Boolean imagery,
             @Nullable Boolean chair, @Nullable List<String> steps, @Nullable List<String> prompts,
-            @Nullable List<Phase> rhythm, @Nullable String audio) {
+            @Nullable List<Phase> rhythm) {
 
         private Version toVersion(Entry entry, @Nullable List<Phase> borrowedRhythm) {
             return new Version(id, minutes, Boolean.TRUE.equals(eyesOpen), Boolean.TRUE.equals(imagery),
                     Boolean.TRUE.equals(chair), firstGiven(steps, entry.steps), firstGiven(prompts, entry.prompts),
-                    firstGiven(rhythm, entry.rhythm, borrowedRhythm), audio);
+                    firstGiven(rhythm, entry.rhythm, borrowedRhythm));
         }
     }
 

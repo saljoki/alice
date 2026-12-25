@@ -11,11 +11,10 @@ import app.alice.allocation.Allocation.Condition;
 import app.alice.allocation.Allocation.FocusArea;
 import app.alice.allocation.Allocation.Journalling;
 import app.alice.allocation.Allocation.LifeArea;
-import app.alice.allocation.Allocation.Need;
 import app.alice.allocation.Allocation.Pace;
 import app.alice.allocation.Allocation.Plan;
 import app.alice.allocation.internal.Decision.FiredRule;
-import app.alice.allocation.internal.Decision.StartToRun;
+import app.alice.allocation.internal.Decision.Need;
 import app.alice.allocation.internal.Decision.StyleLine;
 import app.alice.allocation.internal.Decision.WhyLine;
 import app.alice.assessment.Assessments.Occasion;
@@ -57,7 +56,6 @@ class AllocationRulesTest {
     void structureNeedsBothConscientiousnessAndWillingness(int conscientiousness, Boolean willing, boolean suited) {
         Decision decision = decide(suitedToCalm().with(CONSCIENTIOUSNESS, conscientiousness).willing(willing));
 
-        assertThat(decision.result().structureSuited()).isEqualTo(suited);
         assertThat(fired(decision).contains("R04")).isEqualTo(suited);
         assertThat(plan(decision)).isEqualTo(suited ? Plan.CALM : Plan.FLEXIBLE);
         assertThat(fired(decision)).contains(suited ? "R05" : "R06").doesNotContain(suited ? "R06" : "R05");
@@ -110,16 +108,6 @@ class AllocationRulesTest {
         assertThat(decide(average().withTime(days, 30).with(NEUROTICISM, 20)).result().sessionsPerWeek()).isEqualTo(sessions);
     }
 
-    @ParameterizedTest
-    @CsvSource({"15,true,false", "19,true,false", "20,false,false", "44,false,false", "45,false,true", "120,false,true"})
-    void timePerDay(int minutes, boolean shortestOnly, boolean extendedPractice) {
-        Decision.Result result = decide(average().withTime(3, minutes)).result();
-
-        assertThat(result.minutesPerDay()).isEqualTo(minutes);
-        assertThat(result.shortestVersionsOnly()).isEqualTo(shortestOnly);
-        assertThat(result.extendedPractice()).isEqualTo(extendedPractice);
-    }
-
     // R08 to R10
 
     @ParameterizedTest
@@ -136,7 +124,7 @@ class AllocationRulesTest {
         assertThat(fired(decision).contains("R10")).isEqualTo(areas.contains(FocusArea.CALM));
     }
 
-    // R11 and R22
+    // R11
 
     @Test
     void offersAnAddOnFromSevenHighestRatedFirst() {
@@ -161,19 +149,9 @@ class AllocationRulesTest {
     void noAddOnBelowSevenOrWhenNotAskedOrNotOffered() {
         Person low = average().whenEverythingIsOffered().with(LIFE_MONEY, 6).with(LIFE_HEALTH, 0);
         assertThat(decide(low).result().addOnAreas()).isEmpty();
-        assertThat(fired(decide(low))).doesNotContain("R11", "R22");
+        assertThat(fired(decide(low))).doesNotContain("R11");
         assertThat(decide(average().whenEverythingIsOffered()).result().addOnAreas()).isEmpty();
         assertThat(decide(average().with(LIFE_MONEY, 10)).result().addOnAreas()).isEmpty();
-    }
-
-    @ParameterizedTest
-    @CsvSource({"5,14,2,4", "5,15,1,8", "4,14,2,4", "3,14,1,8"})
-    void addOnPaceFollowsTheGentlerPaceAndFewDays(int days, int neuroticism, int perWeek, int weeks) {
-        Person person = average().whenEverythingIsOffered().with(LIFE_HEALTH, 7).with(NEUROTICISM, neuroticism).withTime(days, 30);
-        Decision decision = decide(person);
-
-        assertThat(decision.result().addOnSchedule()).isEqualTo(new AllocationConfig.Schedule(perWeek, weeks));
-        assertThat(rule(decision, "R22").outcome()).contains("no body scan");
     }
 
     // R12
@@ -214,20 +192,6 @@ class AllocationRulesTest {
             assertThat(RULES.reallocationCheck(Occasion.MONTHLY, now.inputs(), now.inputs())).isEmpty();
             assertThat(RULES.reallocationCheck(Occasion.MONTHLY, now.inputs(), before.inputs())).isEmpty();
         }
-    }
-
-    // R13
-
-    @ParameterizedTest
-    @CsvSource({"5,2,,5,30,RUN_5K", "4,2,,5,30,RUN_3K", "5,1,,5,30,RUN_3K", "3,2,,5,30,RUN_3K", "2,2,,5,30,WALK_3K",
-            "5,2,29.9,5,30,RUN_5K", "5,2,30,5,30,WALK_5K", "5,2,30.1,5,30,WALK_5K", "4,2,30,5,30,WALK_3K",
-            "5,1,30,5,30,WALK_3K", "5,2,,3,30,RUN_5K", "5,2,,2,30,JUST_WALK", "5,2,,3,15,JUST_WALK"})
-    void startToRunVersion(int fitness, int activeDays, String bmi, int days, int minutes, StartToRun expected) {
-        Decision decision = decide(average().with(PERCEIVED_FITNESS, fitness).with(ACTIVE_DAYS, activeDays).withBmi(bmi)
-                .withTime(days, minutes));
-
-        assertThat(decision.result().startToRun()).isEqualTo(expected);
-        assertThat(rule(decision, "R13").outcome()).contains("not offered");
     }
 
     // R17 with D-51
@@ -311,10 +275,9 @@ class AllocationRulesTest {
 
     @ParameterizedTest
     @CsvSource({"39,false", "40,true", "41,true"})
-    void higherTraitAnxietyGetsShorterMeditationsAndNoExtendedPractice(int traitAnxiety, boolean expected) {
-        Decision decision = decide(average().with(STICSA_TRAIT, traitAnxiety).withTime(5, 60));
+    void higherTraitAnxietyGetsShorterMeditations(int traitAnxiety, boolean expected) {
+        Decision decision = decide(average().with(STICSA_TRAIT, traitAnxiety));
         assertThat(decision.result().shorterMeditations()).isEqualTo(expected);
-        assertThat(decision.result().extendedPractice()).isEqualTo(!expected);
         assertThat(fired(decision).contains("R21")).isEqualTo(expected);
     }
 
@@ -429,7 +392,7 @@ class AllocationRulesTest {
     void namesWhatEachRuleLookedAt() {
         Decision decision = decide(average().with(PSS10, 20));
         assertThat(rule(decision, "R02").inputs()).containsEntry("pss10", 20).containsEntry("sticsa_state", 30);
-        assertThat(fired(decision)).containsExactly("R02", "R06", "R10", "R13", "R17", "R18", "R19", "R23", "D-50");
+        assertThat(fired(decision)).containsExactly("R02", "R06", "R10", "R17", "R18", "R19", "R23", "D-50");
     }
 
     @Test

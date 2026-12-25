@@ -4,8 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +20,9 @@ import app.alice.plan.internal.WeekGenerator.Reason;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
 
 /** The SQL behind the Flexible Plan. */
 @Repository
@@ -149,14 +150,14 @@ class PlanStore {
                 .query((row, n) -> new DoneOn(row.getString("activity_id"), row.getObject("done_on", LocalDate.class))).list();
     }
 
-    void addSession(UUID userId, Session session, Instant now) {
+    void addSession(UUID userId, Session session, Instant finishedAt) {
         jdbc.sql("""
                 INSERT INTO activity_session (user_id, id, slot_id, activity_id, stopped_early, duration_seconds,
                                               minutes_walked, done_on, recorded_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
                 .params(Arrays.asList(Uuids.toBytes(userId), Uuids.toBytes(session.id), Uuids.toBytes(session.slotId),
                         session.activityId, session.stoppedEarly, session.durationSeconds, session.minutesWalked,
-                        session.doneOn, utc(now))).update();
+                        session.doneOn, utc(finishedAt))).update();
     }
 
     Optional<Session> session(UUID userId, UUID sessionId) {
@@ -186,17 +187,14 @@ class PlanStore {
                 .param(Uuids.toBytes(userId)).query(Integer.class).single();
     }
 
-    static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-    }
-
     private static final String SELECT_SLOT = """
             SELECT id, week_id, position, activity_id, version_id, pillar, status, rating FROM plan_slot WHERE user_id = ?""";
 
     private static final String SELECT_SESSION = """
             SELECT a.id, a.slot_id, a.activity_id, a.stopped_early, a.duration_seconds, a.minutes_walked, a.done_on,
                 a.recorded_at, s.rating
-            FROM activity_session a LEFT JOIN plan_slot s ON s.id = a.slot_id AND s.user_id = a.user_id
+            FROM activity_session a
+            LEFT JOIN plan_slot s ON s.id = a.slot_id AND s.user_id = a.user_id AND s.activity_id = a.activity_id
             WHERE a.user_id = ?""";
 
     private static Week week(ResultSet row, int n) throws SQLException {
@@ -218,7 +216,7 @@ class PlanStore {
     }
 
     private static Place place(ResultSet row) throws SQLException {
-        return new Place(row.getObject("recorded_at", LocalDateTime.class).toInstant(ZoneOffset.UTC), Uuids.read(row, "id"));
+        return new Place(instant(row, "recorded_at"), Uuids.read(row, "id"));
     }
 
     private static @Nullable Integer integer(ResultSet row, String column) throws SQLException {

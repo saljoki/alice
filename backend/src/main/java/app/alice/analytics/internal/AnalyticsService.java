@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.UUID;
 
 import app.alice.analytics.Analytics;
-import app.alice.config.ConfigFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,12 +22,12 @@ class AnalyticsService implements Analytics {
     private final EventList list;
     private final boolean strict;
 
-    AnalyticsService(AnalyticsEvents events, ConfigFiles configFiles, Clock clock,
+    AnalyticsService(AnalyticsEvents events, EventList list, Clock clock,
             @Value("${alice.analytics.strict:false}") boolean strict) {
         this.events = events;
         this.clock = clock;
         this.strict = strict;
-        this.list = new EventList(configFiles.load("analytics.yaml", AnalyticsFile.class).events());
+        this.list = list;
     }
 
     @Override

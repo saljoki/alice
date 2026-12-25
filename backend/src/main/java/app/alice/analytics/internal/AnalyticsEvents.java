@@ -2,8 +2,6 @@ package app.alice.analytics.internal;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -13,6 +11,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
+
+import static app.alice.common.Columns.instant;
+import static app.alice.common.Columns.utc;
 
 @Repository
 class AnalyticsEvents {
@@ -44,8 +45,7 @@ class AnalyticsEvents {
         return jdbc.sql("SELECT name, occurred_at, received_at, properties FROM analytics_event WHERE user_id = ? ORDER BY occurred_at, id")
                 .param(Uuids.toBytes(userId))
                 .query((row, number) -> new Stored(row.getString("name"),
-                        row.getObject("occurred_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
-                        row.getObject("received_at", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                        instant(row, "occurred_at"), instant(row, "received_at"),
                         json.readValue(row.getString("properties"), PROPERTIES)))
                 .list();
     }
@@ -63,10 +63,6 @@ class AnalyticsEvents {
 
     void deleteAll(UUID userId) {
         jdbc.sql("DELETE FROM analytics_event WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
-    }
-
-    private static LocalDateTime utc(Instant instant) {
-        return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     record Stored(String name, Instant occurredAt, Instant receivedAt, Map<String, Object> properties) {

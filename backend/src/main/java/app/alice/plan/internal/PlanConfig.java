@@ -16,11 +16,12 @@ import app.alice.plan.Activity.Status;
 import org.jspecify.annotations.Nullable;
 
 /** {@code config/plan.yaml}. */
-record PlanConfig(Status status, Week week, List<SlotOrder> slots, Map<Breathing, String> breathing,
+record PlanConfig(Status status, Week week, int lateSyncDays, List<SlotOrder> slots, Map<Breathing, String> breathing,
         Map<Journalling, String> journalling, List<ExtraPillar> extraPillars, Length length, Learning learning,
         Map<Breathing, String> sos, Disclaimer exerciseDisclaimer) {
 
     PlanConfig {
+        check(lateSyncDays >= 0, "lateSyncDays");
         for (Breathing type : Breathing.values()) {
             check(breathing.containsKey(type) && sos.containsKey(type), "no activity for breathing type " + type);
         }

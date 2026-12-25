@@ -83,10 +83,8 @@ class AuthController {
 
     /** For a phone that was lost, or a shared computer that is still signed in. Works for a locked account too. */
     @PostMapping("/sign-out-everywhere")
-    ResponseEntity<Void> signOutEverywhere(@CurrentUser @Nullable UUID userId) {
-        if (userId != null) {
-            sessions.revokeAll(userId);
-        }
+    ResponseEntity<Void> signOutEverywhere(@CurrentUser UUID userId) {
+        sessions.revokeAll(userId);
         return signedOut();
     }
 

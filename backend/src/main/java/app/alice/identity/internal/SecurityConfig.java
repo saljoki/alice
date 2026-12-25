@@ -63,6 +63,8 @@ class SecurityConfig {
         return http
                 .securityContext(context -> context.securityContextRepository(contexts))
                 .authorizeHttpRequests(requests -> requests
+                        // Without a session nobody knows whose devices to sign out, and the user must hear that.
+                        .requestMatchers("/api/auth/sign-out-everywhere").authenticated()
                         .requestMatchers("/actuator/**", "/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/account").permitAll()
                         // What a locked account can still do (D-33). Without /api/me the app couldn't tell it is locked.

@@ -25,6 +25,7 @@ import app.alice.identity.Signups;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -118,14 +119,17 @@ class AccountService implements Accounts, AccountAccess {
     /**
      * Updates "About you". What the user leaves out keeps its value. Height and weight are only used to work out the
      * BMI, and anything this release doesn't ask for isn't kept.
+     *
+     * <p>Reads committed data, so that after waiting for a change in another tab it sees what that one did.
      */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void changeProfile(UUID userId, @Nullable Sex sex, int daysPerWeek, int minutesPerDay,
             @Nullable Boolean willingToFollowPlan, @Nullable BigDecimal heightCm, @Nullable BigDecimal weightKg) {
         if (!values.daysPerWeek().allows(daysPerWeek) || !values.minutesPerDay().allows(minutesPerDay)) {
             throw ApiException.invalid("invalid_time_commitment", "Not one of the days or minutes on offer");
         }
         boolean asked = asksForCalmProgramme();
+        accounts.lock(userId);
         Profile before = get(userId).profile();
         accounts.updateProfile(userId, sex, daysPerWeek, minutesPerDay, asked ? willingToFollowPlan : null,
                 asked ? bmi(heightCm, weightKg) : null);

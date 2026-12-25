@@ -17,11 +17,10 @@ import app.alice.allocation.Allocation.Condition;
 import app.alice.allocation.Allocation.FocusArea;
 import app.alice.allocation.Allocation.Journalling;
 import app.alice.allocation.Allocation.LifeArea;
-import app.alice.allocation.Allocation.Need;
 import app.alice.allocation.Allocation.Pace;
 import app.alice.allocation.Allocation.Plan;
 import app.alice.allocation.internal.Decision.FiredRule;
-import app.alice.allocation.internal.Decision.StartToRun;
+import app.alice.allocation.internal.Decision.Need;
 import app.alice.allocation.internal.Decision.StyleLine;
 import app.alice.allocation.internal.Decision.WhyLine;
 import app.alice.allocation.internal.ToneProfile.Dimension;
@@ -35,7 +34,9 @@ import static app.alice.assessment.ScoreKey.*;
 /**
  * The allocation rules (specification section 5): the same inputs always give the same decision.
  *
- * <p>R14 to R16 (social group, group prominence, leaderboards) are not built: there are no groups yet (D-01).
+ * <p>Not built: R13 (Start to Run comes in R4) and R14 to R16 (social group, group prominence, leaderboards), because
+ * there are no groups yet (D-01). What an add-on (R22) and the time per day (R23) mean for a session or a week is up to
+ * the modules {@code programme} and {@code plan}.
  */
 final class AllocationRules {
 
@@ -59,8 +60,7 @@ final class AllocationRules {
         List<FiredRule> fired = new ArrayList<>();
 
         Need need = need(in, fired);
-        boolean structureSuited = structureSuited(in, fired);
-        Plan plan = plan(need, structureSuited, in, fired);
+        Plan plan = plan(need, structureSuited(in, fired), in, fired);
         Pace pace = pace(in, in.daysPerWeek());
         if (hasGentlerProfile(in)) {
             fired.add(new FiredRule("R07", scores(in, NEUROTICISM, STICSA_TRAIT), "pace gentler"));
@@ -68,24 +68,18 @@ final class AllocationRules {
         List<FocusArea> focusAreas = focusAreas(in, fired);
         List<LifeArea> addOnAreas = addOnAreas(in);
         List<LifeArea> addOnFirst = highestRated(addOnAreas, in, fired);
-        StartToRun startToRun = startToRun(in, fired);
         List<Journalling> journalling = journalling(in, fired);
         ToneProfile tone = tone(in, fired);
         boolean imagery = imagery(in, fired);
         boolean chairMovement = chairMovement(in, fired);
         boolean shorterMeditations = shorterMeditations(in, fired);
-        AllocationConfig.Schedule addOnSchedule = addOnAreas.isEmpty() ? null : addOnSchedule(pace, addOnFirst, fired);
         int sessionsPerWeek = sessionsPerWeek(plan, pace, in.daysPerWeek());
-        boolean shortestVersionsOnly = in.minutesPerDay() < config.timeCommitment().shortestVersionsBelowMinutes();
-        boolean extendedPractice = !shorterMeditations
-                && in.minutesPerDay() >= config.timeCommitment().extendedPracticeMinutesAtLeast();
         fired.add(new FiredRule("R23", inputs("days_per_week", in.daysPerWeek(), "minutes_per_day", in.minutesPerDay()),
-                sessionsPerWeek + " sessions a week" + (shortestVersionsOnly ? ", shortest versions only" : "")));
+                sessionsPerWeek + " sessions a week"));
 
-        return new Decision(new Decision.Result(need, structureSuited, new PlanChoice(plan, focusAreas, pace),
-                sessionsPerWeek, in.minutesPerDay(), addOnAreas, addOnFirst, addOnSchedule, journalling,
-                breathing(in, fired), imagery, chairMovement, shorterMeditations, extendedPractice, shortestVersionsOnly,
-                startToRun, conditions(in), tone,
+        return new Decision(new Decision.Result(need, new PlanChoice(plan, focusAreas, pace), sessionsPerWeek,
+                in.minutesPerDay(), addOnAreas, addOnFirst, journalling, breathing(in, fired), imagery, chairMovement,
+                shorterMeditations, conditions(in), tone,
                 styleLines(tone.on(Dimension.DIRECTNESS), tone.on(Dimension.SOCIAL_FRAMING), focusAreas),
                 whyLines(plan, focusAreas, sessionsPerWeek <= in.daysPerWeek())), fired);
     }
@@ -245,37 +239,6 @@ final class AllocationRules {
     private static int rating(Inputs in, LifeArea area) {
         Integer rating = in.scoreIfAsked(LIFE_AREAS.get(area));
         return rating == null ? 0 : rating;
-    }
-
-    private AllocationConfig.Schedule addOnSchedule(Pace pace, List<LifeArea> first, List<FiredRule> fired) {
-        AllocationConfig.Schedule schedule = pace == Pace.GENTLER ? config.addOn().gentler() : config.addOn().standard();
-        fired.add(new FiredRule("R22", inputs("pace", name(pace), "add_on", names(first)),
-                schedule.sessionsPerWeek() + " a week for " + schedule.weeks() + " weeks"
-                        + (first.contains(LifeArea.HEALTH) ? ", no body scan during the health add-on" : "")));
-        return schedule;
-    }
-
-    /** The main goal isn't asked yet (D-43), so this answers "which version, if they wanted one". */
-    private StartToRun startToRun(Inputs in, List<FiredRule> fired) {
-        AllocationConfig.StartToRun cut = config.startToRun();
-        int fitness = in.score(PERCEIVED_FITNESS);
-        boolean walk = atLeast(in.bmi(), cut.walkBmiAtLeast()) || fitness <= cut.walkFitnessAtMost();
-        boolean shortDistance = fitness <= cut.shortDistanceFitnessAtMost()
-                || in.score(ACTIVE_DAYS) <= cut.shortDistanceActiveDaysAtMost();
-        StartToRun version;
-        if (in.daysPerWeek() < cut.daysPerWeekAtLeast() || in.minutesPerDay() < cut.minutesPerDayAtLeast()) {
-            version = StartToRun.JUST_WALK;
-        } else if (walk) {
-            version = shortDistance ? StartToRun.WALK_3K : StartToRun.WALK_5K;
-        } else {
-            version = shortDistance ? StartToRun.RUN_3K : StartToRun.RUN_5K;
-        }
-        Map<String, Object> looked = scores(in, PERCEIVED_FITNESS, ACTIVE_DAYS);
-        looked.put("bmi", in.bmi());
-        looked.put("days_per_week", in.daysPerWeek());
-        looked.put("minutes_per_day", in.minutesPerDay());
-        fired.add(new FiredRule("R13", looked, name(version) + ", not offered in this release"));
-        return version;
     }
 
     /** R17 with D-51: expressive writing counts its two conditions only together. */

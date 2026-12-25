@@ -436,7 +436,7 @@ class ProgrammeApiTest {
     }
 
     @Test
-    void aNewTimeCommitmentReachesTheProgrammeAndTheAddOn() {
+    void aPlanAtAnotherPaceReachesTheProgrammeAndTheAddOn() {
         choose(PLAIN);
         rate(ScoreKey.LIFE_WORK, 9);
         post("/api/programmes/add-ons/work/start", "").is(200);
@@ -586,6 +586,14 @@ class ProgrammeApiTest {
         String someoneElses = thirdPage.text("$.items[0].id");
         user = TestUsers.create(db);
         get("/api/history?before=" + someoneElses).isProblem(404, "not_found");
+    }
+
+    @Test
+    void sessionsCountInTheTotalThatTheWeeklyPlanShows() {
+        choose(PLAIN);
+        doSession("CP-W1-S1");
+        choose(PLAIN.withPlan(Plan.FLEXIBLE));
+        assertThat(get("/api/plan/week").is(200).<Integer>at("$.doneEver")).isEqualTo(1);
     }
 
     @Test

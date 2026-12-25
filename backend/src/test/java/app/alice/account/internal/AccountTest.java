@@ -91,10 +91,10 @@ class AccountTest {
         MvcTestResult created = browser.signUp(Browser.newAddress());
 
         assertThat(created).hasStatus(HttpStatus.CREATED).bodyJson().isStrictlyEqualTo("""
-                {"access": "active", "lockedBecause": null, "deletionOn": null,
+                {"accountId": "%s", "access": "active", "lockedBecause": null, "deletionOn": null,
                  "profile": {"sex": null, "daysPerWeek": null, "minutesPerDay": null, "willingToFollowPlan": null, "hasBmi": false},
                  "asks": {"willingToFollowPlan": false, "bodyMeasurements": false},
-                 "timeZone": "Europe/London", "today": "%s"}""".formatted(LocalDate.now(ZoneId.of("Europe/London"))));
+                 "timeZone": "Europe/London", "today": "%s"}""".formatted(Browser.read(created, "$.accountId"), LocalDate.now(ZoneId.of("Europe/London"))));
         assertThat(browser.get("/api/me")).hasStatusOk();
         assertThat(browser.get("/api/consents")).hasStatusOk().bodyJson()
                 .extractingPath("$.consents[*].type").asArray().containsExactly("service", "health_data", "reminders");
@@ -141,7 +141,8 @@ class AccountTest {
 
         assertThat(countAccounts()).isEqualTo(before);
         assertThat(newestAccount()).isEqualTo(userId);
-        assertThat(consents.given(userId, Consents.Type.HEALTH_DATA)).isTrue();
+        assertThat(browser.get("/api/consents")).bodyJson().extractingPath("$.consents[?(@.type == 'health_data')].given")
+                .asArray().containsExactly(true);
     }
 
     @ParameterizedTest

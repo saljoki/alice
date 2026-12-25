@@ -68,7 +68,7 @@ class TestCatalogue implements Activities {
             String[] parts = version.split(":");
             boolean eyesOpen = kind != Kind.GUIDED || parts[0].equals("short");
             all.add(new Version(parts[0], Integer.parseInt(parts[1]), eyesOpen, false, false, List.of("Step"), List.of(),
-                    List.of(), null));
+                    List.of()));
         }
         activities.putIfAbsent(id, new Activity(id, id, id, List.of(id.startsWith("MOV") ? Pillar.MOVE : Pillar.CALM), kind,
                 Set.of(OfferedIn.FLEXIBLE_PLAN), Set.of(), all, List.of("E15"), Status.DRAFT));
@@ -79,7 +79,7 @@ class TestCatalogue implements Activities {
                 (String) version.get("id"), (Integer) version.get("minutes"), Boolean.TRUE.equals(version.get("eyesOpen")),
                 Boolean.TRUE.equals(version.get("imagery")), Boolean.TRUE.equals(version.get("chair")),
                 strings(version.get("steps") != null ? version.get("steps") : entry.get("steps")),
-                strings(version.get("prompts") != null ? version.get("prompts") : entry.get("prompts")), List.of(), null)).toList();
+                strings(version.get("prompts") != null ? version.get("prompts") : entry.get("prompts")), List.of())).toList();
         return new Activity((String) entry.get("id"), (String) entry.get("name"), (String) entry.get("description"),
                 strings(entry.get("pillars")).stream().map(pillar -> Pillar.valueOf(pillar.toUpperCase())).toList(),
                 Kind.valueOf(((String) entry.get("kind")).toUpperCase()), Set.of(), Set.of(), versions,
