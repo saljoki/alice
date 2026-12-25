@@ -2,15 +2,19 @@ import { expect, type Locator, type Page, test } from '@playwright/test'
 import { answerAll } from './api.ts'
 import { codeFor, newEmail, watchForErrors } from './support.ts'
 
-/** Tabs to the control, as someone without a mouse has to. After the last one, Playwright's Firefox stays there, so it goes back. */
+/**
+ * Tabs forwards until the control has the focus, as someone without a mouse has to. Playwright's Firefox stays on the last
+ * control of a page, so there it goes back. In any other browser, staying would mean that the keyboard is trapped.
+ */
 async function tabTo(page: Page, target: Locator): Promise<void> {
   await expect(target).toBeVisible()
+  const staysAtTheEnd = page.context().browser()?.browserType().name() === 'firefox'
   let key = 'Tab'
   for (let press = 0; press < 40; press++) {
     if (await target.evaluate((element) => element === document.activeElement)) return
     const before = await page.evaluateHandle(() => document.activeElement)
     await page.keyboard.press(key)
-    if (await before.evaluate((element) => element === document.activeElement)) key = 'Shift+Tab'
+    if (staysAtTheEnd && (await before.evaluate((element) => element === document.activeElement))) key = 'Shift+Tab'
   }
   throw new Error(`Never reached ${target}`)
 }
