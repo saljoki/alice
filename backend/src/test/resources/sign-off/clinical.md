@@ -15,7 +15,7 @@ At the end of the first questions, everyone is asked:
 "{{questionnaires/safety_question.yaml > recall}}" stands above it, and "{{questionnaires/safety_question.yaml > instruction}}" below. The answers are Yes and No. In the overview of all questions, it is called "{{questionnaires/safety_question.yaml > title}}".
 
 - **After a Yes,** the help screen (Clinical 5) opens at once and stays until the user closes it. With "Continue", they go on to a normal plan (D-35).
-- **Nobody is told.** Alice records that and when the help screen was shown. A No is not recorded as an answer, only that the question was answered.
+- **Nobody is told, and nobody follows up.** Alice records that and when the help screen was shown. A No is not recorded as an answer, only that the question was answered.
 
 Please look at these points:
 
@@ -23,6 +23,7 @@ Please look at these points:
 - **It is asked once,** on joining, and never again, not in week 4 or 8 either. If it moves forward, people who take more than {{assessment.yaml > occasions > onboarding > safety_question > askAgainAfterDays}} days to join are asked a second time.
 - **After a Yes, no reminder stays on the home screen.** After a high questionnaire score (Clinical 2), one does for {{safety.yaml > triggers > s3 > cardForDays}} days (P-113).
 - **Without a connection,** a Yes still opens the help screen. But it is not on record until the user answers again (P-46).
+- **Is it enough that Alice shows the help list after a Yes?** The lawyer is asked whether the law wants more (Legal 4).
 - The wording is a draft from the specification, not a validated question.
 
 We have no study for this rule. {{exemption evidence.yaml > others > S1}} We have none for the question either. {{exemption questionnaires/safety_question.yaml}}

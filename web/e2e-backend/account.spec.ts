@@ -258,6 +258,37 @@ test('someone who signs in and turns out to be under 18 leaves no sign-up behind
   expect(await (await call(page, 'POST', '/api/account', joining)).json()).toMatchObject({ code: 'invalid_signup_token' })
 })
 
+test('an account whose confirmation got lost is not deleted by a year under 18, and its owner hears of it', async ({ page }) => {
+  const email = newEmail()
+  await page.route('**/api/account', async (route) => {
+    await route.fetch()
+    await route.abort()
+  })
+  await page.goto('/join')
+  await page.getByText('Use of my data to run Alice').click()
+  await page.getByText('Use of my health information').click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await fillInNext(page, 'Year of birth', '1990')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await fillInNext(page, 'Email address', email)
+  await page.getByRole('button', { name: 'Send me a code' }).click()
+  await enter(page, email)
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'What’s your email address?' })).toBeVisible()
+  await page.goBack()
+  await fillInNext(page, 'Year of birth', String((await backendTime(page)).getUTCFullYear() - 15))
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText('An account was already set up with your email address.')).toBeVisible()
+  await expect(page.getByText('We haven’t kept')).toHaveCount(0)
+
+  // Whoever can read the emails can still sign in, and so delete it.
+  await page.context().clearCookies()
+  await page.goto('/')
+  await signIn(page, email)
+  await expect(page).toHaveURL('/about-you')
+})
+
 test('days and minutes can be changed and count for the next activity', async ({ page }) => {
   const errors = watchForErrors(page)
   await newUser(page, { daysPerWeek: 4, minutesPerDay: 30 })

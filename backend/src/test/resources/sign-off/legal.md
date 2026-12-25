@@ -32,7 +32,7 @@ Please look at these points:
 - **Withdrawing one of the two required consents** locks Alice at once. Only help, the SOS exercises, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after {{account.yaml > deletion > daysAfterWithdrawal}} days (D-33). An email says so (Legal 10), because anyone at an open browser could have done it.
 - **Deleting the account** locks it at once too. Everything is deleted {{account.yaml > deletion > daysAfterRequest}} days later. We promise 30, which leaves time to repeat a deletion that failed.
 - **A sign-up that broke off** waits for {{account.yaml > deletion > daysAfterUnfinishedSignup}} day. After that, the next nightly job deletes it.
-- **An account nobody uses** is deleted after {{period retention.yaml > limits > inactiveAfter}}, {{period retention.yaml > limits > inactivityNotice}} after an email that says so.
+- **An account nobody uses:** after {{period retention.yaml > limits > inactiveAfter}} without a visit, we send an email. {{period retention.yaml > limits > inactivityNotice}} after that, the account is deleted, unless the person has signed in again.
 - **What stays:** the record of what the user agreed to, and the note that the account was deleted, for {{period retention.yaml > limits > proofKeptAfterDeletion}}. Is that period right, and does the law ask for it?
 - Backups are overwritten within 35 days. That is the plan for the servers, which don't exist yet.
 
@@ -68,6 +68,7 @@ Please look at these points:
 
 - The specification says that these records hold "no content". Ours hold the scores and ratings above (P-37).
 - If someone has withdrawn consent and opens the help list, we store nothing (P-34). Is that right?
+- **Nobody at Alice follows up,** not even after a Yes to the question about self-harm. The user sees the help list, and that is all. Does the law ask us to do more once we hold such an answer?
 
 {{answer retention.yaml}}
 
@@ -77,7 +78,7 @@ All texts are in [public-pages.md](public-pages.md). They are our drafts. What s
 
 Please look at these points:
 
-- **The privacy notice names everything that Alice and the browser store today.** It doesn't cover messages that people send us, because nobody has decided who reads them and how long we keep them (Legal 10).
+- **The privacy notice names everything that Alice and the browser store today.** Two things have to be added once they are decided: messages that people send us (Legal 10), and what the companies that run the servers and send the emails record (Legal 11).
 - **Someone who has lost their old mailbox** can't change their address by themselves, because we first send a code to the old one. The support page has a gap there: what may we accept as proof that it's them (P-160)?
 
 {{answer }}
@@ -95,10 +96,13 @@ The page "Exercise and your health" in [public-pages.md](public-pages.md) says m
 ## Legal 7. Age and sex
 
 - **Alice is for people aged {{account.yaml > minimumAge}} and over.** We ask for the year of birth and store only that. If the year leaves it open, we ask "{{web features/onboarding/JoinPage.tsx: Have you already turned 18?}}" We don't check any proof. Someone who is too young sees the help list, and nothing is sent (D-30).
-- **One exception:** someone who tries to sign in before joining has already given us their email address when we ask for their age. If they are too young, we delete it at once. If they hadn't confirmed it, or the connection breaks, it goes with the nightly job, and the screen says "{{web features/onboarding/JoinPage.tsx: Your email address will be gone within 3 days at the latest.}}"
+- **One exception:** sometimes we already have the email address when we ask for the age, mostly because someone tried to sign in before joining. If they are too young, we delete it at once. If that isn't possible, for example because they never confirmed it, the nightly job deletes it, and the screen says "{{web features/onboarding/JoinPage.tsx: Your email address and anything else that reached us will be gone within 3 days at the latest.}}" A finished account is never deleted because of a year that someone enters.
 - **"{{web features/onboarding/AboutYouPage.tsx: What is your sex? (optional)}}"** has this explanation: "{{web features/onboarding/AboutYouPage.tsx: It doesn’t change your plan. It helps us check that Alice works well for everyone.}}" Nothing else uses the answer, so the data protection impact assessment has to justify it (D-43).
 
-Please look at this point: **the year of birth is the only check.** Someone who is refused can go back and enter another year, so some users will be under {{account.yaml > minimumAge}}. Is that enough for an app like this?
+Please look at these points:
+
+- **The year of birth is the only check.** Someone who is refused can go back and enter another year, so some users will be under {{account.yaml > minimumAge}}. Is that enough for an app like this?
+- **What do we do when we learn that a user is under {{account.yaml > minimumAge}},** for example because they or a parent write to us? Nothing is planned yet (P-165).
 
 {{answer account.yaml}}
 
@@ -143,8 +147,8 @@ Please look at these points:
 These come from our [threat model](../THREAT_MODEL.md). Changes to the app alone can't settle them.
 
 - **The police or a court demands data** (TM-18), for example about custody of a child. What the law demands, we have to hand over, also a Yes to the question about self-harm. Today, our [runbook](../RUNBOOK.md) says to give nothing and to ask the data protection contact, who isn't named yet. Who decides, do we tell the person, and is it enough that the privacy notice says "{{web features/public/PrivacyNoticePage.tsx: We may have to pass data on when the law requires it.}}"?
-- **Someone close reads along** (TM-01, TM-02). Whoever can read a person's email can sign in as them, and Alice doesn't show it. A browser stays signed in until the person signs out, for up to {{identity.yaml > session > idleDays}} days without use. We plan a list of devices and a choice for shared computers (P-146, P-147). Do they have to be there at launch?
-- **Someone is forced to delete their account or to hand over the download** (TM-04). Support can stop a deletion for {{account.yaml > deletion > daysAfterRequest}} days. We can't prevent the rest. The clinical reviewer is asked about help for people who suffer domestic abuse (Clinical 5).
+- **Someone close reads along** (TM-01, TM-02). Whoever can read a person's email can sign in as them, and Alice doesn't show it. They can even change the address, and then we have no way to give the account back. A browser stays signed in until the person signs out, for up to {{identity.yaml > session > idleDays}} days without use. We plan a list of devices and a choice for shared computers (P-146, P-147). Do they have to be there at launch?
+- **Someone is forced to delete their account or to hand over the download** (TM-04). Support can stop a deletion for {{account.yaml > deletion > daysAfterRequest}} days, once somebody is named to do it. We can't prevent the rest, and nobody gets an email when the data is downloaded. Do we have to do more? The clinical reviewer is asked about help for people who suffer domestic abuse (Clinical 5).
 - **One database system holds both email addresses and answers** (TM-15), in two parts with separate access. Its administrators could see both. Is that separate enough (D-15)?
 - **Other companies would see traces** (TM-16): the server company internet addresses and which pages were opened, the email company addresses and the name Alice. What do the contracts have to say about that?
 
