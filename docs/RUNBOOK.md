@@ -28,7 +28,7 @@ What to do when something has to happen outside the app. Rehearse each procedure
 | `alice.questionnaire-texts` | the licensed wording | the same, or not set | not set |
 | `alice.privacy.deletion-log` (jobs only) | folder of the mounted deletion-log bucket | the same, with its own bucket | any folder |
 
-- **"Release … isn't ready for real people"** at start-up is the release gate. The list under it names every unapproved value, unsigned evidence entry and missing wording. Get them approved in `config/`. Don't switch the gate off.
+- **"Release … isn't ready for real people"** at start-up is the release gate. The list under it names every unapproved value, missing or unsigned evidence entry and missing wording that this release uses. Get them approved in `config/`, see [its README](../config/README.md). Don't switch the gate off.
 - **Logs** are one JSON object per line. Every response has an `X-Request-Id` header, and `requestId` is on each line logged for that request. Logs hold no user IDs, answers, scores, addresses or error messages. An error shows its type, database code and place in the code.
 
 ## Jobs
@@ -42,7 +42,7 @@ java -jar alice-backend.jar --alice.job=<name> --server.port=0
 | Job | When | Does |
 |---|---|---|
 | `retention` | Every night | Removes or condenses what has reached its limit in `config/retention.yaml`. Emails people whose account has been unused for 24 months and, 30 days later, starts the deletion. Removes proof of consent 6 years after a deletion |
-| `delete-accounts` | Every night, after `retention` | Deletes accounts whose day has come: 28 days after a request, 30 after withdrawing service or health consent (`config/account.yaml`), or after the inactivity notice. Finishes deletions that were interrupted |
+| `delete-accounts` | Every night, after `retention` | Deletes accounts whose day has come: 28 days after a request, 30 after withdrawing service or health consent (`config/account.yaml`), or after the inactivity notice. Also deletes accounts whose sign-up broke off, a day later. Finishes deletions that were interrupted |
 | `replay-deletions` | Only after a restore | Deletes again whatever was deleted since the backup |
 
 **A job failed.** Every job can be started again at any time, and one account or table that fails doesn't stop the others. The log names the table, but never the account.

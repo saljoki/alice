@@ -11,23 +11,14 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 
 | ID | Severity | Problem | Next step |
 |---|---|---|---|
-| P-01 | High | On the real backend, only joining, the questionnaires and the start of the first week are tested so far. The other screens have only run against a simulated API. | Test the other journeys too, including weeks 4 and 8 |
-| P-02 | High | The release gate also stops on drafts of the programmes that are switched off, so R1 couldn't launch until the R2 and R3 content is approved. | Skip files that the release doesn't offer |
-| P-03 | Medium | The release gate doesn't notice a rule, measure or activity that names no evidence at all. There is also no way to record an agreed exemption (M0-7). | Require the entry and add a format for exemptions |
-| P-04 | Medium | A sign-up that breaks off between the two databases can leave an account row (birth year and time zone) that no job deletes. | Clean up accounts without an identity |
-| P-05 | Low | The consent text says people can change their mind in settings. During onboarding only the questionnaire overview links there. | Add the link to "about you" and the first plan offer |
 | P-06 | Medium | We ask for consent to reminders, but the web app sends none. | Ask only once reminders exist |
 | P-07 | Medium | Tested in Chromium only. No Firefox, Safari or real screen reader yet. | Part of the accessibility audit (M4-6) |
 | P-08 | Medium | Behind a load balancer, all users could share one sign-in limit if its address isn't trusted. | Check when the infrastructure is built (M0-3) |
-| P-09 | Low | The breathing animation reads "in", "hold" and "out" from the label text, so rewording a label could break it. The web app also keeps its own copy of the SOS exercises for offline use. | Send the kind of each phase, and generate the copy from config |
-| P-10 | Low | Some values exist in two config files and must be changed together: the add-on threshold, the 20 and 45 minute limits, the breathing and journalling mappings, and the exercise disclaimer. | Keep each one in a single file, or test that they match |
-| P-11 | Low | No test proves that the data export is complete. One field is missing: when the user's plan started. | Compare the export with the columns of each table |
-| P-12 | Low | A safety event is identified by its UTC day, so a request repeated just after midnight can record it twice. The user still sees the right screen. | Identify it by the questionnaire it belongs to |
-| P-13 | Low | An impossible date in an SOS record gives a server error instead of a refusal. No normal client sends one. | Check the range |
-| P-14 | Low | The total number of sessions (D-57) isn't shown, because the API doesn't return it. | Add it to the week |
-| P-15 | Medium, R2 | Changing the days per week doesn't reach a running programme, and an add-on can start at the wrong pace. | Tell the programme when the time commitment changes |
-| P-16 | Medium, R2 | People who join before the Calm Programme is switched on are never asked the imagery questions it needs. | Ask them before the first offer |
-| P-17 | Low, R2 | Programme sessions don't appear in the history, and tone variants and shorter step lists (T16) aren't built for them. | Build with R2 |
+| P-09 | Low | The breathing animation reads "in", "hold" and "out" from the label text, so rewording a label could break it. | Send the kind of each phase |
+| P-17 | Low, R2 | Tone variants and shorter step lists (T16) aren't built for programme sessions. | Build with R2 |
+| P-18 | Medium | Nothing checks our Java libraries for known vulnerabilities. The web libraries had none on 25 December. | Add a scan to CI |
+| P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
+| P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 
 ## Open: someone else has to decide
 
@@ -41,11 +32,19 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-35 | Medium | If very high stress stops and returns within 7 days, the user sees a help card, not the full screen again (D-37). | Clinical | As described |
 | P-36 | Medium | One check-in of 7 or more already counts as "high daily stress" when suggesting activities. The spec gives neither a number nor a minimum of check-ins. | Science | As described |
 | P-37 | Medium | Safety events store the numbers that set them off, so that decisions can be checked (D-65). The Data Management sheet says "no content". | Legal | Stored |
-| P-38 | Medium | The help text opens with "It sounds like things are hard right now", also for someone who only looks at the help screen. | Clinical | As in the spec |
+| P-38 | Medium | The help text opens with "It sounds like things are hard right now", also for someone who only looks at the help screen. | Clinical | As in the spec, except for one dash |
 | P-39 | Medium | The under-18 screen shows the adult help list. Services for young people, such as Childline, aren't on it. | Clinical | Adult list |
 | P-40 | Medium | The web check-in needs a connection. The spec wants it to work offline. | Kevin | Offline comes with mobile (A-3) |
 | P-41 | Low | "After 3 completions" in D-47 can be read two ways. We wait for 3 completions that have a check-in on that day and the next. | Science | As described |
+| P-44 | Medium | People with higher trait anxiety should get shorter, eyes-open versions of "sitting practices" (R21). We only do that for the breathing meditation. Loving-kindness is done sitting too, and has no eyes-open version. | Clinical | Up to 20 minutes, eyes closed if they like |
+| P-45 | Medium | The help card on Home stays as long as the last 7 check-ins meet S2, even if they are weeks old. | Clinical | As described |
+| P-46 | Low | If a Yes to the safety question can't be sent, help appears at once, but nothing is on record until the user answers again. D-41 speaks against keeping the answer in the browser. | Clinical | Not recorded |
+| P-47 | Low | Someone who misses the whole week 8 window (days 56 to 83) only gets the monthly stress questions after that, so their focus area is never checked again. | Science | As described |
+| P-48 | Low | An activity that was planned but never done counts as tried (D-47), so it no longer gets the priority of a new one. | Science | As described |
+| P-49 | Low | The browser keeps waiting help and SOS records until they are sent or the user signs out, and the email address while someone is joining. | Legal | To be named in the privacy notice |
 | P-42 | Medium, R2 | The programme sheet puts the week 4 and week 8 questionnaires inside two sessions, but they only become due on days 28 and 56, after someone on schedule has passed those sessions. | Science | Home asks them when they are due |
+| P-53 | Medium, R2 | Some programme sessions are shorter or longer than in the sheet, because the activities have other lengths. W4-S1 takes 5 minutes instead of 15 to 20. | Science | Shown with their true length |
+| P-54 | Low, R2 | Loving-kindness has no version with pictures in the mind, so people with vivid imagery get the same as everyone else. | Science | One version |
 | P-43 | Medium, R3 | Some of the advice services named in the sheet may not cover Scotland or Northern Ireland. | Content owner | As in the sheet, not checked |
 
 ## Accepted
@@ -53,7 +52,6 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | ID | Problem | Why |
 |---|---|---|
 | P-50 | Someone who knows an email address can use up its sign-in codes and block that person for a while. | Comes with any limit on codes. The block ends by itself |
-| P-51 | If the reply to a high score is lost and the retry comes on the next day, the help screen isn't repeated. | Rare, and the help button is on every screen |
 | P-52 | Two deletion requests at the same moment can send two emails. | The deletion still happens once |
 
 ## Fixed
@@ -82,3 +80,25 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-79 | Calm Programme | Restarting overwrote the user's own number of sessions, and a new pace could be ignored. | Both keep the user's choice |
 | P-80 | Safety | Nothing stopped a later change from making the safety code depend on a release switch or on tone. | The build fails if it does |
 | P-81 | Release | The container couldn't be built, because the image lacks `unzip` and the Maven wrapper then downloads another archive. | `unzip` is installed for the build |
+| P-01 | Everything | The web app had never run on the real backend. | 57 journeys now do, some over 84 days |
+| P-02, P-03 | Release | The release gate stopped R1 because of drafts that only the switched-off programmes use, and didn't notice missing evidence. | It looks at what the release offers. Evidence is required, or an exemption with a name and a date |
+| P-04 | Privacy | A sign-up that broke off left an account that nobody could reach or delete. | Deleted after a day |
+| P-05 | Privacy | During onboarding, two screens had no link to the consent settings. | Added |
+| P-10 | Config | Values that exist in two files could drift apart. | Tests compare them |
+| P-11 | Privacy | The data export lacked several fields and gave days as midnight in UTC. | Completed. A test fails for every new column until it is exported or left out for a reason |
+| P-12, P-51 | Safety | A request repeated after midnight recorded a safety event twice, and the help screen wasn't shown again. | An event belongs to the answer, not to the day |
+| P-13 | Robustness | An impossible date, an upload or a consent without a type gave a server error. | Handled. Thousands of random requests found no other |
+| P-14 | Weekly plan | The total number of sessions wasn't shown. | "6 activities since you started" |
+| P-15, P-16 | Calm Programme | A change of days didn't reach a running programme. People who had joined before the switch were never asked the questions it needs. | Both fixed. Finished sessions also appear in the history |
+| P-82 | Security | Every signed-in answer replaced the token that protects saves, so a save sent at the same moment was refused at random. In one run, 5 of 12 presses of the help button were lost. | The token stays the same during a session |
+| P-83 | Security | After signing out, a token left in the browser from joining could open the account again. | Signing out deletes it |
+| P-84 | Security | Emails with sign-in codes could have been sent unencrypted. | Encryption is required, otherwise the email isn't sent |
+| P-85 | Security | After losing a phone, the only way to end its session was to change the email address. | "Sign out on all devices" in the account settings |
+| P-86 | Check-in | With Alice open in two windows, a change in one put the other feeling back to its old value. A check-in that failed to save was lost on leaving the page, and a page left open past midnight refused the new one. | All three fixed |
+| P-87 | Plan offer | Someone who declined the offer of week 4 a few days late never got another one. | Weeks 4 and 8 always lead to an offer if the result differs, as the sheet says |
+| P-88 | Weekly plan | People with low Openness didn't get brief journalling recommended, as the sheet says. Found by comparing 24,344 decisions with a second implementation. | Corrected. No other difference is left |
+| P-89 | Calm Programme | The check for changed stress (R12) could miss a change of exactly two points. | Corrected |
+| P-90 | Usage events | Two devices sending events at once could cause a server error, and events of some add-on sessions were refused. | Both fixed |
+| P-91 | Speed | The web app was sent uncompressed and in one piece, about 600 kB. | About 210 kB. On a slow phone, the first picture appears after 2.4 instead of 3.6 seconds |
+| P-92 | Release | A failed production start didn't say why. | The log names the missing setting or the drafts |
+| P-93 | Licences | The instruction of the activity question was close to the licensed wording. | Replaced by our own |
