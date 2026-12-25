@@ -167,6 +167,7 @@ test('deleting the account closes it at once, with an email and a date', async (
   await page.goto('/')
   await expect(page).toHaveURL('/locked')
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await expect(page).toHaveURL('/welcome')
   await signIn(page, email)
   await expect(page.getByRole('heading', { name: 'Your account will be deleted' })).toBeVisible()
   // Agreeing again doesn't call it off.

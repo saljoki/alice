@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { test as withConnection } from './connection.ts'
 import { expectFitsNarrowPhone, open } from './support.ts'
 
 const help = { name: 'I need more help' }
@@ -69,13 +70,13 @@ test('help works signed out and logs nothing', async ({ page }) => {
 })
 
 test.describe('with no network', () => {
-  test.use({ serviceWorkers: 'allow' })
+  withConnection.use({ serviceWorkers: 'allow' })
 
-  test('help opens from the stored app, and the log follows later', async ({ page, context }) => {
+  withConnection('help opens from the stored app, and the log follows later', async ({ page, connection }) => {
     await open(page, 'home')
     await page.evaluate(() => navigator.serviceWorker.ready)
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
-    await context.setOffline(true)
+    await connection.cut()
     await page.goto('/help')
     await expect(page.getByRole('link', { name: 'Call 999' })).toBeVisible()
     await page.goto('/')
@@ -84,7 +85,7 @@ test.describe('with no network', () => {
     await expect(page.getByRole('link', { name: 'Call 116 123' })).toBeVisible()
 
     const logged = page.waitForRequest('**/api/safety/help-opened')
-    await context.setOffline(false)
+    await connection.restore()
     await page.goto('/')
     expect((await logged).postDataJSON()).toHaveProperty('openedAt')
   })

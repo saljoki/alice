@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { test as withConnection } from './connection.ts'
 import { expectFitsNarrowPhone, expectNoViolations, freezeClock, open } from './support.ts'
 
 const sos = (page: Page) => page.getByRole('link', { name: /^SOS/ }).filter({ visible: true })
@@ -106,13 +107,13 @@ test('SOS works signed out and records nothing', async ({ page }) => {
 })
 
 test.describe('with no network', () => {
-  test.use({ serviceWorkers: 'allow' })
+  withConnection.use({ serviceWorkers: 'allow' })
 
-  test('SOS runs from the stored app, and the record follows later', async ({ page, context }) => {
+  withConnection('SOS runs from the stored app, and the record follows later', async ({ page, connection }) => {
     await open(page, 'home')
     await page.evaluate(() => navigator.serviceWorker.ready)
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
-    await context.setOffline(true)
+    await connection.cut()
     // Loaded before: the suggestion is still there.
     await sos(page).click()
     await expect(page.getByRole('heading', { name: 'Box breathing' })).toBeVisible()
@@ -125,7 +126,7 @@ test.describe('with no network', () => {
     await back(page).click()
 
     const request = used(page)
-    await context.setOffline(false)
+    await connection.restore()
     await page.goto('/')
     expect((await request).postDataJSON()).toMatchObject({ exerciseId: 'SOS-01', after: 5 })
   })

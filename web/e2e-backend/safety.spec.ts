@@ -206,6 +206,8 @@ test('S4: help is on every screen and each time it is opened is on record', asyn
   const screens = ['/', '/plan', `/plan/${slots[0]?.id}/swap`, `/plan/${slots[0]?.id}/session`, '/history', '/settings', '/settings/plan', '/settings/account', '/settings/privacy', '/questionnaires', '/nothing-here']
   for (const screen of screens) {
     await page.goto(screen)
+    // Its frame changes once when it has loaded, and a press in that very moment is lost (P-121).
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.getByRole('link', { name: 'I need more help' }).filter({ visible: true }).click()
     await expect(help(page).getByText(message), screen).toBeVisible()
     await help(page).getByRole('button', { name: 'Close' }).click()
