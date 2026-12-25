@@ -163,8 +163,9 @@ export async function join(page: Page, email = newEmail()): Promise<string> {
 export async function answerQuestionnaires(page: Page, choose: (question: string) => number = () => 2): Promise<void> {
   const main = page.locator('main')
   const asked = () => new URL(page.url()).pathname.startsWith('/questionnaires')
-  // The address, the number of the question and its title. The rest of the screen also changes while someone answers.
-  const place = async () => `${page.url()} ${(await main.innerText()).match(/Question \d+ of \d+/)} ${await page.getByRole('heading').allInnerTexts()}`
+  // The number of the question and its title. The rest of the screen also changes while someone answers, and the address
+  // changes before the screen does: on a slow computer, the button of the last screen would be pressed once more.
+  const place = async () => `${(await main.innerText()).match(/Question \d+ of \d+/)} ${await page.getByRole('heading').allInnerTexts()}`
   const saving = page.getByRole('button', { name: 'Saving' })
   while (asked()) {
     if (await saving.isVisible()) {
