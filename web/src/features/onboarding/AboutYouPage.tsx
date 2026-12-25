@@ -8,6 +8,7 @@ import { Page } from '../../app/Page.tsx'
 import { emptyBody, type Entered, readBody, type Units } from '../../domain/body.ts'
 import { queries } from '../../queries/queries.ts'
 import { Button, ChoiceList, Loaded, problemText, Status, TextField } from '../../ui/index.ts'
+import { ChangedYourMind } from '../settings/ChangedYourMind.tsx'
 import { useFocusOnError } from './useFocusOnError.ts'
 import './onboarding.css'
 
@@ -169,6 +170,7 @@ export function AboutYouPage() {
   return (
     <Page title="Time for yourself">
       <Loaded query={me}>{(data) => <AboutYouForm me={data} />}</Loaded>
+      <ChangedYourMind />
     </Page>
   )
 }

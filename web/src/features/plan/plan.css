@@ -7,8 +7,14 @@
     border-radius: var(--radius-panel);
     background: var(--surface);
   }
+  /* High enough for the sun, which stands at the top in the middle of the week. */
   .week-picture {
-    height: clamp(8rem, 24vw, 14rem);
+    height: clamp(8rem, 30vw, 19rem);
+  }
+  @media (min-width: 64rem) {
+    .week-picture {
+      height: 15rem;
+    }
   }
   .week-text {
     padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
@@ -83,6 +89,10 @@
     /* Above the name, so that the words get the width and still line up with the other activities. */
     .slots-detailed .slot-state {
       grid-area: 1 / 2;
+    }
+    /* The tick itself lines up with the name, not the empty edge around it. */
+    .slots-detailed .slot-state-done {
+      margin-inline-start: -0.25rem;
     }
     .slots-detailed .slot-text:has(+ .slot-state) {
       grid-area: 2 / 2 / auto / -1;

@@ -62,7 +62,7 @@ function PlanForm({ current, calmOffered }: { current: CurrentPlan | null; calmO
       {plan === 'flexible' ? (
         <ChoiceList
           legend="What would you like to focus on?"
-          hint="There’s some calm in every week, whatever you choose."
+          hint="Every plan has some calm in it, whatever you choose."
           error={missing && focus === null ? 'Choose one to go on.' : null}
           options={focusChoices.map(({ id, areas }) => ({
             value: id,
@@ -108,7 +108,7 @@ const minutes = [15, 30, 45, 60, 75, 90, 105, 120].map((value) => ({ value, labe
 /** When a new time counts. The backend chooses the length of programme sessions afresh each time they are opened. */
 const timeSaved: Record<Plan, string> = {
   flexible: 'Saved. This week stays as it is, and your next one is made for the new time.',
-  calm: 'Saved. Your sessions fit the new time from now on. How many you do in a week is up to you in the programme itself.',
+  calm: 'Saved. Your sessions, and how many you do in a week, fit the new time from now on. You can choose another number in the programme itself.',
   core_only: 'Saved. It counts as soon as you choose a plan.',
 }
 

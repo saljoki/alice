@@ -8,6 +8,7 @@ import { Page } from '../../app/Page.tsx'
 import { areasOf, focusChoices, type FocusId, focusIdOf } from '../../domain/focusAreas.ts'
 import { queries } from '../../queries/queries.ts'
 import { Button, ChoiceList, LinkButton, Loaded, PillarLabel, problemText, Status } from '../../ui/index.ts'
+import { ChangedYourMind } from '../settings/ChangedYourMind.tsx'
 import './offer.css'
 
 const areaHints: Record<FocusId, string> = {
@@ -82,6 +83,11 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
   }, [choosing])
   const changed = focusIdOf(areas) !== focusIdOf(offer.focusAreas)
   const again = changesPlan(offer, current)
+  const calm = offer.plan === 'calm'
+  // Someone who feels better halfway through the programme shouldn't be told to leave it, so staying comes first.
+  const leavesCalm = again && current.plan === 'calm' && !calm
+  const programme = useQuery({ ...queries.programmes(), enabled: leavesCalm }).data?.calm
+  const halfway = leavesCalm && programme?.status !== 'finished'
 
   const decide = useMutation({
     mutationFn: (decision: Decision) =>
@@ -115,7 +121,6 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
       />
     )
   }
-  const calm = offer.plan === 'calm'
   const busy = decide.isPending
   return (
     <>
@@ -176,22 +181,29 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
 
       <div className="stack">
         <div className="offer-actions">
-          <Button busy={busy} onClick={() => decide.mutate({ decline: false })}>
-            {again ? 'Change to this plan' : 'Start this plan'}
-          </Button>
-          {calm ? (
-            <Button variant="secondary" busy={busy} onClick={() => decide.mutate({ decline: false, plan: 'flexible' })}>
-              Choose a flexible plan instead
+          {halfway ? (
+            <Button busy={busy} onClick={() => decide.mutate({ decline: true })}>
+              Finish the programme first
             </Button>
           ) : null}
-          <Button variant={calm ? 'quiet' : 'secondary'} busy={busy} onClick={() => decide.mutate({ decline: true })}>
-            {again ? 'Keep my plan as it is' : 'Not now'}
+          <Button variant={halfway ? 'secondary' : 'primary'} busy={busy} onClick={() => decide.mutate({ decline: false })}>
+            {again ? 'Change to this plan' : 'Start this plan'}
           </Button>
+          {calm && !(again && current.plan === 'flexible') ? (
+            <Button variant="secondary" busy={busy} onClick={() => decide.mutate({ decline: false, plan: 'flexible' })}>
+              Choose a flexible week instead
+            </Button>
+          ) : null}
+          {halfway ? null : (
+            <Button variant={calm ? 'quiet' : 'secondary'} busy={busy} onClick={() => decide.mutate({ decline: true })}>
+              {again ? 'Keep my plan as it is' : 'Not now'}
+            </Button>
+          )}
         </div>
         <p className="small soft">
           {again
-            ? 'Whatever you choose, you can change it at any time in the settings.'
-            : 'With “Not now” you still have the daily check-in, the breathing exercises and help. You can choose a plan later.'}
+            ? `${halfway ? 'If you change now, your place in the programme is kept. ' : ''}Whatever you choose, you can change it at any time in Settings.`
+            : 'With “Not now” you still have the daily check-in, SOS and help. You can choose a plan later.'}
         </p>
       </div>
     </>
@@ -204,8 +216,8 @@ export function OfferPage() {
   const { offer, current } = allocation.data ?? { offer: null, current: null }
   const again = offer !== null && changesPlan(offer, current)
   const intro = again
-    ? 'Your latest answers suggest a small change. It’s only an offer: nothing changes unless you want it to.'
-    : (copy.data?.['offer.intro'] ?? 'Based on your answers, here is a plan to start with. You can change any part of it.')
+    ? 'Your latest answers suggest a change. It’s only an offer: nothing changes unless you want it to.'
+    : (copy.data?.['offer.intro'] ?? 'We put this together from your answers.')
   return (
     <Page title={again ? 'A change to your plan?' : 'Here’s what may suit you'}>
       <Loaded query={allocation}>
@@ -214,6 +226,7 @@ export function OfferPage() {
             <>
               <p>{intro}</p>
               <OfferDetails key={data.offer.id} offer={data.offer} current={data.current} />
+              {data.offer.reason === 'first' ? <ChangedYourMind /> : null}
             </>
           ) : (
             <>

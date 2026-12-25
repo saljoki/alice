@@ -7,6 +7,12 @@
     border-radius: var(--radius-panel);
     background: var(--sky);
   }
+  /* Wide enough to cut off the water, so it gets taller: the word belongs on the water. */
+  @media (min-width: 40rem) {
+    .breath {
+      height: clamp(18rem, 42dvh, 24rem);
+    }
+  }
   .breath-picture {
     display: block;
     width: 100%;

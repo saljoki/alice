@@ -12,6 +12,7 @@ export const alice = {
   requestCode: (email: string) => post<void>('/api/auth/code', { email }),
   verifyCode: (email: string, code: string) => post<T.VerifyResult>('/api/auth/verify', { email, code }),
   signOut: () => post<void>('/api/auth/sign-out'),
+  signOutEverywhere: () => post<void>('/api/auth/sign-out-everywhere'),
   identity: () => get<T.Identity>('/api/identity'),
   requestEmailChange: (newEmail: string) => post<void>('/api/identity/email-change', { newEmail }),
   confirmEmailChange: (code: string) => post<T.Identity>('/api/identity/email-change/confirm', { code }),

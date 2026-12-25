@@ -108,6 +108,7 @@ export const newWeek = (activityIds: string[], done = 0): Week => {
     weekEnd: addDays(weekStart, 6),
     done,
     total: activityIds.length,
+    doneEver: done,
     slots: activityIds.map((id, index) => ({
       id: crypto.randomUUID(),
       position: index + 1,

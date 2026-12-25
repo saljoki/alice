@@ -23,3 +23,7 @@ export const fullDay = format({ day: 'numeric', month: 'long', year: 'numeric' }
 /** The local day of an instant, in the user's own time zone and not the browser's. */
 export const dayIn = (instant: string, timeZone: string): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(instant))
+
+/** Where the browser can't tell, or knows only the hours from UTC, London will do: the user can change it later. */
+export const deviceTimeZone = (zone = new Intl.DateTimeFormat().resolvedOptions().timeZone): string =>
+  zone === 'Etc/Unknown' || !/^[A-Z]/i.test(zone) ? 'Europe/London' : zone

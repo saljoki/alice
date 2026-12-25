@@ -8,7 +8,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(FILES.map((url) => new Request(url, { cache: 'reload' }))))
+      // Names under /assets/ change with their content, so what the page has just loaded isn't loaded twice.
+      .then((cache) => cache.addAll(FILES.map((url) => new Request(url, { cache: url.startsWith('/assets/') ? 'default' : 'reload' }))))
       .then(() => self.skipWaiting()),
   )
 })

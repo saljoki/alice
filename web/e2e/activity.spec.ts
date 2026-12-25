@@ -88,7 +88,7 @@ test('guided: steps move on by themselves and by hand, then it is saved and rate
   await expectGoodScreen(page)
   await expectFitsNarrowPhone(page)
   await page.getByRole('button', { name: 'Back to this week' }).click()
-  await expect(page.getByText('You gave it 4 of 5')).toHaveCount(2)
+  await expect(page.getByText('Rated 4 of 5')).toHaveCount(2)
 })
 
 test('guided: every press of Next counts, however quick', async ({ page }) => {
@@ -193,7 +193,7 @@ test('an activity that wasn’t rated at the end can be rated later', async ({ p
   await expect(page.getByRole('alert')).toContainText('wasn’t saved')
   await page.unroute('**/rating')
   await page.getByRole('radio', { name: '2' }).check({ force: true })
-  await expect(page.getByText('You gave it 2 of 5')).toBeVisible()
+  await expect(page.getByText('Rated 2 of 5')).toBeVisible()
 })
 
 test('something done away from the screen can be noted afterwards', async ({ page }) => {
@@ -333,7 +333,7 @@ test('two quick ratings: the last one stays, however slow the first is', async (
   await page.getByRole('radio', { name: '5' }).check({ force: true })
   await page.waitForTimeout(1500)
   await page.goto('/plan')
-  await expect(page.getByText('You gave it 5 of 5')).toBeVisible()
+  await expect(page.getByText('Rated 5 of 5')).toBeVisible()
 })
 
 test('skip: focus goes to what happened, because the button is gone', async ({ page }) => {

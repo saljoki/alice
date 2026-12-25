@@ -11,11 +11,12 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { App } from './app/App.tsx'
 import { BrokenPage } from './app/BrokenPage.tsx'
-import { registerServiceWorker } from './app/serviceWorker.ts'
+import { registerServiceWorker, reloadAfterRelease } from './app/serviceWorker.ts'
 import { applyTheme, currentTheme } from './domain/theme.ts'
 import { createQueryClient } from './queries/queries.ts'
 
 applyTheme(currentTheme())
+reloadAfterRelease()
 
 const router = createBrowserRouter([{ path: '*', element: <App />, errorElement: <BrokenPage /> }])
 const root = document.getElementById('root')

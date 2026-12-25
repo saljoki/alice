@@ -2,7 +2,7 @@ import type { Sos } from '../api/types.ts'
 
 /**
  * Shown when the backend can't be reached or nobody is signed in, with the default suggestion of D-50.
- * The same exercises as config/catalogue/sos.yaml: change both together.
+ * The same exercises as config/catalogue/sos.yaml: change both together. A test compares them.
  */
 export const sosFallback: Sos = {
   suggested: 'SOS-02',

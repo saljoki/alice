@@ -1,7 +1,9 @@
-import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery } from '@tanstack/react-query'
+import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { alice } from '../api/alice.ts'
 import { hasCode } from '../api/client.ts'
 import type { Me, Session } from '../api/types.ts'
+import { dayIn } from '../domain/dates.ts'
 import { type Standing, standingOf } from '../domain/standing.ts'
 
 /**
@@ -56,12 +58,14 @@ export const queries = {
 }
 
 export function createQueryClient(): QueryClient {
-  /** Any call can be the one that finds out that the session ended or that the account is locked. */
+  /** Any call can be the one that finds out that the session ended, that the account is locked or that a new day began. */
   const onError = (error: unknown) => {
     if (hasCode(error, 'signed_out')) client.setQueryData<Session>(queries.session().queryKey, { signedIn: false })
     if (hasCode(error, 'consent_required', 'account_locked')) {
       void client.invalidateQueries({ queryKey: queries.me().queryKey })
     }
+    // Midnight has passed on a page that stayed open. The new day can bring a new week, questions or an offer.
+    if (hasCode(error, 'invalid_date')) void client.invalidateQueries()
   }
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),
@@ -80,6 +84,24 @@ export function startSession(client: QueryClient, session: Session, me?: Me): vo
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
   if (me) client.setQueryData(queries.me().queryKey, me)
   client.setQueryData(queries.session().queryKey, session)
+}
+
+/** A screen that stays open past midnight, in the user's own time zone, moves on to the new day by itself. */
+export function useNewDay(): void {
+  const client = useQueryClient()
+  const { today, timeZone } = useQuery(queries.me()).data ?? {}
+  useEffect(() => {
+    if (!today || !timeZone) return
+    // The backend decides what day it is. The browser's clock only says when to ask.
+    const ask = async () => {
+      if (dayIn(new Date().toISOString(), timeZone) <= today) return
+      const me = await client.fetchQuery({ ...queries.me(), staleTime: 0 }).catch(() => null)
+      if (!me || me.today === today) return
+      for (const query of [queries.checkins(), queries.week(), queries.due(), queries.programmes()]) void client.invalidateQueries({ queryKey: query.queryKey })
+    }
+    const timer = setInterval(() => void ask(), 20_000)
+    return () => clearInterval(timer)
+  }, [client, timeZone, today])
 }
 
 export type StandingState =

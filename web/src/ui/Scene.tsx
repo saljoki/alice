@@ -77,7 +77,8 @@ export function WeekScene({ slots, today }: WeekSceneProps) {
   return (
     <svg className="week-scene" viewBox={`0 0 ${width} 300`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <path fill="var(--sky)" d="M-600-600h2160v1000H-600z" />
-      <circle cx={190 + day * 97} cy={84 - 34 * Math.sin((Math.PI * day) / 6)} r="30" fill="var(--sun)" />
+      {/* Within the middle that stays in view when a narrow card cuts off the sides. */}
+      <circle cx={260 + day * 74} cy={84 - 34 * Math.sin((Math.PI * day) / 6)} r="30" fill="var(--sun)" />
       {parts.map(({ slot, pillar, x }) => (
         <g key={slot.id}>{pieces[pillar]({ x, state: slot.status })}</g>
       ))}

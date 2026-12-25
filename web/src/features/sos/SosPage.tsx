@@ -19,7 +19,7 @@ import { useWakeLock } from '../player/useWakeLock.ts'
 
 /** The same question before and after. Both can be left out. */
 const Feeling = ({ label, value, onChange }: { label: string; value: number | null; onChange: (value: number) => void }) => (
-  <Slider label={label} hint="Only if you want to." minLabel="Not stressed" maxLabel="As much as it gets" value={value} onChange={onChange} />
+  <Slider label={label} hint="Only if you want to." minLabel="None at all" maxLabel="As much as it gets" value={value} onChange={onChange} />
 )
 
 /** `secondsRef` lets the page read the time when it is closed halfway: that counts as a use too. */

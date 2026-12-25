@@ -46,6 +46,7 @@
   --sky: light-dark(#d3e3e8, #1a3142);
   --track: light-dark(#f5e6b5, #efdb9b);
   --sun: light-dark(#fbfaf3, #dfe6dc);
+  --shore: light-dark(#1f4a5f, #0e1822);
 
   /* Type: Hammersmith One for headings, Atkinson Hyperlegible Next for everything else */
   --font-display: 'Alice Headings', 'Atkinson Hyperlegible Next Variable', 'Gill Sans', sans-serif;

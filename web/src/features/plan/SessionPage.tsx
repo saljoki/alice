@@ -9,7 +9,7 @@ import { useText } from '../../queries/useText.ts'
 import { Button, LinkButton, Loaded, Status, WeekScene } from '../../ui/index.ts'
 import { ActivityPlayer, type Finished } from '../player/ActivityPlayer.tsx'
 import { Rating } from '../player/Rating.tsx'
-import { weekCount } from './WeekList.tsx'
+import { SoFar, weekCount } from './WeekList.tsx'
 
 const back = { to: '/plan', label: 'Back to this week' }
 
@@ -56,6 +56,7 @@ function PlannedSession({ session }: { session: ActivitySession }) {
         <>
           <div>
             {week ? <h2>{weekCount(week)}</h2> : null}
+            {week ? <SoFar week={week} /> : null}
             <p className="lead">{text(week && week.done === week.total ? 'week.complete' : 'activity.done')}</p>
           </div>
           <Rating slotId={slotId} value={slot?.rating ?? null} />

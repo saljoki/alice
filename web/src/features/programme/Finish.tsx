@@ -21,7 +21,10 @@ export function Finish({ sessionId, completion, withQuestions }: Props) {
   // Every session stays open after the end, so a finished programme isn't always one that has just ended.
   const [repeated] = useState(() => placeOf(client.getQueryData(queries.programmes().queryKey), sessionId)?.programme.status === 'finished')
   const complete = (stars: number | null) => alice.completeProgrammeSession(sessionId, { completionId, ...completion, ...(stars === null ? {} : { rating: stars }) })
-  const keep = ({ programmes }: { programmes: Programmes }) => client.setQueryData(queries.programmes().queryKey, programmes)
+  const keep = ({ programmes }: { programmes: Programmes }) => {
+    client.setQueryData(queries.programmes().queryKey, programmes)
+    void client.invalidateQueries({ queryKey: ['history'] })
+  }
   const save = useMutation({
     mutationFn: complete,
     onSuccess: (saved) => {

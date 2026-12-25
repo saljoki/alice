@@ -1,10 +1,6 @@
 import { Route } from 'react-router'
 import { FocusFrame } from '../../app/frames.tsx'
-import { AccountDeletionPage } from './AccountDeletionPage.tsx'
-import { ExercisePage } from './ExercisePage.tsx'
-import { PrivacyNoticePage } from './PrivacyNoticePage.tsx'
-import { SupportPage } from './SupportPage.tsx'
-import { TermsPage } from './TermsPage.tsx'
+import { AccountDeletionPage, ExercisePage, PrivacyNoticePage, SupportPage, TermsPage } from '../../app/laterScreens.ts'
 
 /** Outside the gate: everyone can read these, whatever the state of their account. */
 export const publicRoutes = (

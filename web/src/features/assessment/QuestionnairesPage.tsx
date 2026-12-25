@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import type { AssessmentsDue } from '../../api/types.ts'
 import { Page } from '../../app/Page.tsx'
 import { aboutHowLong } from '../../domain/questionnaires.ts'
 import { queries } from '../../queries/queries.ts'
 import { DoneIcon, LinkButton, Loaded, Progress } from '../../ui/index.ts'
+import { ChangedYourMind } from '../settings/ChangedYourMind.tsx'
 import './assessment.css'
 
 type Occasion = NonNullable<AssessmentsDue['occasion']>
@@ -79,11 +80,7 @@ function Overview({ due, occasion }: { due: AssessmentsDue; occasion: Occasion }
         </ol>
       </section>
       <p className="soft small">You never get a score or a label from this. Alice only uses your answers to suggest what may suit you.</p>
-      {occasion === 'onboarding' ? (
-        <p className="soft small">
-          Changed your mind? You can withdraw your consent or delete your account under <Link to="/settings/privacy">Privacy and consent</Link>.
-        </p>
-      ) : null}
+      {occasion === 'onboarding' ? <ChangedYourMind /> : null}
     </Page>
   )
 }
@@ -102,8 +99,8 @@ export function QuestionnairesPage() {
             <p className="lead">{!finished
                 ? 'There’s nothing to answer at the moment.'
                 : plan === 'core_only'
-                  ? 'Nothing changes for now. You can choose a weekly plan at any time in the settings.'
-                  : 'Your plan stays as it is. You can change it at any time in the settings.'}</p>
+                  ? 'Nothing changes for now. You can choose a weekly plan at any time in Settings.'
+                  : 'Your plan stays as it is. You can change it at any time in Settings.'}</p>
             <div>
               <LinkButton to="/">Go to Home</LinkButton>
             </div>

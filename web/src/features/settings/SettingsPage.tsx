@@ -61,7 +61,7 @@ export function SettingsPage() {
           </Row>
         </ul>
         <ChoiceList
-          legend="Colours"
+          legend={<span className="settings-title">Colours</span>}
           options={themes}
           value={theme}
           onChange={(chosen) => {

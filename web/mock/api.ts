@@ -145,8 +145,13 @@ const handlers: Record<string, Handler> = {
     state.signedIn = false
     return nothing
   },
+  'POST /auth/sign-out-everywhere': ({ state }) => {
+    state.signedIn = false
+    return nothing
+  },
   'GET /identity': ({ state }) => ({ email: state.email }),
   'POST /identity/email-change': ({ state, body }) => {
+    requireFreshSignIn(state)
     state.pendingEmail = (body as { newEmail: string }).newEmail
     return reply(202)
   },
@@ -304,6 +309,7 @@ const handlers: Record<string, Handler> = {
     const { completionId, durationSeconds, stoppedEarly } = body as { completionId: string; durationSeconds: number; stoppedEarly: boolean }
     if (!stoppedEarly && !state.history.some((one) => one.id === completionId)) {
       slot.status = 'done'
+      activeWeek(state).doneEver++
       state.history.unshift({
         id: completionId,
         activityName: slot.activity.name,

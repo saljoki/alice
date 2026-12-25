@@ -4,14 +4,21 @@ import { Link } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
 import { Page } from '../../app/Page.tsx'
+import { deviceTimeZone } from '../../domain/dates.ts'
 import { queries } from '../../queries/queries.ts'
 import { Button, Loaded, problemText, Status } from '../../ui/index.ts'
 import { CodeForm, EmailForm } from '../onboarding/EmailCode.tsx'
+import { ConfirmItsYou } from './ConfirmItsYou.tsx'
 import { DeleteAccount } from './DeleteAccount.tsx'
 import { SignOut } from './SignOut.tsx'
 import './settings.css'
 
-type Step = { name: 'shown' } | { name: 'address'; start: string } | { name: 'code'; newEmail: string } | { name: 'changed' }
+type Step =
+  | { name: 'shown' }
+  | { name: 'address'; start: string }
+  | { name: 'confirm'; newEmail: string }
+  | { name: 'code'; newEmail: string }
+  | { name: 'changed' }
 
 function EmailAddress({ email, onStep }: { email: string; onStep: () => void }) {
   const client = useQueryClient()
@@ -20,15 +27,32 @@ function EmailAddress({ email, onStep }: { email: string; onStep: () => void }) 
     showStep(next)
     onStep()
   }
+  /** The backend wants a sign-in from the last few minutes, for the first code and for every new one. */
+  const requestCode = async (newEmail: string) => {
+    try {
+      await alice.requestEmailChange(newEmail)
+    } catch (error) {
+      if (hasCode(error, 'fresh_sign_in_required')) setStep({ name: 'confirm', newEmail })
+      throw error
+    }
+  }
+  const confirmed = useMutation({
+    mutationFn: requestCode,
+    onSuccess: (_, newEmail) => setStep({ name: 'code', newEmail }),
+    onError: (error, newEmail) => {
+      if (!hasCode(error, 'fresh_sign_in_required')) setStep({ name: 'address', start: newEmail })
+    },
+  })
   switch (step.name) {
     case 'address':
       return (
         <>
+          {confirmed.isError ? <Status tone="error">{problemText(confirmed.error)}</Status> : null}
           <EmailForm
             label="Your new email address"
             hint="We’ll send a code there, to check that it reaches you."
             startWith={step.start}
-            send={alice.requestEmailChange}
+            send={requestCode}
             onSent={(newEmail) => setStep({ name: 'code', newEmail })}
           />
           <div>
@@ -38,12 +62,27 @@ function EmailAddress({ email, onStep }: { email: string; onStep: () => void }) 
           </div>
         </>
       )
+    case 'confirm':
+      return (
+        <>
+          <ConfirmItsYou
+            button="Change my email address"
+            why="Whoever has your email address can open your account, so we check before we change it."
+            then={`As soon as you enter it, we send a second code to ${step.newEmail}.`}
+            onConfirmed={() => confirmed.mutate(step.newEmail)}
+            onCancel={() => setStep({ name: 'shown' })}
+          />
+          <p className="small soft">
+            You can’t read your email there any more? <Link to="/support">Get in touch</Link>.
+          </p>
+        </>
+      )
     case 'code':
       return (
         <CodeForm
           email={step.newEmail}
           verify={alice.confirmEmailChange}
-          send={alice.requestEmailChange}
+          send={requestCode}
           onOtherAddress={() => setStep({ name: 'address', start: step.newEmail })}
           refusal={(error) => (hasCode(error, 'email_in_use') ? 'Another account already uses this address. Choose a different one.' : null)}
           onVerified={(identity) => {
@@ -77,7 +116,7 @@ const zoneName = (zone: string) => (zone.split('/').at(-1) ?? zone).replaceAll('
 function TimeZone({ timeZone }: { timeZone: string }) {
   const client = useQueryClient()
   const heading = useRef<HTMLHeadingElement>(null)
-  const [device] = useState(() => new Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const [device] = useState(() => deviceTimeZone())
   const change = useMutation({
     mutationFn: () => alice.saveTimeZone(device),
     onSuccess: (me) => {
@@ -129,6 +168,8 @@ export function AccountPage() {
           <h2 id="leave">Sign out</h2>
           <p>You’ll need a new code from your email to come back in.</p>
           <SignOut />
+          <p>Lost a phone, or still signed in on a shared computer? You can end every session at once.</p>
+          <SignOut everywhere />
         </section>
         <section className="stack" aria-labelledby="delete">
           <h2 id="delete">Delete your account</h2>

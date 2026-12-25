@@ -4,6 +4,13 @@
     gap: var(--space-7);
     max-width: var(--text-width);
   }
+  .settings-title {
+    display: block;
+    padding-bottom: var(--space-2);
+    font: var(--weight-display) var(--title-m) / 1.12 var(--font-display);
+    font-synthesis: none;
+    letter-spacing: -0.012em;
+  }
   .settings-list {
     padding: 0 clamp(1rem, 0.7rem + 1.2vw, 1.5rem);
     border-radius: var(--radius-panel);
@@ -80,7 +87,7 @@
     color: var(--ink-soft);
   }
   .focus-areas {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-4);
   }

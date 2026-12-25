@@ -187,7 +187,7 @@ export function ActivityPlayer({ session, onFinished, onStopped, exit, children 
             </div>
             {draftContent ? (
               <Status tone="draft">
-                <p className="small">These words are a first draft. They are still being checked.</p>
+                <p>This wording is a draft and still being checked.</p>
               </Status>
             ) : null}
           </Page>

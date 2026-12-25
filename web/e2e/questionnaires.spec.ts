@@ -24,7 +24,7 @@ test('one tap answers, saves and goes on, and the parts follow in their order', 
 
   await expect(question(page, 'Example statement 1 about contact with others')).toBeFocused()
   await expect(page.getByText('Question 3 of 120')).toBeVisible()
-  await expect(page.getByText('Draft wording')).toBeVisible()
+  await expect(page.getByText('This wording is a draft')).toBeVisible()
   await expect(page).toHaveTitle('Your questions | Alice')
   await expectGoodScreen(page)
   await expectFitsNarrowPhone(page)

@@ -144,6 +144,8 @@ export type ActiveWeek = {
   weekEnd: string
   done: number
   total: number
+  /** Every activity ever finished, repeats included. */
+  doneEver: number
   slots: Slot[]
 }
 export type Week = ActiveWeek | { status: 'none' }

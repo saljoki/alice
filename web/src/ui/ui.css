@@ -32,6 +32,7 @@
     border-color: var(--ink);
   }
   .button-quiet {
+    border-inline: 0;
     padding-inline: var(--space-2);
     background: transparent;
     color: var(--action);
@@ -359,6 +360,18 @@
     transition: width var(--settle) var(--ease);
   }
 
+  /* Windows' high contrast leaves out backgrounds. These are the ones that say something. */
+  @media (forced-colors: active) {
+    .slider-fill,
+    .slider-thumb,
+    .slider-track i,
+    .progress-bar > div {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
   /* ---------- Card: only for something that stands on its own ---------- */
   .card {
     padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
@@ -401,6 +414,11 @@
   .status > svg {
     margin-top: 0.125em;
   }
+  .status-text {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
   .status-success {
     background: var(--good-tint);
   }
@@ -422,7 +440,8 @@
   /* ---------- Loading ---------- */
   .loading {
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
     gap: var(--space-3);
     min-height: 12rem;
     color: var(--ink-soft);
@@ -448,6 +467,9 @@
     border-radius: var(--radius-panel);
     background: var(--surface);
     color: var(--ink);
+  }
+  .dialog h2 {
+    text-wrap: pretty;
   }
   .dialog::backdrop {
     background: rgb(14 24 34 / 0.62);

@@ -374,7 +374,7 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
         </Card>
       ) : null}
       {questionnaire.draftWording ? (
-        <Status tone="draft">Draft wording, not approved yet.</Status>
+        <Status tone="draft">This wording is a draft and still being checked.</Status>
       ) : null}
     </div>
   )

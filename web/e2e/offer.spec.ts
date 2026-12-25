@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
-import type { AllocationState } from '../src/api/types.ts'
+import { offer as newOffer } from '../mock/state.ts'
+import type { AllocationState, Offer } from '../src/api/types.ts'
 import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
 
 const decision = (page: Page) => page.waitForRequest((request) => /\/allocation\/offers\/[^/]+\/(accept|decline)$/.test(request.url()))
@@ -13,6 +14,16 @@ test('the first plan can be accepted as it is', async ({ page }) => {
   await page.getByRole('button', { name: 'Start this plan' }).click()
   expect((await sent).postDataJSON()).toEqual({})
   await expect(page).toHaveURL('/')
+})
+
+test('what is offered stands on the same line as its name', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 })
+  await open(page, 'offer', '/your-plan')
+  const middle = async (name: string) => {
+    const box = await page.locator('.offer-fact').first().getByText(name, { exact: true }).boundingBox()
+    return box ? box.y + box.height / 2 : NaN
+  }
+  expect(Math.abs((await middle('Focus')) - (await middle('Move')))).toBeLessThan(1)
 })
 
 test('the focus can be changed first, with the keyboard too', async ({ page }) => {
@@ -49,13 +60,13 @@ test('a choice that can’t be saved is kept for another try', async ({ page }) 
   await expect(page).toHaveURL('/')
 })
 
-test('the Calm Programme can be swapped for a flexible plan', async ({ page }) => {
+test('the Calm Programme can be swapped for a flexible week', async ({ page }) => {
   await open(page, 'offer-calm', '/your-plan')
   await expect(page.getByRole('heading', { name: 'The Calm Programme' })).toBeVisible()
   await expectGoodScreen(page)
   await expectFitsNarrowPhone(page)
   const sent = decision(page)
-  await page.getByRole('button', { name: 'Choose a flexible plan instead' }).click()
+  await page.getByRole('button', { name: 'Choose a flexible week instead' }).click()
   expect((await sent).postDataJSON()).toEqual({ plan: 'flexible' })
   await expect(page).toHaveURL('/')
 })
@@ -90,7 +101,7 @@ test('choosing the suggested focus again changes nothing', async ({ page }) => {
     const response = await route.fetch()
     const { offer, current } = (await response.json()) as AllocationState
     await route.fulfill({ response, json: { offer: offer && { ...offer, focusAreas: ['connect', 'move'] }, current } })
-  })
+  }, { times: 1 })
   await open(page, 'reoffer', '/your-plan')
   await page.getByRole('button', { name: 'Change the focus' }).click()
   await page.getByRole('button', { name: 'Use this focus' }).click()
@@ -98,4 +109,28 @@ test('choosing the suggested focus again changes nothing', async ({ page }) => {
   const sent = decision(page)
   await page.getByRole('button', { name: 'Change to this plan' }).click()
   expect((await sent).postDataJSON()).toEqual({})
+})
+
+const reoffered = (page: Page, offered: Partial<Offer>) =>
+  page.route('**/api/allocation', async (route) => {
+    const response = await route.fetch()
+    const { current } = (await response.json()) as AllocationState
+    await route.fulfill({ response, json: { offer: { ...newOffer('reassessment'), ...offered }, current } })
+  })
+
+test('halfway through the programme, finishing it comes first', async ({ page }) => {
+  await reoffered(page, { plan: 'flexible' })
+  await open(page, 'calm', '/your-plan')
+  await expect(page.getByText('your place in the programme is kept')).toBeVisible()
+  await expect(page.locator('.offer-actions').getByRole('button')).toHaveText(['Finish the programme first', 'Change to this plan'])
+  await expectGoodScreen(page)
+  const sent = decision(page)
+  await page.getByRole('button', { name: 'Finish the programme first' }).click()
+  expect((await sent).url()).toContain('/decline')
+})
+
+test('someone on a flexible week can take the Calm Programme or keep the week', async ({ page }) => {
+  await reoffered(page, { plan: 'calm', calm: { pace: 'standard' } })
+  await open(page, 'reoffer', '/your-plan')
+  await expect(page.locator('.offer-actions').getByRole('button')).toHaveText(['Change to this plan', 'Keep my plan as it is'])
 })

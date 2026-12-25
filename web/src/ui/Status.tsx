@@ -12,7 +12,7 @@ export function Status({ tone = 'info', children }: { tone?: Tone; children: Rea
   return (
     <div className={`status status-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
       <Icon size={22} />
-      <div className="stack stack-s">{children}</div>
+      <div className="status-text">{children}</div>
     </div>
   )
 }

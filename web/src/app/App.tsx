@@ -1,8 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useEffect } from 'react'
 import { type Location, Outlet, Route, Routes, ScrollRestoration, useLocation, useNavigate } from 'react-router'
-import { QuestionnairePage } from '../features/assessment/QuestionnairePage.tsx'
-import { QuestionnairesPage } from '../features/assessment/QuestionnairesPage.tsx'
 import { HelpPage } from '../features/help/HelpPage.tsx'
 import { HistoryPage } from '../features/history/HistoryPage.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
@@ -13,15 +11,8 @@ import { SignInPage } from '../features/onboarding/SignInPage.tsx'
 import { WelcomePage } from '../features/onboarding/WelcomePage.tsx'
 import { OfferPage } from '../features/plan/OfferPage.tsx'
 import { PlanPage } from '../features/plan/PlanPage.tsx'
-import { SessionPage } from '../features/plan/SessionPage.tsx'
 import { SwapPage } from '../features/plan/SwapPage.tsx'
 import { publicRoutes } from '../features/public/publicRoutes.tsx'
-import { ProgrammePage } from '../features/programme/ProgrammePage.tsx'
-import { ProgrammeSessionPage } from '../features/programme/ProgrammeSessionPage.tsx'
-import { AccountPage } from '../features/settings/AccountPage.tsx'
-import { PlanSettingsPage } from '../features/settings/PlanSettingsPage.tsx'
-import { PrivacyPage } from '../features/settings/PrivacyPage.tsx'
-import { SettingsPage } from '../features/settings/SettingsPage.tsx'
 import { SosPage } from '../features/sos/SosPage.tsx'
 import { sendWaitingHelpLog } from '../domain/helpLog.ts'
 import { sendWaitingSosLog } from '../domain/sosLog.ts'
@@ -31,7 +22,19 @@ import { Failed, Loading } from '../ui/Loaded.tsx'
 import { CoveredContext, HelpControl, type OverlayState, Redirect, SosControl } from './controls.tsx'
 import { FocusFrame, MainFrame, OverlayFrame } from './frames.tsx'
 import { kitRoute } from './kitRoute.tsx'
+import {
+  AccountPage,
+  PlanSettingsPage,
+  PrivacyPage,
+  ProgrammePage,
+  ProgrammeSessionPage,
+  QuestionnairePage,
+  QuestionnairesPage,
+  SessionPage,
+  SettingsPage,
+} from './laterScreens.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
+import { Page } from './Page.tsx'
 
 /** Sends everyone to where they should be. No screen has to check that itself. */
 function Gate() {
@@ -43,7 +46,14 @@ function Gate() {
   }
   return (
     <FocusFrame>
-      {state.status === 'error' ? <Failed error={state.error} onRetry={state.retry} /> : <Loading />}
+      {state.status === 'error' ? (
+        <Page title="Alice can’t open just now">
+          <Failed error={state.error} onRetry={state.retry} />
+          <p>SOS and help still work. You can open both at the top.</p>
+        </Page>
+      ) : (
+        <Loading />
+      )}
     </FocusFrame>
   )
 }

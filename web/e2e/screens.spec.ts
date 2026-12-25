@@ -75,10 +75,39 @@ test('nothing is loaded from anywhere else', async ({ page, baseURL }) => {
 test('a failing backend says so and offers another try', async ({ page }) => {
   await page.goto('/?mock=home&mock-fail=/me')
   await expect(page.getByRole('alert')).toContainText('Try again')
+  await expect(page.getByRole('heading', { level: 1, name: 'Alice can’t open just now' })).toBeVisible()
+  await expectGoodScreen(page)
   await expect(page.getByRole('link', { name: 'I need more help' }).filter({ visible: true })).toBeVisible()
   await page.context().addCookies([{ name: 'MOCK-FAIL', value: '', url: page.url() }])
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+})
+
+test('a page from before a new release loads the new one and carries on', async ({ page }) => {
+  await open(page, 'home')
+  let gone = 0
+  await page.route(/\/assets\/screens-.*\.js$/, async (route) => {
+    if (gone++ === 0) await route.fulfill({ status: 404 })
+    else await route.continue()
+  })
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+  expect(gone).toBeGreaterThan(1)
+})
+
+test('at 400% zoom the navigation doesn’t cover the page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 200 })
+  await open(page, 'home', '/history')
+  await expect(page.getByRole('navigation', { name: 'Main' })).not.toBeInViewport()
+})
+
+test('the side of a large screen goes all the way down a long page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 })
+  await open(page, 'offer', '/your-plan')
+  const heights = () => page.evaluate(() => [document.querySelector('.focus-scene')?.clientHeight, document.documentElement.scrollHeight])
+  const [scene, all] = await heights()
+  expect(all).toBeGreaterThan(500)
+  expect(scene).toBe(all)
 })
 
 test('the session ending elsewhere leads back to the start', async ({ page }) => {

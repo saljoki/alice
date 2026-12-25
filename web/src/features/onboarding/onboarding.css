@@ -1,11 +1,27 @@
 @layer features {
+  /* Breaks after the comma: the first line fits from 320 px on, and nothing else fits next to it. */
   .welcome h1 {
-    font-size: var(--title-xl);
-    line-height: 1.02;
+    max-width: 10.5em;
+    font-size: clamp(1.875rem, (100vw - 2rem) / 9.6, 3.75rem);
+    line-height: 1.18;
+    text-wrap: wrap;
   }
   .welcome-scene {
+    overflow: hidden;
     height: clamp(12rem, 38dvh, 22rem);
     margin: calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) var(--space-6);
+  }
+  /* Always from just above the sun, whatever the shape of the frame. */
+  .welcome-scene .landscape {
+    height: auto;
+    margin-top: -38%;
+    aspect-ratio: 2 / 3;
+  }
+  @media (min-width: 43rem) {
+    .welcome-scene {
+      margin: 0 0 var(--space-6);
+      border-radius: var(--radius-panel);
+    }
   }
   .welcome-actions {
     display: flex;

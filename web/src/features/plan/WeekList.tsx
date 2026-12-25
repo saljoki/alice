@@ -11,8 +11,12 @@ import { Button, Dialog, DoneIcon, LinkButton, PillarIcon, problemText, Status }
 import { Rating } from '../player/Rating.tsx'
 import './plan.css'
 
-/** The only count in the app, and always out of what was planned: no streaks, no percentages (D-57). */
+/** With {@link SoFar} the only counts in the app: no streaks, no percentages (D-57). */
 export const weekCount = (week: ActiveWeek) => `${week.done} of ${week.total} this week`
+
+/** Never goes back to zero, whatever happens in a week (D-57). */
+export const SoFar = ({ week: { doneEver } }: { week: ActiveWeek }) =>
+  doneEver === 0 ? null : <p className="soft">{doneEver === 1 ? '1 activity' : `${doneEver} activities`} since you started</p>
 
 const about = ({ activity }: Slot) => `${activity.pillars.map((pillar) => pillarNames[pillar]).join(' and ')}, ${minutesText(activity.minutes)}`
 
@@ -76,7 +80,7 @@ function SlotRow({ slot, detailed, onSkip }: { slot: Slot; detailed: boolean; on
         {detailed ? <h3>{activity.name}</h3> : <Link to={`/plan/${slot.id}/session`}>{activity.name}</Link>}
         <p className="small soft">{about(slot)}</p>
         {detailed ? <p>{activity.summary}</p> : null}
-        {detailed && status === 'done' && slot.rating !== null ? <p className="small soft">You gave it {slot.rating} of 5</p> : null}
+        {detailed && status === 'done' && slot.rating !== null ? <p className="small soft">Rated {slot.rating} of 5</p> : null}
         {detailed && planned ? (
           <div className="slot-actions">
             <LinkButton to={`/plan/${slot.id}/session`}>

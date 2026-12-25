@@ -6,6 +6,7 @@
   .offer-facts {
     display: grid;
     gap: var(--space-3);
+    margin-bottom: var(--space-2);
   }
   .offer-fact {
     display: grid;
@@ -17,7 +18,7 @@
     color: var(--ink-soft);
   }
   .areas {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-4);
   }
@@ -27,7 +28,7 @@
   /* Its text lines up with the text above, not its padding. */
   .offer-change {
     margin-block: calc(-1 * var(--space-2));
-    margin-inline-start: calc(-1 * var(--space-2) - 2px);
+    margin-inline-start: calc(-1 * var(--space-2));
   }
   .offer-actions {
     display: flex;

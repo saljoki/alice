@@ -144,9 +144,17 @@
   }
 
   @media (min-width: 64rem) {
+    /* The rail stays in place while the page moves, and its ground goes all the way down. */
     .main-frame {
+      --rail: 15.5rem;
       display: grid;
-      grid-template: 'rail main' 1fr / 15.5rem 1fr;
+      grid-template: 'rail main' 1fr / var(--rail) 1fr;
+      background: linear-gradient(
+        to right,
+        var(--surface) calc(var(--rail) - 1px),
+        var(--line) calc(var(--rail) - 1px) var(--rail),
+        transparent var(--rail)
+      );
     }
     .main-frame .top-bar {
       display: none;
@@ -165,9 +173,10 @@
       align-items: stretch;
       gap: var(--space-1);
       height: 100dvh;
+      overflow-y: auto;
       padding: var(--space-6) var(--space-4) var(--space-5);
       border-top: 0;
-      border-inline-end: 1px solid var(--line);
+      background: none;
     }
     .nav .wordmark {
       display: block;
@@ -214,6 +223,12 @@
       display: none;
     }
   }
+  /* A phone's screen at 400% zoom: the bar would cover a third of what is left to read. */
+  @media (max-width: 63.999rem) and (max-height: 20rem) {
+    .nav {
+      position: static;
+    }
+  }
 
   /* ---------- Focus frame: one thing at a time, without navigation ---------- */
   .focus-frame {
@@ -244,10 +259,21 @@
     }
     .focus-frame-with-scene > .content {
       grid-area: main;
+      margin-inline: 0;
     }
+    .focus-frame-with-scene > :is(.top-bar, .content) {
+      padding-inline: clamp(2rem, 5vw, 5rem);
+    }
+    .focus-frame-with-scene > .content {
+      max-width: calc(var(--text-width) + 2 * clamp(2rem, 5vw, 5rem));
+    }
+    /* The view stays in place while the page moves. Its nearest shore goes all the way down. */
     .focus-frame-with-scene > .focus-scene {
       grid-area: scene;
       display: block;
+      background: var(--shore);
+    }
+    .focus-scene .landscape {
       position: sticky;
       top: 0;
       height: 100dvh;

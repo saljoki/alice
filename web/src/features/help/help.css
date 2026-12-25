@@ -29,6 +29,12 @@
   .help-action {
     justify-self: start;
   }
+  /* All of them on one sheet of paper. */
+  @media print {
+    .help-resource {
+      padding-block: var(--space-3);
+    }
+  }
   @media (min-width: 36rem) {
     .help-resource {
       grid-template-columns: 1fr 17rem;

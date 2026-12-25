@@ -8,7 +8,7 @@ import { queries } from '../../queries/queries.ts'
 import { useText } from '../../queries/useText.ts'
 import { Card, LinkButton, Loaded, WeekScene } from '../../ui/index.ts'
 import { NoWeek } from '../plan/NoWeek.tsx'
-import { weekCount, WeekList } from '../plan/WeekList.tsx'
+import { SoFar, weekCount, WeekList } from '../plan/WeekList.tsx'
 import { ProgrammeNote } from '../programme/ProgrammeNote.tsx'
 import { CheckinCard } from './CheckinCard.tsx'
 import { TrendCard } from './TrendCard.tsx'
@@ -70,7 +70,10 @@ function WeekCard({ week, today }: { week: ActiveWeek; today: string }) {
         <WeekScene slots={week.slots} today={today} />
       </div>
       <div className="week-text stack">
-        <h2 id="week">{weekCount(week)}</h2>
+        <div>
+          <h2 id="week">{weekCount(week)}</h2>
+          <SoFar week={week} />
+        </div>
         {week.done === week.total ? <p>{text('week.complete')}</p> : null}
         <WeekList week={week} />
         <div>

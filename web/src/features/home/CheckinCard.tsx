@@ -16,7 +16,7 @@ type Entry = Feeling & { recordedAt: string }
 const pauseAfter = { letGo: 700, change: 2000 }
 
 /** Saves a moment after the last change, one save after the other, and at once when the user moves on. */
-function useSavedCheckin(today: string) {
+function useSavedCheckin(today: string, onSaved: (sent: Feeling) => void) {
   const client = useQueryClient()
   const showHelp = useShowHelp()
   const waiting = useRef<Entry | null>(null)
@@ -24,17 +24,24 @@ function useSavedCheckin(today: string) {
   const { mutate, ...save } = useMutation({
     scope: { id: 'checkin' },
     mutationFn: (entry: Entry) => alice.saveCheckin(today, entry),
-    onSuccess: ({ checkin: { date, stress, mood }, safety }) => {
+    // An answer that is still on its way is older than this entry.
+    onMutate: () => client.cancelQueries({ queryKey: queries.checkins().queryKey }),
+    onSuccess: ({ checkin: { date, stress, mood }, safety }, sent) => {
       client.setQueryData<CheckinDays>(queries.checkins().queryKey, (before) =>
         before && { ...before, days: before.days.map((day) => (day.date === date ? { date, checkin: { stress, mood } } : day)) },
       )
+      onSaved(sent)
       // Every check-in can bring the help card or take it away.
       void client.invalidateQueries({ queryKey: queries.safetyCard().queryKey })
       if (safety?.display === 'screen') void showHelp()
     },
-    onError: (error) => {
+    onError: (error, entry) => {
+      if (!hasCode(error, 'invalid_date')) {
+        // Goes out again with "Try again", or when the user moves on.
+        if (!hasCode(error, 'signed_out')) waiting.current ??= entry
+        return
+      }
       // Midnight has passed: ask for the new day, which starts with an empty check-in.
-      if (!hasCode(error, 'invalid_date')) return
       void client.invalidateQueries({ queryKey: queries.me().queryKey })
       void client.invalidateQueries({ queryKey: queries.checkins().queryKey })
     },
@@ -58,14 +65,25 @@ function useSavedCheckin(today: string) {
     clearTimeout(timer.current)
     timer.current = setTimeout(saveNow, pause)
   }
-  return { save, saveSoon, retry: () => save.variables && mutate(save.variables) }
+  const retry = () => {
+    // Nothing waits after a refusal because of the time, so that one is stamped anew.
+    if (save.variables) waiting.current ??= { ...save.variables, recordedAt: new Date().toISOString() }
+    saveNow()
+  }
+  return { save, saveSoon, retry }
 }
 
 function Today({ today, saved }: { today: string; saved: Feeling | null }) {
   const text = useText()
-  const [stress, setStress] = useState(saved?.stress ?? null)
-  const [mood, setMood] = useState(saved?.mood ?? null)
-  const { save, saveSoon, retry } = useSavedCheckin(today)
+  // Only what isn't saved yet. The rest follows the saved check-in, which can also change in another window.
+  const [changedStress, setStress] = useState<number | null>(null)
+  const [changedMood, setMood] = useState<number | null>(null)
+  const stress = changedStress ?? saved?.stress ?? null
+  const mood = changedMood ?? saved?.mood ?? null
+  const { save, saveSoon, retry } = useSavedCheckin(today, (sent) => {
+    setStress((now) => (now === sent.stress ? null : now))
+    setMood((now) => (now === sent.mood ? null : now))
+  })
   const changed = (next: { stress: number | null; mood: number | null }, pause: number) => {
     if (next.stress === null || next.mood === null) return
     if (pause === pauseAfter.letGo && next.stress === saved?.stress && next.mood === saved.mood && !save.isError) return
@@ -97,7 +115,11 @@ function Today({ today, saved }: { today: string; saved: Feeling | null }) {
       />
       {save.isError ? (
         <Status tone="error">
-          <p>This isn’t saved yet. Check your connection, then try again.</p>
+          <p>
+            {hasCode(save.error, 'invalid_date')
+              ? 'This isn’t saved yet, because the date or time on this device seems to be wrong. Put it right, then try again.'
+              : 'This isn’t saved yet. Check your connection, then try again.'}
+          </p>
           <div>
             <Button variant="secondary" onClick={retry}>
               Try again
@@ -123,7 +145,8 @@ function Today({ today, saved }: { today: string; saved: Feeling | null }) {
 }
 
 export function CheckinCard() {
-  const checkins = useQuery(queries.checkins())
+  // Saving sends both feelings, so the one that isn't touched has to be right when the user comes back to this window.
+  const checkins = useQuery({ ...queries.checkins(), refetchOnWindowFocus: 'always' })
   return (
     <Card labelledBy="checkin">
       <h2 id="checkin">How is today?</h2>

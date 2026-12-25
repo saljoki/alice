@@ -1,0 +1,5 @@
+export { AccountDeletionPage } from './AccountDeletionPage.tsx'
+export { ExercisePage } from './ExercisePage.tsx'
+export { PrivacyNoticePage } from './PrivacyNoticePage.tsx'
+export { SupportPage } from './SupportPage.tsx'
+export { TermsPage } from './TermsPage.tsx'

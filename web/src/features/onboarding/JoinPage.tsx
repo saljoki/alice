@@ -7,6 +7,7 @@ import type { ConsentDecision, ConsentType } from '../../api/types.ts'
 import { Page } from '../../app/Page.tsx'
 import { ageAnswer } from '../../domain/age.ts'
 import { consentTexts } from '../../domain/consentTexts.ts'
+import { deviceTimeZone } from '../../domain/dates.ts'
 import { startSession } from '../../queries/queries.ts'
 import { Button, Checkbox, ChoiceList, LinkButton, Loading, problemText, Status, TextField } from '../../ui/index.ts'
 import { HelpList } from '../help/HelpPage.tsx'
@@ -169,7 +170,7 @@ export function JoinPage() {
         birthYear,
         turned18,
         consents,
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        timeZone: deviceTimeZone(),
       }),
     onSuccess: (me) => {
       forgetDraft()

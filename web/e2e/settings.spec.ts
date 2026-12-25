@@ -299,6 +299,14 @@ test.describe('account', () => {
     await expect(page).toHaveURL('/welcome')
   })
 
+  test('signs out on all devices', async ({ page }) => {
+    await open(page, 'home', '/settings/account')
+    await page.getByRole('button', { name: 'Sign out on all devices' }).click()
+    await expect(page).toHaveURL('/welcome')
+    await page.goto('/settings')
+    await expect(page).toHaveURL('/welcome')
+  })
+
   test.describe('on a device in another time zone', () => {
     test.use({ timezoneId: 'Europe/Paris' })
     test('can take the days along', async ({ page }) => {

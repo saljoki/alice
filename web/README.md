@@ -47,6 +47,8 @@ Node 22.22 or newer. `npm run e2e` needs Chromium: `npx playwright install chrom
 - **Journal text** stays in the memory of the page. Never put it in storage, a query, an event or an error (D-23, W-1).
 - Texts from the backend with `draftWording` or `draftContent` get `<Status tone="draft">`.
 - Add the screen to `e2e/screens.spec.ts`. `expectGoodScreen` checks accessibility and that help is within reach.
+- Add it to `e2e-backend/screens.spec.ts` too, which does the same with real data.
+- Add it to `src/app/laterScreens.ts` unless people need it at once. It then loads when it is opened, and the first download stays small. Help and SOS always start with the app.
 - When a step replaces another on the same screen, move the focus: `focusHeading()` does it for the heading of the page.
 - A call that can answer `fresh_sign_in_required` (export, deletion): show `<ConfirmItsYou>` and repeat the call from `onConfirmed`.
 

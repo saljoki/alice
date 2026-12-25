@@ -21,6 +21,10 @@
   .home-part {
     min-width: 0;
   }
+  /* The lines are as wide as their card. */
+  .home-part .field {
+    max-width: none;
+  }
   .home-part:empty {
     display: none;
   }

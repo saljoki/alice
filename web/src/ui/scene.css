@@ -24,7 +24,7 @@
     stroke-linecap: round;
   }
   .scene-bank {
-    fill: light-dark(#1f4a5f, #0e1822);
+    fill: var(--shore);
   }
 
   .piece {

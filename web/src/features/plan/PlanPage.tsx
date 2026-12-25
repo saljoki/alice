@@ -7,7 +7,7 @@ import { queries } from '../../queries/queries.ts'
 import { useText } from '../../queries/useText.ts'
 import { Loaded, Status, WeekScene } from '../../ui/index.ts'
 import { NoWeek } from './NoWeek.tsx'
-import { weekCount, WeekList } from './WeekList.tsx'
+import { SoFar, weekCount, WeekList } from './WeekList.tsx'
 
 /** Handed over by a screen that changed the week. */
 export type PlanState = { message: string } | null
@@ -33,6 +33,7 @@ function WholeWeek({ week }: { week: ActiveWeek }) {
             <p className="soft">
               {shortDay(week.weekStart)} to {shortDay(week.weekEnd)}
             </p>
+            <SoFar week={week} />
           </div>
           {week.done === week.total ? <p>{text('week.complete')}</p> : null}
           <WeekList week={week} detailed />
