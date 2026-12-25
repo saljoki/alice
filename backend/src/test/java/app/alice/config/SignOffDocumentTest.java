@@ -59,13 +59,17 @@ class SignOffDocumentTest {
 
     @Test
     void everythingTheReleaseGateReportsIsPartOfAnItem() {
-        assertThat(document.blockers()).allSatisfy(blocker ->
-                assertThat(document.itemsByKey()).containsKey(SignOffDocument.keyOf(blocker)));
+        assertThat(document.blockers().stream()
+                .filter(blocker -> !document.itemsByKey().containsKey(SignOffDocument.keyOf(blocker))))
+                .as("Nobody is asked about these. Add them to an item in src/test/resources/sign-off")
+                .isEmpty();
     }
 
     @Test
     void everyValueOfThisReleaseIsShown() {
-        assertThat(document.notShown().stream().filter(path -> !NOT_FOR_REVIEWERS.matcher(path).matches())).isEmpty();
+        assertThat(document.notShown().stream().filter(path -> !NOT_FOR_REVIEWERS.matcher(path).matches()))
+                .as("No reviewer sees these. Show them in an item in src/test/resources/sign-off")
+                .isEmpty();
     }
 
     @Test
