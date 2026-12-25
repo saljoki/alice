@@ -75,11 +75,13 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 
 **Exit:** a build on a real iPhone and Android phone calls the staging API, and the spike confirms the client framework.
 
+**Built:** M0-1, M0-2. They count as done once their first pull request is green.
+
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|
 | M0-1 | Monorepo and CI: `backend/`, `app/`, `config/`, `infra/` | Every pull request builds and tests the backend, validates the config and scans for secrets. App builds join in M0-4 | S | — | — |
 | M0-2 | Backend skeleton: modules, `identity` and `service` schemas, Flyway | ArchUnit fails the build if a module reaches into another, or if anything outside `identity` reads an email. Tests run on real MySQL | M | M0-1 | — |
-| M0-3 | Infrastructure as code: staging and production, Cloud Run, Cloud SQL, storage, secrets, scheduler, all in London | Staging deploys from the main branch. Nobody has standing access to production data, and emergency access is logged. Backups expire within 35 days | L | M0-1 | L-1 |
+| M0-3 | Infrastructure as code: staging and production, Cloud Run, Cloud SQL, storage, secrets, scheduler, all in London | Staging deploys from the main branch. A check on staging proves that neither database user can read the other schema (see D-15). Nobody has standing access to production data, and emergency access is logged. Backups expire within 35 days | L | M0-1 | L-1 |
 | M0-4 | App skeleton: navigation, theme tokens, API client generated from OpenAPI | Installs on both platforms and shows data from staging. CI compiles iOS, Android and web | M | M0-2, M0-3, M0-5 | — |
 | M0-5 | **Client spike, go or no-go. Do this first.** Throwaway code on real phones | Proven: offline check-in opened from a reminder, audio with the screen locked, an encrypted database kept out of cloud backup, a 21-item questionnaire with VoiceOver and TalkBack, and the web build. Result recorded in D-10 | M | — | — |
 | M0-6 | Config module: measures, thresholds, safety, tone, catalogue as YAML with a schema and one release ID | R1 values transcribed from the spreadsheet, validated in CI, and shown as a readable table for science | L | M0-2 | — |
@@ -99,7 +101,7 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 | M1-3 | Withdrawing consent and deleting the account (D-33, D-63) | Both lock the app at once. Within 30 days the deletion job removes the user's rows from every table in the retention registry, except proof of consent and a deletion marker. A public web page accepts deletion requests too | M | M1-2, M0-9 | — |
 | M1-4 | Signposting screen and help control (S4, D-39, D-40) | Reachable from every screen, works in flight mode, numbers open the phone or messages app | M | M0-4, M0-8 | Final text: L-4 |
 | M1-5 | Daily check-in, and one offline queue for check-ins, SOS uses, activity events and safety events (D-60, D-61) | Two sliders, no value until touched. Late and repeated syncs never create duplicates. Missed days show as missing | M | M1-1 | Labels: L-2 |
-| M1-6 | S2 on the device, with safety events and the nightly server check (D-37, D-41) | Fires offline at the right moment, logs one event, and respects the repeat limit. After signing in on a new or reinstalled phone, the last 7 check-ins and the last S2 event are downloaded first. If the nightly check finds a missed S2, staff are alerted and the app shows the message when next opened | M | M1-4, M1-5, M0-8 | Final rule: L-4 |
+| M1-6 | S2 on the device, with safety events and the nightly server check (D-37, D-41) | Fires offline at the right moment, logs one event, and respects the repeat limit. The app and the nightly check pass the same set of test cases. After signing in on a new or reinstalled phone, the last 7 check-ins and the last S2 event are downloaded first. If the nightly check finds a missed S2, staff are alerted and the app shows the message when next opened | M | M1-4, M1-5, M0-8 | Final rule: L-4 |
 | M1-7 | SOS: three breathing timers, before and after rating | One tap from every main screen, works offline, respects reduced motion, usable with a screen reader. The user can pick another. Each use logs exercise, duration and any rating | M | M0-4, M1-5 | Rhythms: L-8 |
 | M1-8 | Reminders (D-20) | One a day at the chosen time, none after a check-in, still arriving after two weeks away. After a time-zone change they are rescheduled when the app next opens | S | M1-5 | — |
 | M1-9 | 14-day trend | Shows the user's own entries with gaps for missed days | S | M1-5 | — |

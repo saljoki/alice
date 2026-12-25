@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: alice
+  # The service database: everything except identity. URL and credentials come from the environment (see README).
+  datasource:
+    hikari:
+      data-source-properties: &utc
+        connectionTimeZone: UTC
+        forceConnectionTimeZoneToSession: true
+  flyway:
+    locations: classpath:db/service
+
+alice:
+  identity:
+    datasource:
+      hikari:
+        pool-name: identity
+        data-source-properties: *utc
