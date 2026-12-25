@@ -183,15 +183,18 @@ export async function answerQuestionnaires(page: Page, choose: (question: string
     const start = page.getByRole('link', { name: /^(Start|Carry on)$/ }).or(page.getByRole('button', { name: 'Start', exact: true }))
     const slider = page.getByRole('slider')
     const radios = page.getByRole('radio')
-    if (await start.isVisible()) {
+    const [starts, slides, picks] = [await start.isVisible(), await slider.first().isVisible(), await radios.first().isVisible()]
+    // The next screen can come up while this looks. Pressing something there would count as leaving the one before.
+    if ((await place()) !== before) continue
+    if (starts) {
       await start.click()
-    } else if (await slider.first().isVisible()) {
+    } else if (slides) {
       for (const one of await slider.all()) {
         await one.press('Home')
         for (let step = 0; step < chosen; step++) await one.press('ArrowRight')
       }
       await page.getByRole('button', { name: /^(Next|Continue|Finish)$/ }).click()
-    } else if (await radios.first().isVisible()) {
+    } else if (picks) {
       await radios.nth(chosen - 1).check({ force: true })
       // The last answer may have been on its way already, and then the next screen takes the button away.
       await page.getByRole('button', { name: /^(Next|Continue|Finish)$/ }).click().catch((error: unknown) => {
