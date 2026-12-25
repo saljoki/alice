@@ -19,6 +19,8 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-18 | Medium | Nothing checks our Java libraries for known vulnerabilities. The web libraries had none on 25 December. | Add a scan to CI |
 | P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
+| P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
+| P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
 
 ## Open: someone else has to decide
 
@@ -34,16 +36,18 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-37 | Medium | Safety events store the numbers that set them off, so that decisions can be checked (D-65). The Data Management sheet says "no content". | Legal | Stored |
 | P-38 | Medium | The help text opens with "It sounds like things are hard right now", also for someone who only looks at the help screen. | Clinical | As in the spec, except for one dash |
 | P-39 | Medium | The under-18 screen shows the adult help list. Services for young people, such as Childline, aren't on it. | Clinical | Adult list |
-| P-40 | Medium | The web check-in needs a connection. The spec wants it to work offline. | Kevin | Offline comes with mobile (A-3) |
+| P-40 | Medium | The web check-in needs a connection. The spec wants it to work offline. | Kevin | Offline comes with mobile (A-3). A check-in that fails to save is kept while the app stays open |
 | P-41 | Low | "After 3 completions" in D-47 can be read two ways. We wait for 3 completions that have a check-in on that day and the next. | Science | As described |
 | P-44 | Medium | People with higher trait anxiety should get shorter, eyes-open versions of "sitting practices" (R21). We only do that for the breathing meditation. Loving-kindness is done sitting too, and has no eyes-open version. | Clinical | Up to 20 minutes, eyes closed if they like |
 | P-45 | Medium | The help card on Home stays as long as the last 7 check-ins meet S2, even if they are weeks old. | Clinical | As described |
 | P-46 | Low | If a Yes to the safety question can't be sent, help appears at once, but nothing is on record until the user answers again. D-41 speaks against keeping the answer in the browser. | Clinical | Not recorded |
 | P-47 | Low | Someone who misses the whole week 8 window (days 56 to 83) only gets the monthly stress questions after that, so their focus area is never checked again. | Science | As described |
 | P-48 | Low | An activity that was planned but never done counts as tried (D-47), so it no longer gets the priority of a new one. | Science | As described |
-| P-49 | Low | The browser keeps waiting help and SOS records until they are sent or the user signs out, and the email address while someone is joining. | Legal | To be named in the privacy notice |
+| P-49 | Low | Until they are sent or the user signs out, the browser keeps finished activities and records of help and SOS, with the internal account number. While someone is joining, it also keeps the email address. | Legal | To be named in the privacy notice |
+| P-55 | Low | If the answer to the check-in that sets off S2 gets lost, the user sees the help card, but not the full screen, for up to 7 days. The record says it was shown. | Clinical | As described |
+| P-56 | Low | The box breathing in SOS doesn't say that a hold can be skipped. The same exercise in the weekly plan does. | Clinical | Not shown |
 | P-42 | Medium, R2 | The programme sheet puts the week 4 and week 8 questionnaires inside two sessions, but they only become due on days 28 and 56, after someone on schedule has passed those sessions. | Science | Home asks them when they are due |
-| P-53 | Medium, R2 | Some programme sessions are shorter or longer than in the sheet, because the activities have other lengths. W4-S1 takes 5 minutes instead of 15 to 20. | Science | Shown with their true length |
+| P-53 | Medium, R2 | Some programme sessions are shorter or longer than in the sheet, because the activities have other lengths. W4-S1 takes 5 minutes instead of 15 to 20. For people with 15 minutes a day, some sessions in weeks 1, 3 and 6 take about 20. | Science | Shown with their true length |
 | P-54 | Low, R2 | Loving-kindness has no version with pictures in the mind, so people with vivid imagery get the same as everyone else. | Science | One version |
 | P-43 | Medium, R3 | Some of the advice services named in the sheet may not cover Scotland or Northern Ireland. | Content owner | As in the sheet, not checked |
 
@@ -86,7 +90,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-05 | Privacy | During onboarding, two screens had no link to the consent settings. | Added |
 | P-10 | Config | Values that exist in two files could drift apart. | Tests compare them |
 | P-11 | Privacy | The data export lacked several fields and gave days as midnight in UTC. | Completed. A test fails for every new column until it is exported or left out for a reason |
-| P-12, P-51 | Safety | A request repeated after midnight recorded a safety event twice, and the help screen wasn't shown again. | An event belongs to the answer, not to the day |
+| P-12, P-51 | Safety | A request repeated after midnight recorded a safety event twice, and the help screen wasn't shown again. | A repeated answer stays one event and shows the screen again |
 | P-13 | Robustness | An impossible date, an upload or a consent without a type gave a server error. | Handled. Thousands of random requests found no other |
 | P-14 | Weekly plan | The total number of sessions wasn't shown. | "6 activities since you started" |
 | P-15, P-16 | Calm Programme | A change of days didn't reach a running programme. People who had joined before the switch were never asked the questions it needs. | Both fixed. Finished sessions also appear in the history |
@@ -102,3 +106,12 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-91 | Speed | The web app was sent uncompressed and in one piece, about 600 kB. | About 210 kB. On a slow phone, the first picture appears after 2.4 instead of 3.6 seconds |
 | P-92 | Release | A failed production start didn't say why. | The log names the missing setting or the drafts |
 | P-93 | Licences | The instruction of the activity question was close to the licensed wording. | Replaced by our own |
+| P-94 | Check-in | After two failed saves in a row, "Try again" sent the older answer and called it saved. The check-in feeds S2. | The newest answer is always the one that is sent |
+| P-95 | Safety | A late answer from the server could open the help screen over a journal that was being written, and the words were gone. A session that ended had the same effect. | Help opens over the current screen, and the journal asks before it closes |
+| P-96 | Safety | Records of the help button and SOS were dropped when the session had ended or a token was out of date. | Kept, and sent when the same person signs in again |
+| P-97 | Weekly plan | An activity finished without a connection was lost if the page was closed. One that was swapped in another window was recorded under the wrong name. | Kept in the browser and filed under its own day and name |
+| P-98 | Speed | Without a connection, opening a screen for the first time replaced the whole app with an error page, without SOS and help. | Only that screen shows the error. The rest keeps working |
+| P-99 | Security | "Sign out on all devices" looked successful even if the session had already ended and nothing was signed out. | The user is asked to sign in and try again |
+| P-100 | Safety | A second Yes to the safety question days later wasn't recorded if saving the first one had failed halfway. | Each day with a Yes is recorded |
+| P-101 | Calm Programme | Two changes at the same moment could bring back a programme the user had just left. | They wait for each other |
+| P-102 | Upkeep | Start to Run was half built, and several rules, texts and helpers existed twice. | Removed or merged |

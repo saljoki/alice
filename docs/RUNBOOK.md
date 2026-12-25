@@ -44,6 +44,7 @@ java -jar alice-backend.jar --alice.job=<name> --server.port=0
 | `retention` | Every night | Removes or condenses what has reached its limit in `config/retention.yaml`. Emails people whose account has been unused for 24 months and, 30 days later, starts the deletion. Removes proof of consent 6 years after a deletion |
 | `delete-accounts` | Every night, after `retention` | Deletes accounts whose day has come: 28 days after a request, 30 after withdrawing service or health consent (`config/account.yaml`), or after the inactivity notice. Also deletes accounts whose sign-up broke off, a day later. Finishes deletions that were interrupted |
 | `replay-deletions` | Only after a restore | Deletes again whatever was deleted since the backup |
+| `rescore` | Only after a scoring key was corrected | Calculates the stored scores of the questionnaires in `--alice.rescore=<id>,<id>` again from the raw answers |
 
 **A job failed.** Every job can be started again at any time, and one account or table that fails doesn't stop the others. The log names the table, but never the account.
 
