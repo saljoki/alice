@@ -6,6 +6,8 @@ import java.util.UUID;
 import app.alice.common.ApiException;
 import app.alice.identity.AccountAccess;
 import app.alice.identity.AccountAccess.Lock;
+import jakarta.servlet.http.HttpServletRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,6 +30,9 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
@@ -73,7 +78,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/privacy/account-deletion").authenticated()
                         .requestMatchers("/api/**").access(signedInAndOpen(access))
                         .anyRequest().permitAll())
-                .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf.spa().csrfTokenRequestHandler(csrfTokenFromHeader()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(new SessionFilter(sessions, values.session().fresh(), contexts), AnonymousAuthenticationFilter.class)
                 .exceptionHandling(handling -> handling
@@ -85,6 +90,21 @@ class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout.disable())
                 .build();
+    }
+
+    /**
+     * Only the header counts, as no other site can send one. By default Spring takes a form field too. A neighbouring
+     * subdomain could then plant the cookie and send a form, and any stranger could make the server read a broken one.
+     */
+    private static CsrfTokenRequestHandler csrfTokenFromHeader() {
+        CsrfTokenRequestAttributeHandler handler = new CsrfTokenRequestAttributeHandler() {
+            @Override
+            public @Nullable String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken token) {
+                return request.getHeader(token.getHeaderName());
+            }
+        };
+        handler.setCsrfRequestAttributeName(null); // sets the cookie at the first request, not only when a page asks for it
+        return handler;
     }
 
     private static void headers(HeadersConfigurer<HttpSecurity> headers) {

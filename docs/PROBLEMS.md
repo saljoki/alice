@@ -119,3 +119,4 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-104 | Operations | A deletion job without its folder stopped without saying why, although the runbook quotes a message. | The log names the missing setting |
 | P-105 | Tests | On a slow machine, the journeys on the real backend could press the button of the previous screen once more and then fail. | The tests go by what is on the screen, not by the address |
 | P-140 | Security | The API also accepted YAML, without the size limit for JSON. One request of 10 MB from a stranger kept a processor busy for almost a minute. Found while trying the attacks in the [threat model](THREAT_MODEL.md). | JSON only |
+| P-141 | Security | The token that protects saves was also accepted in a form field. Another site on a neighbouring subdomain could have signed someone out that way, and a broken form from any stranger was logged as a server error. | Only the header counts |
