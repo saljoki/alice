@@ -5,6 +5,9 @@ import { defineConfig, devices, type Project } from '@playwright/test'
 const port = 4200 + (createHash('sha256').update(import.meta.dirname).digest().readUInt16BE() % 700)
 // Copying after a press works in Chrome itself, but in Playwright's only with this permission.
 const chrome = { ...devices['Desktop Chrome'], permissions: ['clipboard-write'] }
+// Firefox offers earlier entries while someone types. A click within the next few hundredths of a second, which only a
+// test can do, closes that list and never reaches the page.
+export const firefox = { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'browser.formfill.enable': false } } }
 const desktop = { width: 1280, height: 860 }
 
 /** One browser at a time: `E2E_BROWSER=webkit npm run e2e`. The two Chromium projects cover both layouts and both themes. */
@@ -13,7 +16,7 @@ const projects: Record<string, Project[]> = {
     { name: 'phone, light', use: { ...chrome, viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'light' } },
     { name: 'desktop, dark', use: { ...chrome, viewport: desktop, colorScheme: 'dark' } },
   ],
-  firefox: [{ name: 'Firefox, desktop', use: { ...devices['Desktop Firefox'], viewport: desktop, colorScheme: 'light' } }],
+  firefox: [{ name: 'Firefox, desktop', use: { ...firefox, viewport: desktop, colorScheme: 'light' } }],
   webkit: [{ name: 'WebKit, iPhone', use: { ...devices['iPhone 17'], colorScheme: 'dark' } }],
 }
 
