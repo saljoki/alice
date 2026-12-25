@@ -229,6 +229,18 @@ class PlanApiTest {
     }
 
     @Test
+    void theFirstWeekStartsOnTheDayOfTheAcceptanceEvenIfItIsReadLater() {
+        now = Instant.parse("2026-01-09T12:00:00Z"); // Friday
+        when(allocations.current(user)).thenReturn(Optional.of(allocation(Allocation.Plan.FLEXIBLE, MOVE)));
+        now = Instant.parse("2026-01-13T12:00:00Z");
+
+        JsonNode week = week();
+
+        assertThat(week.get("weekStart").asString()).isEqualTo("2026-01-09");
+        assertThat(week.get("weekEnd").asString()).isEqualTo("2026-01-18");
+    }
+
+    @Test
     void anotherFocusAreaReplacesOnlyWhatIsNotDone() {
         accept(CALM);
         JsonNode before = week();
