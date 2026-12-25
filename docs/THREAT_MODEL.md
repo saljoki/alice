@@ -73,7 +73,7 @@ The numbers show who is in charge: the person, Google, the email provider, GitHu
 | TM-10 | **Lets another site act for a signed-in person** | Strict cookie, a token that must come in a header, no access for other origins, no framing (`SecurityConfig`) | `SignInTest`, `SecurityHeadersTest`, tried | Nothing known | Hosting: no other site under Alice's domain |
 | TM-11 | **Uses someone else's IDs** | Queries ask for the user as well as the ID. Someone else's ID is "not found" | `PlanApiTest`, `AllocationOfferTest`, tried | New endpoints depend on review: no test tries foreign IDs on all of them | Us |
 | TM-12 | **Plants a script or a link that leads elsewhere** | Almost no free text reaches the server: codes and lists instead (`EventList`). The page runs only its own scripts and talks only to its own server | `EventListTest`, `SecurityHeadersTest`, tried | Nothing known | — |
-| TM-13 | **Brings the app down** with large, broken, slow or many requests | 50 kB at most, JSON only, no uploads, a virtual thread and never more than one database connection per request. Help and SOS are inside the web app and work without the server | `OddRequestsTest`, `SlowSendersTest`, `RealModulesTest`, `sos-and-help.spec.ts`, tried | A plain flood of requests. About 8,200 connections that stay open also keep everyone out | Hosting |
+| TM-13 | **Brings the app down** with large, broken, slow or many requests | 50 kB at most, JSON only, no uploads, a virtual thread per request, and none waits for a second connection to the same database. Help and SOS are inside the web app and work without the server | `OddRequestsTest`, `SlowSendersTest`, `RealModulesTest`, `sos-and-help.spec.ts`, tried | A plain flood of requests. About 8,200 connections that stay open also keep everyone out | Hosting |
 | TM-14 | **Copies Alice** with a fake page, app or email, and asks for the code | The email says where to type the code and never to pass it on | Not tried | A code typed into a fake page works for the thief too. Only a sign-in without codes (passkeys) would end that | Hosting: SPF, DKIM, DMARC. Us: after launch |
 
 ### Insiders, authorities and operations
@@ -128,7 +128,7 @@ On the real app with its own MySQL, as two signed-in people and as a stranger.
 | 230 requests that stop after one byte | **Nobody else got an answer. Fixed: with 2,000 of them, answers still take milliseconds (P-145)** |
 | 1,000 requests that stop after 190 kB | **With 400 MB of memory, the app ended for good. Fixed: each one now takes about 0.1 MB instead of 0.5, and if memory does run out, the app stops so that it can be started again (P-145)** |
 | 8,300 connections from one computer that stay open | Nobody else gets in until they close. Only hosting can prevent that |
-| 30 changes of the focus areas at once, from one account | **Nobody got an answer for 30 seconds. Fixed: 120 at once take 2 seconds (P-145)** |
+| 30 changes of the focus areas at once, from one account | **Nobody got an answer for 30 seconds. Fixed: 120 at once take 4 seconds (P-145)** |
 | One address written in 30 ways, as in `sam+1@` | **30 codes went to one mailbox. Fixed: 3** |
 | Withdrawing consent and agreeing again, 25 times | **25 emails. Fixed: 3 in 15 minutes (P-143)** |
 | Two accounts that take the same new address at once, one sign-up sent 15 times at once | One of the two gets it. One account |
