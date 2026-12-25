@@ -141,6 +141,9 @@ class SignInTest {
         assertThat(new Browser(mvc, mail).post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address)))
                 .hasStatus(HttpStatus.TOO_MANY_REQUESTS).bodyJson().extractingPath("$.code").isEqualTo("too_many_requests");
         assertThat(mail.to(address)).hasSize(3);
+        // Most providers put this into the same mailbox.
+        assertThat(new Browser(mvc, mail).post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address.replace("@", "+more@"))))
+                .hasStatus(HttpStatus.TOO_MANY_REQUESTS);
     }
 
     @Test
