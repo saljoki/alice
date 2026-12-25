@@ -77,7 +77,7 @@ A backup still contains everyone who was deleted after it was made. The deletion
 3. Start one job with `--alice.job=replay-deletions`. It repeats every deletion in the log, including older ones, which does no harm.
 4. Check the exit code is 0. If not, fix the cause and run it again.
 5. Give everyone with an inactivity notice a new one, because the backup doesn't know who has come back since: `DELETE FROM inactivity_notice;`. Then start the app, but leave the nightly jobs paused.
-6. **Close the gap.** Deletion requests and withdrawn consents made between the restored moment and the failure are lost, because only finished deletions are in the log. Compare the deletion receipts the email provider sent in that window with `account.deletion_requested_at`, and enter the missing ones. Withdrawn consent sends no email, so tell everyone who used Alice in that window that they should check their consents.
+6. **Close the gap.** Deletion requests and withdrawn consents made between the restored moment and the failure are lost, because only finished deletions are in the log. Compare the deletion receipts and the emails about withdrawn consent that the email provider sent in that window with the database. Enter the missing deletion requests in `account.deletion_requested_at`, and ask the people who had withdrawn to do it again.
 7. Resume the nightly jobs, at the latest two days after the failure: that is all the slack the promised 30 days leave.
 8. Write down the restored moment, the size of the gap and how many deletions were replayed.
 

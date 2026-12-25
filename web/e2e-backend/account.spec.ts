@@ -86,7 +86,7 @@ test('the copy of the data has what the screens show', async ({ page }) => {
 })
 
 test('withdrawing consent pauses everything, and agreeing again brings it back', async ({ page, context }) => {
-  await newUser(page)
+  const email = await newUser(page)
   await page.goto('/')
   await tap(page, 'Stress', 2)
   await tap(page, 'Mood', 9)
@@ -105,6 +105,7 @@ test('withdrawing consent pauses everything, and agreeing again brings it back',
   await expect(page.getByRole('heading', { name: 'Alice is paused' })).toBeVisible()
   const { deletionOn } = await read<{ deletionOn: string }>(page, '/api/me')
   await expect(page.getByText(`Nothing is lost until ${inFull(deletionOn)}.`)).toBeVisible()
+  expect((await subjects(page, email))[0]).toBe('You withdrew your consent')
 
   // The other window finds out as soon as it does something.
   await other.bringToFront()
