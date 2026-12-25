@@ -29,6 +29,11 @@ spring:
         read:
           max-document-length: 200000
           max-string-length: 200000
+  # A request that sends its body very slowly costs a virtual thread, of which there are plenty. By default there are 200
+  # threads, and one computer with 200 such requests kept everyone else out.
+  threads:
+    virtual:
+      enabled: true
   # Nobody uploads files. Otherwise any stranger could, and a broken upload gave a server error.
   servlet:
     multipart:

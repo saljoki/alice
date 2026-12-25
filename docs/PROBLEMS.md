@@ -123,3 +123,4 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-142 | Robustness | An address that can't be read, such as one ending in `?days=%zz`, gave a server error. | It is refused as a wrong request |
 | P-143 | Privacy | Whoever found an open browser could withdraw the consent. The account was then locked and deleted 30 days later, without a word to its owner. Asking for a deletion needs a new sign-in and sends an email, but withdrawing has to stay easy. | The owner gets an email and can agree again for 30 days |
 | P-144 | Privacy | After signing out in one tab, a second one went on showing check-ins and history until someone clicked in it. | Every tab of the browser closes at once |
+| P-145 | Security | About 200 requests that stop in the middle used up every thread. One computer could keep everyone else out for as long as it liked. | Each request has a virtual thread. With 2,000 such requests, others still get their answer at once |
