@@ -86,7 +86,7 @@ test('the copy of the data has what the screens show', async ({ page }) => {
 })
 
 test('withdrawing consent pauses everything, and agreeing again brings it back', async ({ page, context }) => {
-  await newUser(page)
+  const email = await newUser(page)
   await page.goto('/')
   await tap(page, 'Stress', 2)
   await tap(page, 'Mood', 9)
@@ -101,6 +101,7 @@ test('withdrawing consent pauses everything, and agreeing again brings it back',
   await expect(page.getByRole('heading', { name: 'Alice is paused' })).toBeVisible()
   const { deletionOn } = await read<{ deletionOn: string }>(page, '/api/me')
   await expect(page.getByText(`Nothing is lost until ${inFull(deletionOn)}.`)).toBeVisible()
+  expect((await subjects(page, email))[0]).toBe('You withdrew your consent')
 
   // The other window finds out as soon as it does something.
   await other.bringToFront()
@@ -170,25 +171,29 @@ test('deleting the account closes it at once, with an email and a date', async (
   expect(await read(page, '/api/me')).toMatchObject({ access: 'locked', lockedBecause: 'deletion', deletionOn })
 })
 
-test('signing out leaves nothing on the screen, in this window or another', async ({ page, context }) => {
-  const email = await newUser(page)
+test('signing out leaves nothing on the screen or for the next person, in this window or another', async ({ page, context, browser }) => {
+  const nextPerson = await newUser(await (await browser.newContext()).newPage())
+  await newUser(page)
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await tap(page, 'Stress', 9)
+  await tap(page, 'Mood', 1)
+  await expect(page.getByText('You can change this until midnight.')).toBeVisible()
   const other = await context.newPage()
-  await other.goto('/history')
-  await expect(other.getByText('Activities you finish show up here.')).toBeVisible()
+  await other.goto('/')
+  await expect(other.getByRole('slider', { name: 'Stress' })).toHaveAttribute('aria-valuetext', '9 of 10')
   await page.bringToFront()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL('/welcome')
+  // Nobody has to touch the other window first.
+  await expect(other).toHaveURL('/welcome')
   await page.goBack()
   await expect(page).toHaveURL('/welcome')
-  await other.bringToFront()
-  await other.getByRole('link', { name: 'Settings' }).click()
-  await expect(other).toHaveURL('/welcome')
 
-  await signIn(page, email)
+  await signIn(page, nextPerson)
   await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await other.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await expect(other.getByRole('slider', { name: 'Stress' })).toHaveAttribute('aria-valuetext', 'Not answered yet')
 })
 
 test('signing out everywhere on a device that was signed out before says so, and works after signing in', async ({ page, browser }) => {
@@ -198,7 +203,7 @@ test('signing out everywhere on a device that was signed out before says so, and
   await expect(phone.getByRole('heading', { name: 'How is today?' })).toBeVisible()
   const everywhere = page.getByRole('button', { name: 'Sign out on all devices' })
   await page.goto('/settings/account')
-  await expect(everywhere).toBeVisible()
+  await expect(page.getByText(email)).toBeVisible() // or a late answer would show that the session has ended
   await call(page, 'POST', '/api/auth/sign-out') // in another tab
   await everywhere.click()
   await expect(page.getByRole('alert')).toContainText('your other devices may still be signed in')

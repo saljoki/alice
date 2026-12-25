@@ -54,7 +54,7 @@ class ReleaseGateTest {
 
     @Test
     void findsEveryKindOfBlockerHoweverDeeplyItIsNested() {
-        Object tree = Map.of("rules", List.of(
+        Object tree = Map.of("status", "approved", "rules", List.of(
                 Map.of("id", "R01", "variants", List.of(Map.of("status", "draft"))),
                 Map.of("evidence", Arrays.asList("E01", "E02", "E99")),
                 Map.of("id", "R03", "evidence", List.of()),
@@ -74,6 +74,8 @@ class ReleaseGateTest {
         assertThat(blockers(Map.of("rules", List.of(Map.of("id", "R01", "evidence", List.of("E01"))))))
                 .containsExactly("rules.yaml: no status, so nobody has approved it");
         assertThat(blockers(Map.of("rules", List.of(Map.of("id", "R01", "status", "approved"))))).isEmpty();
+        assertThat(blockers(Map.of("week", Map.of("maxSlots", 3), "disclaimer", Map.of("status", "approved"))))
+                .as("only a part of it is approved").containsExactly("rules.yaml: no status, so nobody has approved it");
         assertThat(SignOffs.missing(Map.of("release.yaml", Map.of("version", "1.0.0"), "evidence.yaml", Map.of("entries", List.of())),
                 EVIDENCE, NOTHING)).isEmpty();
     }

@@ -54,6 +54,7 @@ class Emails implements UserNotices {
         send(to, switch (notice) {
             case INACTIVE_ACCOUNT_WILL_BE_DELETED -> values.emails().inactiveAccountWillBeDeleted();
             case ACCOUNT_DELETION_REQUESTED -> values.emails().accountDeletionRequested();
+            case CONSENT_WITHDRAWN -> values.emails().consentWithdrawn();
         });
     }
 

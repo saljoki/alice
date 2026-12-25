@@ -52,7 +52,7 @@ The backend and the web app are built on these choices. Only D-13 has been agree
 | D-30 | 18+ check | Current year minus birth year: 17 or less, block. 19 or more, pass. Exactly 18, ask "Have you already turned 18?". Store the year only. On a block, send nothing to the server and show help resources. | Legal, before launch |
 | D-31 | Account creation | The spec has no sign-up step. Consent and birth year are held on the device. The account is created right after the age check passes. | |
 | D-32 | Consent | Append-only ledger: service, health data, reminders. Health data is its own unticked box. Each entry stores type, wording version, channel and time. | Legal, before launch |
-| D-33 | Withdrawing service or health consent | Warn, offer an export, stop processing at once, and lock the app to signposting and a re-consent button. Delete after 30 days. | Legal, before launch |
+| D-33 | Withdrawing service or health consent | Warn, offer an export, stop processing at once, and lock the app to signposting and a re-consent button. Say so by email (P-143). Delete after 30 days. | Legal, before launch |
 | D-34 | Research consent | Not shown in R1, because nothing uses it. Departs from spec section 9.1. | Legal |
 | D-35 | Yes to the safety question (S1) | Signposting screen with a Continue button, then normal allocation. The spec text says this; its diagram shows a dead end. | Clinical, before launch |
 | D-36 | Position of the safety question | Kept last, as specified, but configurable. **We recommend moving it earlier:** anyone who drops out during the questionnaires is never asked. | Clinical, before launch |

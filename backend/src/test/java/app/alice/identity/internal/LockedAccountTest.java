@@ -9,7 +9,11 @@ import app.alice.BackendTest;
 import app.alice.Browser;
 import app.alice.LocalMailConfiguration.LocalMail;
 import app.alice.account.Accounts;
+import app.alice.common.ApiException;
 import app.alice.common.Uuids;
+import app.alice.identity.AccountAccess;
+import app.alice.identity.Consents.Type;
+import app.alice.identity.UserNotices;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +46,9 @@ class LockedAccountTest {
     Accounts accounts;
 
     @Autowired
+    AccountAccess access;
+
+    @Autowired
     @IdentityDb
     JdbcClient identity;
 
@@ -49,12 +56,22 @@ class LockedAccountTest {
     @Qualifier("requestMappingHandlerMapping")
     RequestMappingHandlerMapping mappings;
 
+    @Autowired
+    ConsentLedger ledger;
+
+    @Autowired
+    RateLimits rateLimits;
+
+    @Autowired
+    IdentityValues values;
+
+    private String address;
     private Browser browser;
     private UUID userId;
 
     @BeforeEach
     void signUp() {
-        String address = Browser.newAddress();
+        address = Browser.newAddress();
         browser = new Browser(mvc, mail);
         browser.signUp(address);
         userId = identity.sql("SELECT user_id FROM account_identity WHERE email = ?").param(address)
@@ -88,6 +105,45 @@ class LockedAccountTest {
         decide("reminders", false, "reminders-draft-1");
 
         assertThat(browser.get("/api/identity")).hasStatusOk();
+    }
+
+    /** An open browser is enough to withdraw, and 30 days later everything is gone. */
+    @Test
+    void theOwnerHearsOnceAboutAWithdrawalThatLocksTheAccount() {
+        decide("reminders", true, "reminders-draft-1");
+        decide("reminders", false, "reminders-draft-1");
+        int before = mail.to(address).size();
+
+        decide("health_data", false, "health-draft-1");
+        decide("health_data", false, "health-draft-1");
+        decide("service", false, "service-draft-1");
+
+        assertThat(mail.to(address)).hasSize(before + 1).first()
+                .satisfies(message -> assertThat(message.subject()).isEqualTo("You withdrew your consent"));
+    }
+
+    @Test
+    void withdrawingAgainAndAgainDoesNotFillTheMailbox() {
+        int before = mail.to(address).size();
+
+        for (int i = 0; i < 5; i++) {
+            decide("service", true, "service-draft-1");
+            decide("service", false, "service-draft-1");
+        }
+
+        assertThat(mail.to(address)).hasSize(before + 3);
+        assertLockedWith("consent_required");
+    }
+
+    @Test
+    void aWithdrawalCountsWhenTheEmailFails() {
+        UserNotices noMail = (user, notice) -> {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "email_not_sent", "The email could not be sent");
+        };
+
+        new ConsentController(ledger, access, noMail, rateLimits, values).decide(userId, new ConsentController.Decision(Type.SERVICE, false, ""));
+
+        assertLockedWith("consent_required");
     }
 
     @Test

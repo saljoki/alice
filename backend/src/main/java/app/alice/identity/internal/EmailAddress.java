@@ -29,6 +29,11 @@ record EmailAddress(String value) {
         return new EmailAddress(address);
     }
 
+    /** Most providers deliver {@code sam+anything@} to {@code sam@}, so a limit for one person has to ignore the rest. */
+    String mailbox() {
+        return value.replaceFirst("(?<=.)\\+[^@]*@", "@");
+    }
+
     /** Keeps the address out of logs and error messages. */
     @Override
     public String toString() {

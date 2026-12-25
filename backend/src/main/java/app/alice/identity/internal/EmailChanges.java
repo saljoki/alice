@@ -39,7 +39,7 @@ class EmailChanges {
     /** Says nothing about whether the address already has an account: that comes out only once it is confirmed. */
     void sendCode(UUID userId, EmailAddress newEmail, String clientNetwork) {
         rateLimits.use("codes_per_client", limits.codesPerClient(), clientNetwork);
-        rateLimits.use("codes_per_address", limits.codesPerAddress(), newEmail.value());
+        rateLimits.use("codes_per_address", limits.codesPerAddress(), newEmail.mailbox());
         emails.sendEmailChangeCode(newEmail, codes.issue(Purpose.EMAIL_CHANGE, userId.toString(), newEmail));
     }
 

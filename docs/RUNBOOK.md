@@ -51,6 +51,7 @@ java -jar alice-backend.jar --alice.job=<name> --server.port=0
 - *"Rows of a deleted account are left in …"*: the module that owns the table doesn't delete them. Fix its `PersonalData` component.
 - *"… has a limit in retention.yaml, but 0 Purge components"*: the module that owns the table needs one.
 - *"alice.privacy.deletion-log must name an existing folder"*: the bucket isn't mounted. Nothing was deleted.
+- `replay-deletions` stops with an `IllegalArgumentException`: a file in the bucket isn't named after an ID. Find out what it is, remove it and run the job again.
 
 Deletion is promised within 30 days of the request. Neither of these may return a row after the nightly run:
 
@@ -59,7 +60,7 @@ SELECT started_at FROM account_deletion WHERE completed_at IS NULL;
 SELECT deletion_requested_at FROM account WHERE deletion_requested_at < UTC_TIMESTAMP(6) - INTERVAL 29 DAY;
 ```
 
-**Someone wants to stop a deletion**, because it was a mistake or they were forced. Possible until the job has started it. Confirm by a reply from the account's own email address, then use emergency access. If no row changes, it is too late:
+**Someone wants to stop a deletion**, because it was a mistake or they were forced. Possible until the job has started it. [Confirm who it is](#data-request), then use emergency access. If no row changes, it is too late:
 
 ```sql
 UPDATE account SET deletion_requested_at = NULL WHERE user_id = UUID_TO_BIN('<user id>')
@@ -77,7 +78,7 @@ A backup still contains everyone who was deleted after it was made. The deletion
 3. Start one job with `--alice.job=replay-deletions`. It repeats every deletion in the log, including older ones, which does no harm.
 4. Check the exit code is 0. If not, fix the cause and run it again.
 5. Give everyone with an inactivity notice a new one, because the backup doesn't know who has come back since: `DELETE FROM inactivity_notice;`. Then start the app, but leave the nightly jobs paused.
-6. **Close the gap.** Deletion requests and withdrawn consents made between the restored moment and the failure are lost, because only finished deletions are in the log. Compare the deletion receipts the email provider sent in that window with `account.deletion_requested_at`, and enter the missing ones. Withdrawn consent sends no email, so tell everyone who used Alice in that window that they should check their consents.
+6. **Close the gap.** Deletion requests and withdrawn consents made between the restored moment and the failure are lost, because only finished deletions are in the log. Compare the deletion receipts and the emails about withdrawn consent that the email provider sent in that window with the database. Enter the missing deletion requests in `account.deletion_requested_at`, and ask the people who had withdrawn to do it again.
 7. Resume the nightly jobs, at the latest two days after the failure: that is all the slack the promised 30 days leave.
 8. Write down the restored moment, the size of the gap and how many deletions were replayed.
 
@@ -100,12 +101,14 @@ A breach is any loss, change, disclosure or unauthorised access to personal data
 People can export and delete in the app. Any other request, by any channel and in any wording, must be answered **within 1 month**.
 
 1. Log the date it arrived and forward it to the data protection contact `[NAME]`.
-2. Confirm who it is: a reply from the address of the account is enough. Don't ask for identity documents if it can be avoided.
+2. **Confirm who it is.** Send a message with a random word to the address of the account and wait for a reply with that word. An incoming email alone proves nothing, because its sender can be faked. Don't ask for identity documents if it can be avoided.
 3. **Copy of the data:** point them to the export in the app. It contains everything, with explanations. If they can't sign in, an engineer makes it through emergency access.
 4. **Deletion:** point them to the app. If they can't sign in, an engineer sets `account.deletion_requested_at` through emergency access.
 5. **Correction:** answers and check-ins are corrected by giving new ones. Anything else goes to the data protection contact.
 6. **Objection or restriction:** withdrawing consent in the app stops the processing at once.
 7. Answer, and log what was done and when. The anonymised data set, once it exists, can't be searched for a person or withdrawn.
+
+**Someone else asks,** such as the police, a court, an insurer, a partner or a parent: give them nothing, and don't say whether the person has an account. Forward it to the data protection contact `[NAME]` the same day. Only they decide, with legal advice.
 
 ## Complaint
 

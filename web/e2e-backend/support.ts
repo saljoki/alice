@@ -25,7 +25,7 @@ export const emailsTo = async (page: Page, email: string): Promise<Mail[]> => (a
 export async function codeFor(page: Page, email: string, after = ''): Promise<string> {
   let code = ''
   await expect(async () => {
-    code = (await emailsTo(page, email))[0]?.text.match(/\b\d{6}\b/)?.[0] ?? ''
+    code = (await emailsTo(page, email)).map(({ text }) => text.match(/\b\d{6}\b/)?.[0]).find(Boolean) ?? ''
     expect(code).not.toBe('')
     expect(code).not.toBe(after)
   }).toPass()

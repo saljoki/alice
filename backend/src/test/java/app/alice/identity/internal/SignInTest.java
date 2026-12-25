@@ -1,11 +1,14 @@
 package app.alice.identity.internal;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.IntStream;
 
 import app.alice.BackendTest;
 import app.alice.Browser;
 import app.alice.LocalMailConfiguration.LocalMail;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -138,6 +141,9 @@ class SignInTest {
         assertThat(new Browser(mvc, mail).post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address)))
                 .hasStatus(HttpStatus.TOO_MANY_REQUESTS).bodyJson().extractingPath("$.code").isEqualTo("too_many_requests");
         assertThat(mail.to(address)).hasSize(3);
+        // Most providers put this into the same mailbox.
+        assertThat(new Browser(mvc, mail).post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address.replace("@", "+more@"))))
+                .hasStatus(HttpStatus.TOO_MANY_REQUESTS);
     }
 
     @Test
@@ -159,6 +165,19 @@ class SignInTest {
         assertThat(mvc.post().uri("/api/auth/code").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\": \"%s\"}".formatted(Browser.newAddress())))
                 .hasStatus(HttpStatus.FORBIDDEN).bodyJson().extractingPath("$.code").isEqualTo("invalid_csrf_token");
+    }
+
+    /** A form on a neighbouring subdomain could plant the cookie and send the same value along, but never a header. */
+    @Test
+    void aTokenInAFormFieldDoesNotCount() {
+        String planted = "planted";
+        String masked = Base64.getUrlEncoder()
+                .encodeToString(("\0".repeat(planted.length()) + planted).getBytes(StandardCharsets.UTF_8));
+
+        assertThat(mvc.post().uri("/api/auth/sign-out").cookie(new Cookie("XSRF-TOKEN", planted)).param("_csrf", masked))
+                .hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(mvc.post().uri("/api/auth/sign-out").cookie(new Cookie("XSRF-TOKEN", planted)).header("X-XSRF-TOKEN", planted))
+                .hasStatus(HttpStatus.NO_CONTENT);
     }
 
     /** The web app sends several requests at once. With a new token in every answer, some of them would be refused. */

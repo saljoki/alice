@@ -10,7 +10,7 @@ import app.alice.config.Release.Offered;
 
 /**
  * Walks every config file as a tree, so an entry with a new shape can't slip past: wherever a {@code status} or an
- * {@code evidence} appears, it has to be in order, every file needs a status somewhere, and every rule, measure and
+ * {@code evidence} appears, it has to be in order, every value needs a status above it, and every rule, measure and
  * activity needs its evidence (principle P1). Leaves out what the release doesn't offer, see {@link ReleaseScope}.
  */
 final class SignOffs {
@@ -40,17 +40,20 @@ final class SignOffs {
 
     private void checkFile(String file, Object tree) {
         boolean used = !(tree instanceof Map<?, ?> map) || scope.uses(file, map);
-        if (used && !WITHOUT_STATUS.contains(file) && !mentionsStatus(tree)) {
+        if (used && !WITHOUT_STATUS.contains(file) && !hasStatus(tree)) {
             found.add(file + ": no status, so nobody has approved it");
         }
         walk(file, tree);
     }
 
-    private static boolean mentionsStatus(Object node) {
-        if (node instanceof Map<?, ?> map) {
-            return map.containsKey("status") || map.values().stream().anyMatch(SignOffs::mentionsStatus);
-        }
-        return node instanceof List<?> list && list.stream().anyMatch(SignOffs::mentionsStatus);
+    /** One approved part says nothing about the rest, so every value needs a status above it. */
+    private static boolean hasStatus(Object node) {
+        return switch (node) {
+            case Map<?, ?> map -> map.containsKey("status")
+                    || !map.isEmpty() && map.values().stream().allMatch(SignOffs::hasStatus);
+            case List<?> list -> !list.isEmpty() && list.stream().allMatch(SignOffs::hasStatus);
+            case null, default -> false;
+        };
     }
 
     private void walk(String where, Object node) {

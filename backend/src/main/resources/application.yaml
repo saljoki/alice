@@ -23,12 +23,17 @@ spring:
       enum:
         write-enums-to-lowercase: true
     # The largest request, a batch of 50 usage events, has about 12,000 bytes. By default nothing is too long, and one
-    # stranger could fill the memory.
+    # stranger could fill the memory, also with many requests that stop in the middle: each keeps what it has sent.
     factory:
       constraints:
         read:
-          max-document-length: 200000
-          max-string-length: 200000
+          max-document-length: 50000
+          max-string-length: 5000
+  # A request that sends its body very slowly costs a virtual thread, of which there are plenty. By default there are 200
+  # threads, and one computer with 200 such requests kept everyone else out.
+  threads:
+    virtual:
+      enabled: true
   # Nobody uploads files. Otherwise any stranger could, and a broken upload gave a server error.
   servlet:
     multipart:

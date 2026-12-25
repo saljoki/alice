@@ -50,12 +50,10 @@ import app.alice.plan.internal.PlanViews.WeekView;
 import app.alice.plan.internal.WeekGenerator.Choice;
 import app.alice.plan.internal.WeekGenerator.Reason;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * The Flexible Plan of one user: this week's activities and what the user does with them.
@@ -98,11 +96,11 @@ class PlanService {
     }
 
     /**
-     * Starts or changes the plan as soon as the user has accepted it. Runs after that transaction, so a failure here
-     * can't undo the acceptance. The next time the user opens the week, {@link #week} catches up.
+     * Starts or changes the plan together with the acceptance, in the same transaction. One of its own would need a second
+     * database connection while the first is still in use: thirty requests at the same moment then waited for each other,
+     * and everyone else for them.
      */
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+    @EventListener
     void planChanged(Allocations.PlanChanged event) {
         currentWeek(event.userId());
     }
