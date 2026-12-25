@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 
 /** Tools for trying things out locally (M1-11). They live with the tests, so production can't contain them. */
 @TestConfiguration(proxyBeanMethods = false)
-@Import(LocalTools.TimeTravel.class)
+@Import({LocalTools.TimeTravel.class, SamplePeople.class})
 class LocalTools {
 
     @Bean
@@ -60,7 +60,14 @@ class LocalTools {
     /** The real time plus a shift. It only moves forward: rows from the future would make no sense. */
     static class ShiftedClock extends Clock {
 
+        private static final ScopedValue<Duration> OWN_SHIFT = ScopedValue.newInstance();
+
         private volatile Duration shift = Duration.ZERO;
+
+        /** Does something in the past, where time goes on as usual. Meanwhile, everyone else stays in the present. */
+        void at(Instant earlier, Runnable something) {
+            ScopedValue.where(OWN_SHIFT, Duration.between(Instant.now(), earlier)).run(something);
+        }
 
         synchronized void forward(Duration duration) {
             if (duration.isNegative()) {
@@ -71,7 +78,7 @@ class LocalTools {
 
         @Override
         public Instant instant() {
-            return Instant.now().plus(shift);
+            return Instant.now().plus(OWN_SHIFT.orElse(shift));
         }
 
         @Override
