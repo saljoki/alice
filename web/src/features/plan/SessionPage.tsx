@@ -21,7 +21,8 @@ function PlannedSession({ session }: { session: ActivitySession }) {
   const client = useQueryClient()
   const navigate = useNavigate()
   const text = useText()
-  const owner = useOwner()
+  // Whoever opened it. They can be signed out by the time it is finished, in another tab.
+  const [owner] = useState(useOwner())
   const [completionId] = useState(() => crypto.randomUUID())
   const { mutate, ...complete } = useMutation({
     mutationFn: (completion: SlotCompletion) => alice.completeSlot(slotId, completion),

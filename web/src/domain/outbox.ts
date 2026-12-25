@@ -68,6 +68,8 @@ export function outbox<T extends { id: string }>(key: string, post: (entry: T) =
       if (owner === null) return false
       let arrived = false
       for (const { entry } of kept) {
+        // Sent by another tab meanwhile, or forgotten because its owner has signed out.
+        if (!read().some((one) => one.entry.id === entry.id)) continue
         try {
           await post(entry)
           store(without(entry.id))

@@ -68,6 +68,16 @@ export function SosPage() {
   const [use, setUse] = useState<SosUse | null>(null)
   const exercise = exercises.find((one) => one.id === (chosen ?? suggested)) ?? exercises[0]!
 
+  // Someone can sign out in another tab, and somebody else can sign in. What the first one felt isn't for them.
+  const [person, setPerson] = useState(owner)
+  if (person !== owner) {
+    setPerson(owner)
+    if (person) {
+      setBefore(null)
+      setUse((mine) => mine && { ...mine, before: null, after: null })
+    }
+  }
+
   const opened = useRef(false)
   useEffect(() => {
     if (opened.current || signedIn !== true) return
@@ -82,21 +92,27 @@ export function SosPage() {
   useEffect(() => {
     ownerNow.current = owner
   }, [owner])
+  const startedBy = useRef(owner)
+  const note = useCallback((done: SosUse) => {
+    // Unless somebody else has signed in since: it isn't theirs.
+    if (startedBy.current === undefined || startedBy.current === ownerNow.current) noteSosUse(done, ownerNow.current)
+  }, [])
   useEffect(() => {
-    const note = () => {
-      if (running.current) noteSosUse({ ...running.current, durationSeconds: secondsRef.current() }, ownerNow.current)
+    const noteRunning = () => {
+      if (running.current) note({ ...running.current, durationSeconds: secondsRef.current() })
     }
     // A closed tab can't send any more. The note waits for the next visit.
-    window.addEventListener('pagehide', note)
+    window.addEventListener('pagehide', noteRunning)
     return () => {
-      window.removeEventListener('pagehide', note)
-      note()
+      window.removeEventListener('pagehide', noteRunning)
+      noteRunning()
       running.current = null
       void sendWaitingSosLog(ownerNow.current)
     }
-  }, [])
+  }, [note])
 
   const start = () => {
+    startedBy.current = owner
     running.current = {
       id: crypto.randomUUID(),
       exerciseId: exercise.id,
@@ -114,14 +130,14 @@ export function SosPage() {
     if (!running.current) return
     const done = { ...running.current, durationSeconds: secondsRef.current() }
     running.current = null
-    noteSosUse(done, ownerNow.current)
+    note(done)
     setUse(done)
     setStage('after')
-  }, [])
+  }, [note])
   const rateAfter = (after: number) => {
     if (!use) return
     const rated = { ...use, after }
-    noteSosUse(rated, owner)
+    note(rated)
     setUse(rated)
   }
   const again = () => {

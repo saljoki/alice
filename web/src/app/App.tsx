@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Location, Outlet, Route, Routes, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { HelpPage } from '../features/help/HelpPage.tsx'
 import { HistoryPage } from '../features/history/HistoryPage.tsx'
@@ -19,7 +19,7 @@ import { sendWaitingSosLog } from '../domain/sosLog.ts'
 import { entryScreenOf, isOpenToAll, redirectFor } from '../domain/standing.ts'
 import { saveWaitingActivities, useOwner, useStanding } from '../queries/queries.ts'
 import { Failed, Loading } from '../ui/Loaded.tsx'
-import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl, useFocusOnClick, useKeepPresses } from './controls.tsx'
+import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl, useFocusOnClick, useKeepPresses, useMoveOnLater } from './controls.tsx'
 import { FocusFrame, MainFrame, OverlayFrame } from './frames.tsx'
 import { kitRoute } from './kitRoute.tsx'
 import {
@@ -40,28 +40,31 @@ import { Page } from './Page.tsx'
 function Gate() {
   const { pathname } = useLocation()
   const state = useStanding()
-  if (state.status === 'ready') {
-    const redirect = redirectFor(state.standing, pathname)
-    // The session can end while someone writes. The journal has to be there still, to ask before the words are gone.
-    const stays = redirect === null || entryScreenOf(pathname) === 'session'
-    return (
-      <>
-        {stays ? <Outlet /> : null}
-        {redirect === null ? null : <Redirect to={redirect} />}
-      </>
-    )
-  }
+  const [opened, setOpened] = useState(false)
+  if (state.status === 'ready' && !opened) setOpened(true)
+  // The session can end while someone writes. The journal has to be there still, to ask before the words are gone, and
+  // also once they have signed in again. If somebody else does, what it needs is no longer loaded, and it goes.
+  const mayHoldWords = opened && entryScreenOf(pathname) === 'session'
+  const redirect = state.status === 'ready' ? redirectFor(state.standing, pathname) : null
   return (
-    <FocusFrame>
-      {state.status === 'error' ? (
-        <Page title="Alice can’t open just now">
-          <Failed error={state.error} onRetry={state.retry} />
-          <p>SOS and help still work. You can open both at the top.</p>
-        </Page>
+    <>
+      {mayHoldWords || (state.status === 'ready' && redirect === null) ? (
+        <Outlet />
       ) : (
-        <Loading />
+        // Also on the way to another screen: help and SOS are there at every moment.
+        <FocusFrame>
+          {state.status === 'error' ? (
+            <Page title="Alice can’t open just now">
+              <Failed error={state.error} onRetry={state.retry} />
+              <p>SOS and help still work. You can open both at the top.</p>
+            </Page>
+          ) : (
+            <Loading />
+          )}
+        </FocusFrame>
       )}
-    </FocusFrame>
+      {redirect === null ? null : <Redirect to={redirect} />}
+    </>
   )
 }
 
@@ -122,6 +125,7 @@ export function App() {
   const owner = useOwner()
   useKeepPresses()
   useFocusOnClick()
+  useMoveOnLater(overlay)
   useEffect(() => {
     void sendWaitingHelpLog(owner)
     void sendWaitingSosLog(owner)

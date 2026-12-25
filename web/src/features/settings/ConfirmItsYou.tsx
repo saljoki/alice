@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { alice } from '../../api/alice.ts'
 import { focusHeading } from '../../app/focusHeading.ts'
-import { queries } from '../../queries/queries.ts'
+import { queries, tellOtherTabs } from '../../queries/queries.ts'
 import { Button, Loaded, problemText, Status } from '../../ui/index.ts'
 import { EmailForm, SignInCodeForm } from '../onboarding/EmailCode.tsx'
 
@@ -71,6 +71,7 @@ function SignInAgain({ button, onStep, onCancel }: { button: string; onStep: () 
         onVerified={(result) => {
           if (result.status === 'signed_in') {
             onCancel()
+            tellOtherTabs(true)
             // Someone was signed in before too, so the session itself doesn't change and nothing would load anew.
             void client.resetQueries({ predicate: ({ queryKey }) => queryKey[0] !== 'session' }).then(focusHeading)
             return

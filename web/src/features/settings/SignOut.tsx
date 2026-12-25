@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { startSession } from '../../queries/queries.ts'
 import { Button, problemText, Status } from '../../ui/index.ts'
 import type { SignInState } from '../onboarding/SignInPage.tsx'
@@ -17,7 +18,7 @@ export function SignOut({ everywhere = false }: { everywhere?: boolean }) {
       // This device was signed out before, so nobody knows whether the others are. Only the user can make sure.
       if (!everywhere || !hasCode(error, 'signed_out')) return
       // At once, or the gate would send them to the welcome page first.
-      void navigate('/sign-in', { state: { devicesLeft: true } satisfies SignInState, flushSync: true })
+      void moveOn(() => navigate('/sign-in', { state: { devicesLeft: true } satisfies SignInState, flushSync: true }))
     },
   })
   return (
