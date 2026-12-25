@@ -139,7 +139,7 @@ On the real app with its own MySQL, as two signed-in people and as a stranger.
 | Getting drafts past the release gate | **One approved part was enough for a whole file, and a file named `config/application.yaml` could switch the gate off. Fixed: every value needs a status, and a test refuses such a file** |
 | A database that offers no encryption | The app doesn't start. With `allowPublicKeyRetrieval=true` in the database address, a common piece of advice, it connects without encryption. So the server must insist on it, see below |
 
-**Not tried:** anything that hosting adds, a real email provider, these attacks in Firefox and Safari (only our own tests run in their engines), a restore, the Calm Programme and the add-ons (switched off), and long automated scans.
+**Not tried:** anything that hosting adds, a real email provider, these attacks in Firefox and Safari (only our own tests run in their engines), a restore, the Calm Programme and the add-ons (switched off) apart from many changes at once, and long automated scans.
 
 ## For the penetration testers
 
@@ -162,7 +162,7 @@ On the real app with its own MySQL, as two signed-in people and as a stranger.
 
 - **A staging system** and mailboxes of your own. Everyone signs up themselves, there are no shared passwords.
 - **Two accounts with data,** one of them with a Yes to the safety question, one with withdrawn consent, and one waiting for deletion. All four can be made in the app within minutes.
-- **The source code.** For everything that takes weeks, run the app on your own computer: `/local/emails` shows the codes, `/local/time` moves the clock, and `/local/people` makes someone who is already weeks in ([how](../backend/README.md#try-things-out)). Staging has neither (M1-11).
+- **The source code.** For everything that takes weeks, run the app on your own computer: `/local/emails` shows the codes, `/local/time` moves the clock, and `/local/people` makes someone who is already weeks in ([how](../backend/README.md#try-things-out)). Staging has none of them (M1-11).
 - **An exception from the limits** for your network, for part of the time. The limits themselves need testing too.
 
 ### Before the test
