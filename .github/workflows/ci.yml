@@ -127,7 +127,7 @@ jobs:
           ALICE_URL: https://localhost:8081
           E2E_BROWSER: ${{ matrix.browser }}
       - if: failure()
-        run: tail -200 "$RUNNER_TEMP"/backend-*.log
+        run: tail --lines=200 "$RUNNER_TEMP"/backend-*.log
 
   container:
     name: Container build
