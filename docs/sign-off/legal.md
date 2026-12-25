@@ -266,7 +266,10 @@ Subject: **Your Alice account will be deleted**
 >
 > If you didn’t ask for this, reply to this email straight away.
 
-Please look at this point: two emails ask people to reply, so somebody has to read that mailbox (P-114).
+Please look at these points:
+
+- Two emails ask people to reply, so somebody has to read that mailbox (P-114).
+- The last email says that we only keep the record of what the user agreed to. We also keep the note that the account was deleted (Legal 2).
 
 > **Your answer** (approved, change to ..., or a comment):
 >

@@ -128,6 +128,9 @@ Alice fills in what stands in curly brackets.
 
 {{emails}}
 
-Please look at this point: two emails ask people to reply, so somebody has to read that mailbox (P-114).
+Please look at these points:
+
+- Two emails ask people to reply, so somebody has to read that mailbox (P-114).
+- The last email says that we only keep the record of what the user agreed to. We also keep the note that the account was deleted (Legal 2).
 
 {{answer identity.yaml}}
