@@ -65,7 +65,7 @@ record ReleaseScope(Map<String, Object> trees, Offered offered) {
         return !listed;
     }
 
-    private boolean isOn(Object feature) {
+    boolean isOn(Object feature) {
         return switch (String.valueOf(feature).toLowerCase(Locale.ROOT)) {
             case "calm_programme" -> offered.calmProgramme();
             case "add_on", "add_ons" -> offered.addOns();

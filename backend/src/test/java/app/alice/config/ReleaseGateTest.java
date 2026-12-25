@@ -198,6 +198,6 @@ class ReleaseGateTest {
     }
 
     private static EvidenceFile.Entry entry(String id, String name, LocalDate date) {
-        return new EvidenceFile.Entry(id, "R01", "A claim", "A source", "Validation", "Direct", name, date);
+        return new EvidenceFile.Entry(id, "R01", "A claim", "A source", null, "Validation", "Direct", name, date);
     }
 }

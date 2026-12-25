@@ -21,6 +21,8 @@ The same 12 questions, in plain language, are in the [questionnaire for Kevin](h
 
 ## For the clinical reviewer, once named
 
+Everything that the three reviewers have to approve is in [sign-off](sign-off/README.md), one file for each.
+
 Ask them to confirm these defaults in one session: D-35 to D-38, D-40, D-45, D-59 and D-70. The three that matter most:
 
 1. The safety question comes last, after about 120 other questions. Should it move earlier?
