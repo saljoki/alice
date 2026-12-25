@@ -9,8 +9,10 @@ The values behind Alice's behaviour, as YAML: thresholds, activities, questionna
 
 The backend refuses to start for real people while anything this release uses is a draft. The list it prints is the list to work through. Parts that `release.yaml` switches off count again as soon as they are switched on (`ReleaseScope`).
 
+The people who approve don't read these files. They get [`docs/sign-off`](../docs/sign-off/README.md), which shows everything in plain words and is generated from here. **After any change in this folder, generate it again** (the commands are there, and a test fails if you forget). It also lists which answers each place is waiting for.
+
 | Found | How to solve it |
 |---|---|
-| `status is draft` | The person responsible reads the values and changes the status to `approved` |
+| `status is draft` | Once every answer for that place is a yes, change the status to `approved` and note who and when: `status: approved  # Full Name, 2027-01-31` |
 | `evidence E01 isn't signed off` | Fill in `signedOffBy` and `signedOffOn` for that entry in `evidence.yaml` |
 | `no evidence and no agreed exemption` | Add the evidence, or record under `exemptions` in `evidence.yaml` what can go without, why, who agreed and when |

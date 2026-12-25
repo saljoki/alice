@@ -20,6 +20,10 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
+| P-110 | Low | `status: approved` in the config has no field for who approved it and when, although M0-7 asks for a named sign-off. The release gate checks a name and a date only for evidence and exemptions. | Until then, a comment behind the status |
+| P-112 | Medium | The SOS exercises don't show the line "If you feel dizzy or uncomfortable, stop and breathe normally". The same exercises in the weekly plan do. | Show it in SOS too, together with P-56 |
+| P-114 | Medium | Two emails ask people to reply if something is wrong, but nothing says that the sender's mailbox must be read by someone. | Name the mailbox in the runbook once the address exists (L-1) |
+| P-115 | Low | Two texts in the config are shown nowhere: the greeting after a longer break and the daily reminder. | Use the first one on Home, or take it out. The second waits for reminders (P-06) |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
 
 ## Open: someone else has to decide
@@ -46,6 +50,9 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-49 | Low | Until they are sent or the user signs out, the browser keeps finished activities and records of help and SOS, with the internal account number. While someone is joining, it also keeps the email address. | Legal | To be named in the privacy notice |
 | P-55 | Low | If the answer to the check-in that sets off S2 gets lost, the user sees the help card, but not the full screen, for up to 7 days. The record says it was shown. | Clinical | As described |
 | P-56 | Low | The box breathing in SOS doesn't say that a hold can be skipped. The same exercise in the weekly plan does. | Clinical | Not shown |
+| P-111 | Medium | When the text of a consent changes, people who agreed to the earlier version aren't asked again. The draft terms promise that they are, if the change matters. | Legal | They carry on |
+| P-113 | Medium | After a Yes to the safety question, the help screen opens once, and nothing stays on Home. After a high questionnaire score, a help card stays there for 28 days. | Clinical | No card |
+| P-116 | Low | The data export names results such as "Anxiety" and "Neuroticism". The spec wants no diagnostic wording in exports either (principle P4), but the export has to say what we store (D-64). | Legal, science | As described |
 | P-42 | Medium, R2 | The programme sheet puts the week 4 and week 8 questionnaires inside two sessions, but they only become due on days 28 and 56, after someone on schedule has passed those sessions. | Science | Home asks them when they are due |
 | P-53 | Medium, R2 | Some programme sessions are shorter or longer than in the sheet, because the activities have other lengths. W4-S1 takes 5 minutes instead of 15 to 20. For people with 15 minutes a day, some sessions in weeks 1, 3 and 6 take about 20. | Science | Shown with their true length |
 | P-54 | Low, R2 | Loving-kindness has no version with pictures in the mind, so people with vivid imagery get the same as everyone else. | Science | One version |

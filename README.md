@@ -9,7 +9,7 @@ A wellbeing app for the UK: short questionnaires, a daily check-in, SOS breathin
 | [`config/`](config/README.md) | Thresholds, mappings, safety values, activities and texts |
 | [`app/`](app/README.md) | iOS and Android. Not started (M0-5) |
 | [`infra/`](infra/README.md) | Google Cloud set-up. Not started (M0-3) |
-| [`docs/`](docs/PLAN.md) | [Plan](docs/PLAN.md), [decisions](docs/DECISIONS.md), [open questions](docs/QUESTIONS.md), [known problems](docs/PROBLEMS.md) and the [original specification](docs/spec) |
+| [`docs/`](docs/PLAN.md) | [Plan](docs/PLAN.md), [decisions](docs/DECISIONS.md), [open questions](docs/QUESTIONS.md), [known problems](docs/PROBLEMS.md), what the reviewers have to [sign off](docs/sign-off/README.md) and the [original specification](docs/spec) |
 
 ## Try it
 
