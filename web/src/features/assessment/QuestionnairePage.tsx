@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { ApiProblem, hasCode } from '../../api/client.ts'
 import type { Answers, AssessmentsDue, CompletedQuestionnaire, Questionnaire, Scale } from '../../api/types.ts'
-import { Redirect, useCovered, useShowHelp } from '../../app/controls.tsx'
+import { moveOn, Redirect, useCovered, useShowHelp } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { AnswerSaver, type SaveState } from '../../domain/answerSaver.ts'
 import { afterCompleting, answeredElsewhere, firstUnanswered, isLong, offersHelpWhenUnsent, saysYes, within } from '../../domain/questionnaires.ts'
@@ -243,6 +243,7 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
   const [saver] = useState(() => new AnswerSaver(saveAnswers, setSaveState))
   const [phase, setPhase] = useState<Phase>({ name: 'asking' })
   const helpShown = useRef(false)
+  const helpOpened = useRef(false)
   const left = useRef(false)
   // The state may lag behind the answer that was just given.
   const latest = useRef(answers)
@@ -298,9 +299,12 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
     else setIndex(open)
   }
 
-  // Goes on once the answers have arrived, but never while help lies on top: that would close it.
+  // Goes on once the answers have arrived, but never while help lies on top: that would close it. Help appears a moment
+  // after it was asked for, and in Safari the answers can be quicker.
   useEffect(() => {
-    if (phase.name !== 'done' || covered || left.current) return
+    if (covered) helpOpened.current = helpShown.current
+    const helpOnItsWay = helpShown.current && !helpOpened.current
+    if (phase.name !== 'done' || covered || helpOnItsWay || left.current) return
     left.current = true
     const goOn = async ({ next: following, safety, finished }: CompletedQuestionnaire) => {
       let target = following ? `/questionnaires/${following}` : '/questionnaires'
@@ -315,7 +319,7 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
       }
       if (safety?.display === 'card') void client.invalidateQueries({ queryKey: queries.safetyCard().queryKey })
       if (safety?.display === 'screen' && !helpShown.current) await showHelp({ over: target === '/questionnaires' ? '/' : target })
-      else await navigate(target, { replace: true, state: finished ? { finished } : null })
+      else await moveOn(() => navigate(target, { replace: true, state: finished ? { finished } : null }))
     }
     void goOn(phase.result)
   }, [client, covered, due, navigate, phase, questionnaire.id, showHelp])

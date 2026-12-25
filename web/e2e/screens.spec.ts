@@ -1,6 +1,6 @@
 import { expect, type Route, test } from '@playwright/test'
 import type { Preset } from '../mock/state.ts'
-import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
+import { endSession, expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
 
 /** Every screen, in a state in which it can be reached. */
 const screens: [string, Preset][] = [
@@ -104,6 +104,8 @@ test('a screen that takes long to load says so at once', async ({ page }) => {
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('main')).toHaveText('Loading')
   await expect(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+  // The screen can say so before the request has reached this test.
+  await expect.poll(() => held.length).toBeGreaterThan(0)
   for (const route of held) await route.continue()
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
 })
@@ -126,7 +128,13 @@ test('a screen that can’t be loaded leaves the rest of the app working (D-39)'
 
 test('when files of an older release are gone, the app starts again on the screen that was asked for', async ({ page }) => {
   await open(page, 'home')
-  await page.route(settingsFile, (route) => route.fulfill({ status: 404 }), { times: 1 })
+  // Not with "times: 1": Playwright then stops intercepting at the moment the app asks the server, and that request can hang.
+  let gone = true
+  await page.route(settingsFile, (route) => {
+    const answer = gone ? route.fulfill({ status: 404 }) : route.continue()
+    gone = false
+    return answer
+  })
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
   expect(await page.evaluate(() => performance.getEntriesByType('navigation').map((entry) => (entry as PerformanceNavigationTiming).type))).toEqual(['reload'])
@@ -145,6 +153,29 @@ test('a screen that fails to load interrupts nobody who has moved on', async ({ 
   await expect(page.getByRole('button', { name: 'Stop here' })).toBeVisible()
 })
 
+for (const [name, title] of [['I need more help', 'Talk to someone'], ['SOS breathing exercises', 'Take a moment']] as const) {
+  for (const by of ['mouse', 'finger'] as const) {
+    test(`a press on “${name}” counts once when the screen changes under the ${by}`, async ({ page, browserName, hasTouch }) => {
+      test.skip(by === 'finger' && (browserName !== 'chromium' || !hasTouch), 'Playwright can hold a finger down only in Chromium')
+      const held: Route[] = []
+      await page.route('**/api/allocation', (route) => void held.push(route))
+      await page.goto('/?mock=home')
+      await expect.poll(() => held.length).toBeGreaterThan(0)
+      const { x, y, width, height } = (await page.getByRole('link', { name }).filter({ visible: true }).boundingBox())!
+      const place = { x: x + width / 2, y: y + height / 2 }
+      const finger = by === 'finger' ? await page.context().newCDPSession(page) : null
+      await page.mouse.move(place.x, place.y)
+      await (finger ? finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [place] }) : page.mouse.down())
+      for (const route of held) await route.continue()
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+      await (finger ? finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : page.mouse.up())
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+      await page.getByRole('button', { name: 'Close' }).click()
+      await expect(page).toHaveURL('/')
+    })
+  }
+}
+
 test('at 400% zoom the navigation doesn’t cover the page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 200 })
   await open(page, 'home', '/history')
@@ -162,7 +193,7 @@ test('the side of a large screen goes all the way down a long page', async ({ pa
 
 test('the session ending elsewhere leads back to the start', async ({ page }) => {
   await open(page, 'home')
-  await page.context().clearCookies({ name: 'MOCK' })
+  await endSession(page)
   await page.getByRole('link', { name: 'History' }).click()
   await expect(page).toHaveURL('/welcome')
 })

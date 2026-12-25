@@ -15,7 +15,11 @@ npm run e2e          # Playwright and axe on the built app, phone and desktop, l
 
 `npm run e2e` uses a simulated API. `npm run e2e:backend` runs whole journeys on the real backend, which has to be running with the built web app: `npm run build`, then `./mvnw spring-boot:test-run` in `backend/`.
 
-Node 22.22 or newer. `npm run e2e` needs Chromium: `npx playwright install chromium` on a new machine.
+Both run in Chromium. `E2E_BROWSER=firefox npm run e2e` or `E2E_BROWSER=webkit npm run e2e` takes Firefox or WebKit, the engine of Safari, as an iPhone. A new machine needs the browser first: `npx playwright install chromium`, or `--with-deps webkit`.
+
+**WebKit takes our session cookie only over HTTPS**, also on localhost, so signing in fails on `http://localhost:8080`. Expect the same in Safari. Start the backend with a certificate of your own, as the journeys in [CI](../.github/workflows/ci.yml) do, and set `ALICE_URL=https://localhost:8080` for the tests.
+
+Node 22.22 or newer.
 
 ## Where things are
 
@@ -36,9 +40,9 @@ Node 22.22 or newer. `npm run e2e` needs Chromium: `npx playwright install chrom
 
 - Start with `<Page title="…">`. It sets the heading and the tab's title, and moves focus there after a change of screen.
 - Read with `<Loaded query={useQuery(queries.week())}>`: it covers loading, failure and another try. After a write, put the answer into the cache with `queryClient.setQueryData(queries.week().queryKey, week)`, or invalidate what changed.
-- **Moving on:** after a write that changes where someone should be (profile, last questionnaire, plan accepted), invalidate `me`, `due` or `allocation`. The gate in `App.tsx` then sends them on. After signing in or out, call `startSession`.
+- **Moving on:** after a write that changes where someone should be (profile, last questionnaire, plan accepted), invalidate `me`, `due` or `allocation`. The gate in `App.tsx` then sends them on. After signing in or out, call `startSession`. It tells the other tabs too: they drop everything that belongs to somebody else.
 - **Safety notices:** if an answer has `safety` with `display: 'screen'`, call `useShowHelp()({ over: '/next/path' })`. With `card`, invalidate `queries.safetyCard()`.
-- **Help and SOS** open on top of the current screen, which keeps its state. `useCovered()` is true meanwhile: a player pauses then. Use `<Redirect>` from `controls.tsx`, never `<Navigate>`, because a new address would close help while someone reads it.
+- **Help and SOS** open on top of the current screen, which keeps its state. `useCovered()` is true meanwhile: a player pauses then. A new address would close them while someone reads. So use `<Redirect>` from `controls.tsx`, never `<Navigate>`, and wrap every move that follows an answer: `moveOn(() => navigate('/'))`. Both wait until the user has closed help or SOS.
 - Only reads are repeated automatically. Create the ID of a completion or an SOS use once, before the first try, and send the same one again.
 - Space out the fields of a form with `.form-stack`. After a press with something missing, `useFocusOnError` moves the focus to the first field with a problem.
 - `hasCode(error, 'invalid_code')` for expected refusals, `problemText(error)` for all others.

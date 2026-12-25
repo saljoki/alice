@@ -132,6 +132,19 @@ test('a journal keeps its words on the page', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('signing out in another window doesn’t take away the words in a journal', async ({ page, context }) => {
+  await newUser(page)
+  await open(page, await swapFor(page, 'journal'))
+  await page.getByRole('button', { name: 'Start writing' }).click()
+  await page.getByRole('textbox').first().fill('The heron by the canal')
+  const other = await context.newPage()
+  await other.goto('/settings')
+  await other.getByRole('button', { name: 'Sign out', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Leave without your words?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Stay here' }).click()
+  await expect(page.getByRole('textbox').first()).toHaveValue('The heron by the canal')
+})
+
 test('skipping and swapping can both be taken back', async ({ page }) => {
   const errors = watchForErrors(page)
   await newUser(page)

@@ -70,7 +70,7 @@ record IdentityValues(String status, Code code, Signup signup, Session session, 
     }
 
     record Emails(Email signInCode, Email emailChangeCode, Email emailChanged, Email inactiveAccountWillBeDeleted,
-            Email accountDeletionRequested) {
+            Email accountDeletionRequested, Email consentWithdrawn) {
 
         Emails {
             require(signInCode.text().contains("{code}") && emailChangeCode.text().contains("{code}"),

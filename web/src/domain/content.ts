@@ -62,6 +62,13 @@ export function parseConsentTexts(yaml: unknown): ConsentText[] {
   })
 }
 
+const rhythmStep = (raw: Raw, where: string): RhythmStep => {
+  const kind = text(raw, 'kind', where)
+  if (kind !== 'in' && kind !== 'hold' && kind !== 'out') throw new Error(`${where}: unknown part of a breath "${kind}"`)
+  if (typeof raw.seconds !== 'number') throw new Error(`${where}: "seconds" is missing`)
+  return { kind, label: text(raw, 'label', where), seconds: raw.seconds }
+}
+
 /** The answer of GET /api/sos for someone without a profile (D-50). The rhythm comes from the full-length activity. */
 export function parseSos(sos: unknown, flexiblePlan: unknown, plan: unknown): Sos {
   const activities = list(flexiblePlan, 'activities', 'flexible-plan.yaml')
@@ -75,7 +82,7 @@ export function parseSos(sos: unknown, flexiblePlan: unknown, plan: unknown): So
       id,
       name: text(raw, 'name', where),
       description: text(raw, 'description', where),
-      rhythm: list(lender, 'rhythm', `${where}, rhythm of ${String(raw.rhythmFrom)}`) as RhythmStep[],
+      rhythm: list(lender, 'rhythm', `${where}, rhythm of ${String(raw.rhythmFrom)}`).map((step) => rhythmStep(step, where)),
       minutes,
     }
   })

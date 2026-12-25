@@ -1,8 +1,8 @@
 import { expect, type Page, type Route, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { expectFitsNarrowPhone, expectGoodDialog, expectGoodScreen, open } from './support.ts'
+import { expectFitsNarrowPhone, expectGoodDialog, expectGoodScreen, fillInNext, open } from './support.ts'
 
-const enterCode = async (page: Page, code = '123456') => page.getByLabel('Code').fill(code)
+const enterCode = async (page: Page, code = '123456') => fillInNext(page, 'Code', code)
 
 /** The user was in another tab, for example to read the code in their mailbox. */
 const comeBackToTab = async (page: Page) => {
@@ -122,13 +122,10 @@ test.describe('consent', () => {
     await expect(page).toHaveURL('/settings/privacy')
   })
 
-  test('changes the reminders without a question', async ({ page }) => {
+  test('says nothing about reminders, also to someone who was asked about them before', async ({ page }) => {
     await open(page, 'home', '/settings/privacy')
-    await page.getByRole('button', { name: 'I agree Reminders' }).click()
-    await expect(page.getByRole('button', { name: 'Withdraw Reminders' })).toBeVisible()
-    await page.getByRole('button', { name: 'Withdraw Reminders' }).click()
-    await expect(page.getByRole('button', { name: 'I agree Reminders' })).toBeVisible()
-    await expect(page).toHaveURL('/settings/privacy')
+    await expect(page.getByRole('button', { name: /^Withdraw/ })).toHaveCount(2)
+    await expect(page.getByText(/reminder/i)).toHaveCount(0)
   })
 
   test('a withdrawal that didn’t arrive says so and changes nothing', async ({ page }) => {

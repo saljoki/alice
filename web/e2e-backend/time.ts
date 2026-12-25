@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import consents from '../src/generated/consents.json' with { type: 'json' }
+import { consentTexts } from '../src/domain/consentTexts.ts'
 import { newEmail } from './support.ts'
 
 type Item = { id: string }
@@ -68,7 +68,7 @@ export async function joinQuickly(page: Page): Promise<string> {
     signupToken,
     birthYear: 1990,
     timeZone: await page.evaluate(() => new Intl.DateTimeFormat().resolvedOptions().timeZone),
-    consents: consents.map(({ type, version, required }) => ({ type, given: required, wordingVersion: version })),
+    consents: consentTexts.map(({ type, version }) => ({ type, given: true, wordingVersion: version })),
   })
   // The last one only counts when the Calm Programme is on.
   await api(page, 'PUT', '/api/profile', { daysPerWeek: 4, minutesPerDay: 30, willingToFollowPlan: false })

@@ -28,6 +28,7 @@ These only exist in local runs and tests, never in the packaged application.
 |---|---|
 | Read the emails, with the sign-in codes | `http://localhost:8080/local/emails` |
 | Jump ahead, for example to the questions of week 4 | `http://localhost:8080/local/time?forwardDays=28`. The browser keeps its own time, so some dates on screen are then wrong |
+| Be someone who is already halfway, waits for a first plan, is three weeks in or is on day 28 | `http://localhost:8080/local/people` lists them. Every press makes a new person through the API and signs the browser in |
 | Switch on the Calm Programme and the add-ons | `./mvnw spring-boot:test-run -Dspring-boot.run.arguments=--alice.local.offer-programmes=true` |
 
 ### In production
@@ -57,7 +58,7 @@ A module is a package directly under `app.alice`.
 | Module | Owns |
 |---|---|
 | `identity` | Email address, sign-in codes, sessions, consent records |
-| `account` | Profile, time zone, time commitment, locks |
+| `account` | Profile and the answers it replaced, time zone, time commitment, locks |
 | `assessment` | Questionnaires, scoring, the reassessment schedule |
 | `allocation` | The allocation rules, plan offers, tone and the texts that depend on it |
 | `plan` | Activities, the weekly plan, ratings, history and SOS uses |

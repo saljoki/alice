@@ -63,7 +63,8 @@ emails:
       Hello,
 
       You haven’t used Alice for a long time. We don’t keep data longer than we need it, so your account and everything
-      in it will be deleted in 30 days.
+      in it will be deleted in 30 days. We only keep a record of what you agreed to and a note that your account was
+      deleted, because the law asks us to be able to show both.
 
       To keep your account, sign in once before then. If you no longer need it, you don’t have to do anything.
   accountDeletionRequested:
@@ -72,6 +73,18 @@ emails:
       Hello,
 
       You asked us to delete your Alice account. It is locked now, and your data will be deleted within 30 days. We only
-      keep a record of what you agreed to, because the law asks us to be able to show it.
+      keep a record of what you agreed to and a note that your account was deleted, because the law asks us to be able to
+      show both.
 
       If you didn’t ask for this, reply to this email straight away.
+  consentWithdrawn:
+    subject: You withdrew your consent
+    text: |
+      Hello,
+
+      You withdrew a consent that Alice needs, so your account is locked and we have stopped using your data. In 30 days,
+      your account and everything in it will be deleted. We only keep a record of what you agreed to and a note that your
+      account was deleted, because the law asks us to be able to show both.
+
+      If you change your mind, or this wasn’t you, sign in before then and agree again. Everything will be where you left
+      it. If this wasn’t you, also choose “Sign out on all devices” in your account settings.

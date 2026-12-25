@@ -101,7 +101,7 @@ export function PrivacyPage() {
       <div className="settings">
         <section className="stack" aria-labelledby="consents">
           <h2 id="consents">What you agreed to</h2>
-          <p>You can change your mind at any time. For the first two, that means Alice stops: we show you what happens before you decide.</p>
+          <p>You can change your mind at any time. Alice then stops, and we show you what happens before you decide.</p>
           <Loaded query={consents}>
             {(data) => (
               <ul className="consents">

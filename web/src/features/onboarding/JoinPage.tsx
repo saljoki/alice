@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, type ReactNode, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
 import type { ConsentDecision, ConsentType } from '../../api/types.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { ageAnswer } from '../../domain/age.ts'
 import { consentTexts } from '../../domain/consentTexts.ts'
@@ -12,7 +13,7 @@ import { startSession } from '../../queries/queries.ts'
 import { Button, Checkbox, ChoiceList, LinkButton, Loading, problemText, Status, TextField } from '../../ui/index.ts'
 import { HelpList } from '../help/HelpPage.tsx'
 import { EmailForm, SignInCodeForm } from './EmailCode.tsx'
-import { forgetDraft, type JoinDraft, type JoinStep, keepDraft, reachableStep, readDraft } from './joinDraft.ts'
+import { forgetDraft, type JoinDraft, type JoinStep, keepDraft, reachableStep, readDraft, withSent } from './joinDraft.ts'
 import { useFocusOnError } from './useFocusOnError.ts'
 import './onboarding.css'
 
@@ -34,8 +35,7 @@ function ConsentStep({ given, onDone }: { given: ConsentDecision[] | undefined; 
     <Page title="Your data, your choice">
       <form ref={form} className="form-stack" onSubmit={submit} noValidate>
         <p>
-          Alice needs your agreement for the first two before you can start. The third is up to you. You can read more in the{' '}
-          <Link to="/privacy">privacy notice</Link> and the <Link to="/terms">terms of use</Link>.
+          Alice needs your agreement to both before you can start. You can read more in the <Link to="/privacy">privacy notice</Link> and the <Link to="/terms">terms of use</Link>.
         </p>
         <div className="stack">
           {consentTexts.map(({ type, required, title, text }) => (
@@ -124,15 +124,29 @@ function Turned18Step({ onDone }: { onDone: (turned18: boolean) => void }) {
   )
 }
 
-/** Nothing was sent, and nothing stays in the browser (D-30). */
-const TooYoungStep = () => (
+/**
+ * What the server may still hold about someone who can't join. A nightly job deletes what stays for `days`: the address
+ * (one_time_code and pending_signup in config/retention.yaml) and an account that was only half created.
+ */
+type Left = 'nothing' | 'days' | 'account'
+
+/** Nothing stays in the browser (D-30). */
+const TooYoungStep = ({ left }: { left: Left }) => (
   <Page title="Alice is for people aged 18 and over">
     <div className="stack">
       <p className="lead">Thank you for telling us. Alice was made for adults, so you can’t join yet.</p>
       <p>If something is on your mind, you don’t have to wait to talk to someone. Here is who you can call or text now.</p>
     </div>
     <HelpList />
-    <p className="soft">We haven’t kept anything you entered.</p>
+    <p className="soft">
+      {left === 'nothing' ? 'We haven’t kept anything you entered.' : null}
+      {left === 'days' ? 'Your email address and anything else that reached us will be gone within 3 days at the latest.' : null}
+      {left === 'account' ? (
+        <>
+          An account was already set up with your email address. You can <Link to="/account-deletion">have it deleted</Link>.
+        </>
+      ) : null}
+    </p>
   </Page>
 )
 
@@ -142,25 +156,46 @@ const Step = ({ title, children }: { title: string; children: ReactNode }) => (
   </Page>
 )
 
-/** Consent and age first, and only then an address: nothing leaves the browser before the age check passes (D-30, D-31). */
+/**
+ * What had reached the server before someone was refused. `sign_up`: one confirmed address and nothing else, so giving up
+ * the sign-up deletes everything. Kept with the entry in the browser's history, because a page can be loaded again.
+ */
+type RefusedState = { sent: 'nothing' | 'sign_up' | 'more' } | null
+
+/**
+ * Consent and age first, and only then an address: nothing leaves the browser before the age check passes (D-30, D-31).
+ * Only someone who tried to sign in first, or went back to another year, has sent an address by then.
+ */
 export function JoinPage() {
   const client = useQueryClient()
   const [params, setParams] = useSearchParams()
   const [draft, setDraft] = useState(readDraft)
   const [tooLate, setTooLate] = useState(false)
   const step = reachableStep(params.get('step'), draft)
+  const refused = useLocation().state as RefusedState
 
-  const go = (next: JoinStep, change: Partial<JoinDraft> = {}, replace = false) => {
-    const changed = { ...draft, ...change }
+  const keep = (changed: JoinDraft) => {
     setDraft(changed)
     keepDraft(changed)
-    setParams({ step: next }, { replace })
     return changed
   }
-  const refuse = () => {
+  const go = (next: JoinStep, change: Partial<JoinDraft> = {}, replace = false) => {
+    const changed = keep({ ...draft, ...change })
+    void moveOn(() => setParams({ step: next }, { replace }))
+    return changed
+  }
+  const abandon = useMutation({ mutationFn: alice.abandonSignup })
+  const refuse = ({ sent = [], signupToken }: JoinDraft, triedToCreate: boolean) => {
     setDraft({})
     forgetDraft()
-    setParams({ step: 'too-young' }, { replace: true })
+    if (signupToken) abandon.mutate(signupToken)
+    else abandon.reset()
+    const state: RefusedState = { sent: sent.length === 0 ? 'nothing' : signupToken && sent.length === 1 && !triedToCreate ? 'sign_up' : 'more' }
+    void moveOn(() => setParams({ step: 'too-young' }, { replace: true, state }))
+  }
+  const left = (): Left => {
+    if (hasCode(abandon.error, 'account_exists')) return 'account'
+    return !refused || refused.sent === 'nothing' || (refused.sent === 'sign_up' && abandon.isSuccess) ? 'nothing' : 'days'
   }
 
   const create = useMutation({
@@ -176,14 +211,16 @@ export function JoinPage() {
       forgetDraft()
       startSession(client, { signedIn: true }, me)
     },
-    onError: (error) => {
-      if (hasCode(error, 'under_18')) refuse()
+    onError: (error, sent) => {
+      // They went back and were refused while this was on its way.
+      if (step === 'too-young') return
+      // The server checks the age before it stores anything.
+      if (hasCode(error, 'under_18')) refuse(sent, false)
       if (!hasCode(error, 'invalid_signup_token')) return
       setTooLate(true)
       const { signupToken: _, ...rest } = draft
-      setDraft(rest)
-      keepDraft(rest)
-      setParams({ step: 'email' }, { replace: true })
+      keep(rest)
+      void moveOn(() => setParams({ step: 'email' }, { replace: true }))
     },
   })
 
@@ -204,16 +241,16 @@ export function JoinPage() {
           entered={draft.birthYear}
           onDone={(birthYear) => {
             const answer = ageAnswer(birthYear, new Date().getFullYear())
-            if (answer === 'too_young') refuse()
+            if (answer === 'too_young') refuse(draft, !create.isIdle)
             else if (answer === 'ask_turned_18') go('turned-18', { birthYear, turned18: undefined })
             else afterAge({ birthYear, turned18: false })
           }}
         />
       )
     case 'turned-18':
-      return <Turned18Step key={step} onDone={(turned18) => (turned18 ? afterAge({ turned18 }) : refuse())} />
+      return <Turned18Step key={step} onDone={(turned18) => (turned18 ? afterAge({ turned18 }) : refuse(draft, !create.isIdle))} />
     case 'too-young':
-      return <TooYoungStep key={step} />
+      return <TooYoungStep key={step} left={left()} />
     case 'email':
       return (
         <Step key={step} title="What’s your email address?">
@@ -221,6 +258,7 @@ export function JoinPage() {
           <EmailForm
             startWith={draft.email}
             hint="We send you a code to sign in with. There is no password to remember."
+            onSend={(address) => keep(withSent(draft, address))}
             onSent={(email) => {
               setTooLate(false)
               // A confirmation belongs to the address it was given for.

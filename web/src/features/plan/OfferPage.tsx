@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { ApiProblem, hasCode } from '../../api/client.ts'
 import type { CurrentPlan, Offer, Pillar } from '../../api/types.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { areasOf, type FocusId, focusIdOf } from '../../domain/focusAreas.ts'
 import { queries } from '../../queries/queries.ts'
@@ -80,7 +81,7 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
       for (const query of [queries.allocation(), queries.week(), queries.programmes()]) {
         void client.invalidateQueries({ queryKey: query.queryKey })
       }
-      await navigate('/')
+      await moveOn(() => navigate('/'))
     },
     onError: (error) => {
       // Answered in another window, or replaced by a newer one.

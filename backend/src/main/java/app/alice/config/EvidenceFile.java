@@ -47,8 +47,9 @@ record EvidenceFile(List<Entry> entries, List<Other> others, List<Exemption> exe
         }
     }
 
-    record Entry(String id, String appliesTo, String claim, String citation, String type, String directness,
-            @Nullable String signedOffBy, @Nullable LocalDate signedOffOn) {
+    /** @param links where to read the source. Null if none was looked up */
+    record Entry(String id, String appliesTo, String claim, String citation, @Nullable List<String> links, String type,
+            String directness, @Nullable String signedOffBy, @Nullable LocalDate signedOffOn) {
 
         Entry {
             if (id == null || !id.matches("E\\d{2}")) {

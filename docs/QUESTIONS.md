@@ -21,6 +21,8 @@ The same 12 questions, in plain language, are in the [questionnaire for Kevin](h
 
 ## For the clinical reviewer, once named
 
+Everything that the three reviewers have to approve is in [sign-off](sign-off/README.md), one file for each.
+
 Ask them to confirm these defaults in one session: D-35 to D-38, D-40, D-45, D-59 and D-70. The three that matter most:
 
 1. The safety question comes last, after about 120 other questions. Should it move earlier?
@@ -29,7 +31,7 @@ Ask them to confirm these defaults in one session: D-35 to D-38, D-40, D-45, D-5
 
 ## For the legal reviewer, once named
 
-Ask them to confirm D-30, D-32 to D-34, D-41, D-43 (sex) and D-62 to D-66 as part of the DPIA, along with the medical device opinion.
+Ask them to confirm D-30, D-32 to D-34, D-41, D-43 (sex) and D-62 to D-66 as part of the DPIA, along with the medical device opinion. The risks that need their judgement are in [Legal 11](sign-off/legal.md#legal-11-risks-that-need-your-decision).
 
 ## For science (Eva Feredoes), before each release
 

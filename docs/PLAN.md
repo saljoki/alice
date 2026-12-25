@@ -57,15 +57,15 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 
 ## What is built
 
-As of 25 December 2026. "Built" means written and tested, not approved: every text is a draft until someone signs it off. What we know to be wrong is in [PROBLEMS.md](PROBLEMS.md).
+As of 25 December 2026. "Built" means written and tested, not approved: every text is a draft until someone signs it off. What we know to be wrong is in [PROBLEMS.md](PROBLEMS.md), and what the reviewers have to read and approve is in [sign-off](sign-off/README.md).
 
 | State | Items |
 |---|---|
-| **Built** | M0-1, M0-2, M0-7 to M0-9, M1-2, M1-3, M1-4, M1-7, M1-9, M1-10, M2-1, M2-2, M2-5 to M2-9, M3-1, M3-4, M3-5, M3-7 to M3-10, M4-1, M4-2, M4-5 |
+| **Built** | M0-1, M0-2, M0-6 to M0-9, M1-2, M1-3, M1-4, M1-7, M1-9, M1-10, M2-1, M2-2, M2-4 to M2-9, M3-1, M3-4, M3-5, M3-7 to M3-10, M4-1, M4-2, M4-5 |
 | **Built differently for the web** | **M1-1:** sessions live on the server (D-19). **M1-6:** S2 is checked on the server with every check-in (D-18). **M3-6:** journal text is never stored or sent (D-23) |
-| **Partly built** | **M0-6:** no readable table for science yet, so they have to read the YAML files. **M0-10:** logs are proven clean, but there is no crash reporting and there are no alerts. **M1-5:** without the offline queue (P-40). **M1-11:** time travel in local runs, no synthetic people and nothing on staging. **M2-3:** scoring works, but the exact wording and the sign-off are missing. **M2-4:** only the current answers are stored, not earlier ones. **M3-3:** timers and written instructions, no recorded audio. **M4-3:** deletions can be replayed after a restore, but no drill was run. **M4-10:** pages with draft texts and gaps. **M4-11:** the runbook, not rehearsed |
+| **Partly built** | **M0-10:** logs are proven clean, but there is no crash reporting and there are no alerts. **M1-5:** without the offline queue (P-40). **M1-11:** time travel and sample people in local runs, nothing on staging. **M2-3:** scoring works, but the exact wording and the sign-off are missing. **M3-3:** timers and written instructions, no recorded audio. **M4-3:** deletions can be replayed after a restore, but no drill was run. **M4-7:** the [threat model](THREAT_MODEL.md) and our own attacks, no penetration test yet. **M4-10:** pages with draft texts and gaps. **M4-11:** the runbook, not rehearsed |
 | **Built, switched off** | R2-1 to R2-4, R3-1 and R3-2, which are the Calm Programme and the add-ons (D-71) |
-| **Not started** | M0-3 (Google Cloud), M4-4, M4-6 to M4-8, M4-12, and all of mobile: M0-4, M0-5, M1-8, M3-2, M4-9, M4-13 |
+| **Not started** | M0-3 (Google Cloud), M4-4, M4-6, M4-8, M4-12, and all of mobile: M0-4, M0-5, M1-8, M3-2, M4-9, M4-13 |
 
 ## Long-lead items (no code, start now)
 
@@ -89,7 +89,7 @@ As of 25 December 2026. "Built" means written and tested, not approved: every te
 
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|
-| M0-1 | Monorepo and CI: `backend/`, `app/`, `config/`, `infra/` | Every pull request builds and tests the backend, validates the config and scans for secrets. App builds join in M0-4 | S | — | — |
+| M0-1 | Monorepo and CI: `backend/`, `app/`, `config/`, `infra/` | Every pull request builds and tests the backend, validates the config and scans for secrets and for libraries with known vulnerabilities. App builds join in M0-4 | S | — | — |
 | M0-2 | Backend skeleton: modules, `identity` and `service` schemas, Flyway | ArchUnit fails the build if a module reaches into another, or if anything outside `identity` reads an email. Tests run on real MySQL | M | M0-1 | — |
 | M0-3 | Infrastructure as code: staging and production, Cloud Run, Cloud SQL, storage, secrets, scheduler, all in London | Staging deploys from the main branch. A check on staging proves that neither database user can read the other schema (see D-15). Nobody has standing access to production data, and emergency access is logged. Backups expire within 35 days | L | M0-1 | L-1 |
 | M0-4 | App skeleton: navigation, theme tokens, API client generated from OpenAPI | Installs on both platforms and shows data from staging. CI compiles iOS, Android and web | M | M0-2, M0-3, M0-5 | — |
@@ -185,7 +185,7 @@ The API, the scoring, the rules and the content are shared with the web. These i
 | A-2 | The R1 screens, following the mobile flows |
 | A-3 | Offline check-ins and activity records, sent later (the API already accepts late and repeated ones) |
 | A-4 | S2 on the device, with the nightly server check, both tested with the same cases (M1-6) |
-| A-5 | Reminders (M1-8), journal in an encrypted database (M3-6), recorded audio (M3-2) |
+| A-5 | Reminders (M1-8) and the consent to them, which the web app doesn't ask for (P-06). Whoever gives it must be able to withdraw it on the web too. Journal in an encrypted database (M3-6), recorded audio (M3-2) |
 | A-6 | Forced update (M4-9) and store submission (M4-13) |
 
 ### R2 Calm Programme

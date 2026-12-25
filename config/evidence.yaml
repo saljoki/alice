@@ -2,6 +2,7 @@
 # this file now holds the live values (D-17). An entry counts only once a named person has signed it off: fill in
 # signedOffBy and signedOffOn (YYYY-MM-DD). Other files refer to an entry with, for example, `evidence: [E01]`. Until every
 # entry they refer to is signed, the release gate keeps the application from starting in production.
+# links: where to read the source. docs/sign-off shows them to the people who sign. An entry of a later release has none yet.
 #
 # Every rule, measure and activity needs an entry (principle P1). If science agrees that one can go without, record it
 # under exemptions, with the name the release gate uses for it, the reason, who agreed and when:
@@ -11,6 +12,7 @@ entries:
     appliesTo: "M03"
     claim: "PSS measures perceived stress"
     citation: "Cohen, Kamarck & Mermelstein (1983)"
+    links: [https://doi.org/10.2307/2136404]
     type: "Validation"
     directness: "Direct"
     signedOffBy:
@@ -19,6 +21,9 @@ entries:
     appliesTo: "M04, M05"
     claim: "STICSA measures state and trait anxiety; validated against STAI"
     citation: "Ree et al. (2008); Grös et al. (2007)"
+    links:
+      - https://www.cambridge.org/core/journals/behavioural-and-cognitive-psychotherapy/article/distinguishing-cognitive-and-somatic-dimensions-of-state-and-trait-anxiety-development-and-validation-of-the-statetrait-inventory-for-cognitive-and-somatic-anxiety-sticsa/78FDDC5BCDE9D4164434AC10E83DCEF3
+      - https://doi.org/10.1037/1040-3590.19.4.369
     type: "Validation"
     directness: "Direct"
     signedOffBy:
@@ -27,6 +32,7 @@ entries:
     appliesTo: "M06"
     claim: "Mini-IPIP measures the Big Five"
     citation: "Donnellan et al. (2006)"
+    links: [https://doi.org/10.1037/1040-3590.18.2.192]
     type: "Validation"
     directness: "Direct"
     signedOffBy:
@@ -35,6 +41,7 @@ entries:
     appliesTo: "M07"
     claim: "Ryff PWB measures six wellbeing dimensions"
     citation: "Ryff (1989); Ryff & Keyes (1995)"
+    links: [https://doi.org/10.1037/0022-3514.57.6.1069, https://doi.org/10.1037/0022-3514.69.4.719]
     type: "Validation"
     directness: "Direct"
     signedOffBy:
@@ -59,6 +66,7 @@ entries:
     appliesTo: "M12, R08"
     claim: "Single-item measure of days of ≥30 min activity"
     citation: "Milton, Bull & Bauman (2011), BJSM 45:203–208"
+    links: [https://doi.org/10.1136/bjsm.2009.068395]
     type: "Validation"
     directness: "Direct"
     signedOffBy:
@@ -67,6 +75,7 @@ entries:
     appliesTo: "M13, R09"
     claim: "Three-Item Loneliness Scale"
     citation: "Hughes et al. (2004), Research on Aging 26:655–672"
+    links: [https://doi.org/10.1177/0164027504268574]
     type: "Validation"
     directness: "Direct"
     signedOffBy:
@@ -75,6 +84,7 @@ entries:
     appliesTo: "R07, S3"
     claim: "STICSA-Trait cut-offs: 40 (screening), 43 (probable clinical anxiety)"
     citation: "Van Dam et al. (2013), Anxiety Stress Coping 26:70–86"
+    links: [https://doi.org/10.1080/10615806.2011.631525]
     type: "Validation"
     directness: "Direct for cut-off; indirect for pacing use"
     signedOffBy:
@@ -83,6 +93,7 @@ entries:
     appliesTo: "R01–R03"
     claim: "PSS has no diagnostic cut-offs; bands are conventional"
     citation: "Cohen lab PSS FAQ (CMU)"
+    links: [https://www.cmu.edu/dietrich/psychology/stress-immunity-disease-lab/scales/.doc/pssfaqs.doc]
     type: "Expert guidance"
     directness: "Indirect"
     signedOffBy:
@@ -99,6 +110,7 @@ entries:
     appliesTo: "MOV-01 to -04"
     claim: "Physical activity has medium effects on depression, anxiety and distress"
     citation: "Singh et al. (2023), Br J Sports Med (umbrella review)"
+    links: [https://doi.org/10.1136/bjsports-2022-106195]
     type: "Umbrella review"
     directness: "Direct"
     signedOffBy:
@@ -115,6 +127,7 @@ entries:
     appliesTo: "MOV-03, MOV-04, CAL-06, CON-03"
     claim: "Walking reduces depressive and anxiety symptoms"
     citation: "Xu et al. (2024), JMIR Public Health Surveill 10:e48355"
+    links: [https://doi.org/10.2196/48355]
     type: "Meta-analysis"
     directness: "Direct"
     signedOffBy:
@@ -123,6 +136,7 @@ entries:
     appliesTo: "CAL-01, CAL-06, CON-02"
     claim: "Meditation programmes give small–moderate reductions in anxiety, depression, stress"
     citation: "Goyal et al. (2014), JAMA Intern Med 174:357–368"
+    links: [https://doi.org/10.1001/jamainternmed.2013.13018]
     type: "Meta-analysis"
     directness: "Direct"
     signedOffBy:
@@ -131,6 +145,7 @@ entries:
     appliesTo: "CAL-02"
     claim: "Loving-kindness meditation increases daily positive emotions"
     citation: "Zeng et al. (2015), Front Psychol 6:1693"
+    links: [https://doi.org/10.3389/fpsyg.2015.01693]
     type: "Meta-analysis"
     directness: "Direct"
     signedOffBy:
@@ -139,6 +154,7 @@ entries:
     appliesTo: "CAL-03, CAL-05, SOS-01, SOS-02"
     claim: "Daily 5-min breathwork improves mood and anxiety; cyclic sighing most effective"
     citation: "Balban et al. (2023), Cell Rep Med 4:100895"
+    links: [https://doi.org/10.1016/j.xcrm.2022.100895]
     type: "RCT"
     directness: "Direct"
     signedOffBy:
@@ -147,6 +163,7 @@ entries:
     appliesTo: "CAL-04, SOS-03"
     claim: "HRV biofeedback (resonance breathing) reduces stress and anxiety"
     citation: "Goessl, Curtiss & Hofmann (2017), Psychol Med 47:2578–2586"
+    links: [https://doi.org/10.1017/S0033291717001003]
     type: "Meta-analysis"
     directness: "Indirect (biofeedback device)"
     signedOffBy:
@@ -155,6 +172,7 @@ entries:
     appliesTo: "CAL-07"
     claim: "10+ minutes in nature improves psychological and physiological markers"
     citation: "Meredith et al. (2020), Front Psychol 10:2942"
+    links: [https://doi.org/10.3389/fpsyg.2019.02942]
     type: "Scoping review"
     directness: "Indirect (college-age samples)"
     signedOffBy:
@@ -163,6 +181,7 @@ entries:
     appliesTo: "CAL-08"
     claim: "Expressive writing has a small positive effect"
     citation: "Frattaroli (2006), Psychol Bull 132:823–865"
+    links: [https://doi.org/10.1037/0033-2909.132.6.823]
     type: "Meta-analysis"
     directness: "Direct (small effect)"
     signedOffBy:
@@ -179,6 +198,7 @@ entries:
     appliesTo: "CAL-09"
     claim: "Gratitude interventions: modest effects; some benefit may be placebo-driven"
     citation: "Davis et al. (2016), J Couns Psychol 63:20–31"
+    links: [https://doi.org/10.1037/cou0000107]
     type: "Meta-analysis"
     directness: "Direct (modest)"
     signedOffBy:
@@ -187,6 +207,7 @@ entries:
     appliesTo: "CAL-10"
     claim: "Best Possible Self improves wellbeing (d = .33), optimism and positive affect"
     citation: "Carrillo et al. (2019), PLoS One 14:e0222386"
+    links: [https://doi.org/10.1371/journal.pone.0222386]
     type: "Meta-analysis"
     directness: "Direct"
     signedOffBy:
@@ -195,6 +216,7 @@ entries:
     appliesTo: "R18, Tone Rules"
     claim: "Messages tailored to Big Five personality traits are rated as more persuasive"
     citation: "Hirsh, Kang & Bodenhausen (2012), Psychol Sci 23:578–581"
+    links: [https://doi.org/10.1177/0956797611436349]
     type: "Experiment"
     directness: "Indirect (advertising context)"
     signedOffBy:
@@ -219,6 +241,7 @@ entries:
     appliesTo: "Safety: stop control, R21, CAL-20"
     claim: "Meditation adverse events in about 8% of practitioners; anxiety most common"
     citation: "Farias et al. (2020), Acta Psychiatr Scand 142:374–393"
+    links: [https://doi.org/10.1111/acps.13225]
     type: "Systematic review"
     directness: "Direct"
     signedOffBy:

@@ -1,5 +1,5 @@
 import { expect, type Page, type Request, test } from '@playwright/test'
-import { expectFitsNarrowPhone, expectGoodScreen, freezeClock, open } from './support.ts'
+import { endSession, expectFitsNarrowPhone, expectGoodScreen, freezeClock, open } from './support.ts'
 
 const api = (page: Page, method: string, path: string, body?: unknown) =>
   page.evaluate(
@@ -19,8 +19,18 @@ async function openActivity(page: Page, activityId: string): Promise<string> {
   const slotId = week.slots[2]!.id
   await api(page, 'POST', `/plan/slots/${slotId}/swap`, { activityId })
   await page.goto(`/plan/${slotId}/session`)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  // Not just the heading, which is there while the activity loads: a test that stops the clock then would stop the loading.
+  await expect(page.getByRole('button', { name: /^Start/ })).toBeVisible()
   return slotId
+}
+/** What someone gets who pastes into another app. Reading the clipboard directly needs a permission that only Chromium knows. */
+async function pasted(page: Page): Promise<string> {
+  const other = await page.context().newPage()
+  await other.setContent('<textarea autofocus></textarea>')
+  await other.getByRole('textbox').press('ControlOrMeta+V')
+  const text = await other.getByRole('textbox').inputValue()
+  await other.close()
+  return text
 }
 const completion = (page: Page) => page.waitForRequest((request) => request.url().endsWith('/complete'))
 const sent = (request: Request) => request.postDataJSON() as Record<string, unknown>
@@ -323,14 +333,13 @@ test('journal: the words never leave the page unless the user takes them', async
   expect(JSON.stringify(origins)).not.toContain(words)
 })
 
-test('journal: copying keeps the words, and leaving with them asks once', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('journal: copying keeps the words, and leaving with them asks once', async ({ page }) => {
   await openActivity(page, 'CAL-09')
   await page.getByRole('button', { name: 'Start writing' }).click()
   await page.getByRole('textbox').first().fill('Tea with Sam')
   await page.getByRole('button', { name: 'Copy' }).click()
   await expect(page.getByRole('status')).toContainText('Copied')
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Tea with Sam')
+  expect(await pasted(page)).toContain('Tea with Sam')
   // Changed since: it asks again.
   await page.getByRole('textbox').first().fill('Tea with Sam and Jo')
   await page.getByRole('link', { name: 'Alice' }).click()
@@ -339,18 +348,17 @@ test('journal: copying keeps the words, and leaving with them asks once', async 
   await expect(page).toHaveURL('/')
 })
 
-test('journal: the session ending elsewhere asks before the words go', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('journal: the session ending elsewhere asks before the words go', async ({ page }) => {
   await openActivity(page, 'CAL-09')
   await page.getByRole('button', { name: 'Start writing' }).click()
   await page.getByRole('textbox').first().fill('Tea with Sam')
-  await page.context().clearCookies({ name: 'MOCK' })
+  await endSession(page)
   await page.getByRole('button', { name: 'I’ve finished writing' }).click()
   await expect(page.getByRole('dialog', { name: 'Leave without your words?' })).toBeVisible()
   await page.getByRole('button', { name: 'Stay here' }).click()
   await page.getByRole('button', { name: 'Copy' }).click()
   await expect(page.getByText('Copied.')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Tea with Sam')
+  expect(await pasted(page)).toContain('Tea with Sam')
   await page.getByRole('link', { name: 'Alice' }).click()
   await expect(page).toHaveURL('/welcome')
 })
@@ -473,4 +481,30 @@ test('closing a question gives the focus back to the button that asked it', asyn
   await page.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Carry on' }).click()
   await expect(page.getByRole('button', { name: 'Pause or stop' })).toBeFocused()
+})
+
+/** As in Safari, where a click gives a button or a link no focus. */
+const withoutFocusByClick = (page: Page) => page.addInitScript(() => addEventListener('mousedown', (event) => event.preventDefault(), true))
+
+test('closing a question or help gives the focus back in Safari too', async ({ page }) => {
+  await withoutFocusByClick(page)
+  await open(page, 'home', '/plan')
+  await page.getByRole('button', { name: 'Skip Breathing meditation' }).click()
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  await expect(page.getByRole('button', { name: 'Skip Breathing meditation' })).toBeFocused()
+  await page.getByRole('link', { name: 'I need more help' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('link', { name: 'I need more help' })).toBeFocused()
+})
+
+test('a button that was tapped has the focus in Safari too, but no ring around it', async ({ page }) => {
+  await withoutFocusByClick(page)
+  await open(page, 'home', '/sos')
+  await page.getByRole('button', { name: /^Start/ }).click()
+  await page.getByRole('button', { name: 'Pause' }).click()
+  const button = page.getByRole('button', { name: 'Carry on' })
+  await expect(button).toBeFocused()
+  expect(await button.evaluate((element) => element.matches(':focus-visible'))).toBe(false)
+  await page.keyboard.press('Tab')
+  expect(await page.getByRole('button', { name: 'Stop here' }).evaluate((element) => element.matches(':focus-visible'))).toBe(true)
 })

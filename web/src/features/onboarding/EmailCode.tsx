@@ -19,10 +19,12 @@ type EmailFormProps = {
   hint: string
   /** Asks for the code. By default a code to sign in with. */
   send?: (email: string) => Promise<void>
+  /** Just before an address leaves the browser. */
+  onSend?: (email: string) => void
   onSent: (email: string) => void
 }
 
-export function EmailForm({ label = 'Email address', startWith = '', hint, send: request = alice.requestCode, onSent }: EmailFormProps) {
+export function EmailForm({ label = 'Email address', startWith = '', hint, send: request = alice.requestCode, onSend, onSent }: EmailFormProps) {
   const [email, setEmail] = useState(startWith)
   const [attempt, setAttempt] = useState(0)
   const [problem, setProblem] = useState<string | null>(null)
@@ -43,6 +45,7 @@ export function EmailForm({ label = 'Email address', startWith = '', hint, send:
     const address = email.trim()
     if (looksLikeEmail(address)) {
       setProblem(null)
+      onSend?.(address)
       send.mutate(address)
     } else {
       setProblem(wrongAddress)

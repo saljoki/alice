@@ -25,12 +25,21 @@ class OddRequestsTest {
     @Autowired
     JdbcClient service;
 
-    /** Without this limit, one stranger could fill the memory. */
+    /** Without this limit, one stranger could fill the memory. The largest request of the web app has about 12,000 bytes. */
     @Test
     void aVeryLongBodyIsRefused() {
         assertThat(mvc.post().uri("/api/auth/code").with(TestUsers.signedIn(TestUsers.create(service)))
-                .contentType(MediaType.APPLICATION_JSON).content("{\"email\": \"a\"" + " ".repeat(400_000) + "}"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"email\": \"a\"" + " ".repeat(60_000) + "}"))
                 .hasStatus(HttpStatus.BAD_REQUEST).bodyJson().doesNotHavePath("$.code");
+    }
+
+    /** The limit above is for JSON. YAML would go around it, and long YAML takes minutes to read. */
+    @Test
+    void yamlIsNeitherReadNorWritten() {
+        assertThat(mvc.post().uri("/api/auth/code").with(TestUsers.signedIn(TestUsers.create(service)))
+                .contentType(MediaType.APPLICATION_YAML).content("email: someone@example.com"))
+                .hasStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        assertThat(mvc.get().uri("/api/auth/session").accept(MediaType.APPLICATION_YAML)).hasStatus(HttpStatus.NOT_ACCEPTABLE);
     }
 
     /** With a resolver, Spring reads uploads for every address, and a broken one ends in a server error. */

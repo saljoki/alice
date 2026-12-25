@@ -6,7 +6,7 @@ import java.util.UUID;
 public interface UserNotices {
 
     enum Notice {
-        INACTIVE_ACCOUNT_WILL_BE_DELETED, ACCOUNT_DELETION_REQUESTED
+        INACTIVE_ACCOUNT_WILL_BE_DELETED, ACCOUNT_DELETION_REQUESTED, CONSENT_WITHDRAWN
     }
 
     void send(UUID userId, Notice notice);

@@ -37,15 +37,20 @@ class AuthController {
     record VerifyResponse(Status status, @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable String signupToken) {
     }
 
+    record AbandonRequest(@NotNull @Size(max = 100) String signupToken) {
+    }
+
     record SessionState(boolean signedIn) {
     }
 
     private final SignIn signIn;
+    private final SignupService signups;
     private final Sessions sessions;
     private final IdentityValues values;
 
-    AuthController(SignIn signIn, Sessions sessions, IdentityValues values) {
+    AuthController(SignIn signIn, SignupService signups, Sessions sessions, IdentityValues values) {
         this.signIn = signIn;
+        this.signups = signups;
         this.sessions = sessions;
         this.values = values;
     }
@@ -73,6 +78,13 @@ class AuthController {
                     .header(HttpHeaders.SET_COOKIE, SessionCookie.clear())
                     .body(new VerifyResponse(Status.NEW, signup.signupToken()));
         };
+    }
+
+    /** Takes no year of birth, only the token: nobody has to tell the server why (D-30). */
+    @PostMapping("/abandon-signup")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void abandonSignup(@Valid @RequestBody AbandonRequest request) {
+        signups.abandon(request.signupToken());
     }
 
     @PostMapping("/sign-out")

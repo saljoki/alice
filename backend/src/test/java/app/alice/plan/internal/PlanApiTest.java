@@ -579,7 +579,8 @@ class PlanApiTest {
 
         assertThat(sos.get("suggested").asString()).isEqualTo("SOS-02");
         assertThat(sos.get("exercises")).hasSize(3).allSatisfy(exercise -> {
-            assertThat(exercise.get("rhythm")).isNotEmpty();
+            assertThat(exercise.get("rhythm")).isNotEmpty()
+                    .allSatisfy(phase -> assertThat(phase.get("kind").asString()).isIn("in", "hold", "out"));
             assertThat(exercise.get("minutes").asInt()).isBetween(1, 5);
         });
     }

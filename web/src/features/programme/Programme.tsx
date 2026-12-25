@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { notifyManager, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import type { ProgrammeProgress, ProgrammeSession, ProgrammeUpdate } from '../../api/types.ts'
+import { moveOn } from '../../app/controls.tsx'
 import { focusHeading } from '../../app/focusHeading.ts'
 import { longDay } from '../../domain/dates.ts'
 import { nextSession, type ProgrammeKind, sessionChoices, sessionsText, weekOf, weekStateText } from '../../domain/programme.ts'
@@ -37,7 +38,7 @@ function usePlanChange() {
       client.setQueryData(queries.allocation().queryKey, (before) => ({ offer: before?.offer ?? null, current }))
       await Promise.all([queries.week(), queries.programmes()].map((query) => client.invalidateQueries({ queryKey: query.queryKey })))
       if (current.plan === 'calm') focusHeading()
-      else await navigate('/plan', { state: { message: 'This is your flexible week. Your place in the programme is kept.' } })
+      else await moveOn(() => navigate('/plan', { state: { message: 'This is your flexible week. Your place in the programme is kept.' } }))
     },
   })
 }
@@ -194,7 +195,9 @@ function Fit({ programme, kind }: Props) {
         value={chosen ?? programme.sessionsPerWeek}
         onChange={(sessionsPerWeek) => {
           setChosen(sessionsPerWeek)
-          change.mutate({ sessionsPerWeek }, { onSettled: () => setChosen(null) })
+          // In line behind the new data. Otherwise the old choice can come back for a moment. A newer choice stays.
+          const answered = () => setChosen((now) => (now === sessionsPerWeek ? null : now))
+          change.mutate({ sessionsPerWeek }, { onSettled: () => notifyManager.schedule(answered) })
         }}
       />
       {change.isSuccess && change.variables.sessionsPerWeek ? (

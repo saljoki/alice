@@ -1,0 +1,7 @@
+# Known vulnerabilities that don't stop the build for a while (.github/scan-libraries.sh). This is the only place for them.
+# Each one needs a reason and an end date, at most three months ahead. From that day on the scan fails again.
+#
+# [[IgnoredVulns]]
+# id = "CVE-2026-00000"
+# effectiveUntil = 2027-02-28
+# reason = "Only affects uploads, and Alice accepts none."

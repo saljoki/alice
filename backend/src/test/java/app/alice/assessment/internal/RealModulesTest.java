@@ -1,6 +1,8 @@
 package app.alice.assessment.internal;
 
+import java.sql.Connection;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,10 +14,12 @@ import app.alice.BackendTest;
 import app.alice.TestUsers;
 import app.alice.checkin.MovableClock;
 import app.alice.common.Uuids;
+import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -24,6 +28,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 /** Needs the safety, account and analytics modules. */
 @BackendTest
@@ -38,6 +43,8 @@ class RealModulesTest {
     JsonMapper json;
     @Autowired
     MovableClock.Settable clock;
+    @Autowired
+    HikariDataSource pool;
 
     private UUID user;
 
@@ -49,7 +56,7 @@ class RealModulesTest {
 
     @Test
     void aWholeOnboardingWithRealSafetyEventsAndAnalytics() throws Exception {
-        String next = reply(mvc.get().uri("/api/assessments/due").with(TestUsers.signedIn(user)).exchange()).at("/next").asString();
+        String next = reply(get("/api/assessments/due")).at("/next").asString();
         while (next != null) {
             Questionnaire questionnaire = RealConfig.QUESTIONNAIRES.get(next);
             Map<String, Integer> answers = ScoringTest.answers(questionnaire, number -> questionnaire.scale().highest());
@@ -62,6 +69,35 @@ class RealModulesTest {
         assertThat(count("safety_event WHERE user_id = ?")).isEqualTo(2);
         assertThat(count("analytics_event WHERE user_id = ? AND name = 'measure_completed'")).isEqualTo(9);
         assertThat(count("analytics_event WHERE user_id = ? AND name = 'onboarding_completed'")).isEqualTo(1);
+    }
+
+    /** One that did could wait for the second for ever, once enough others hold their first and wait too. */
+    @Test
+    void noStepUpToTheFirstWeekNeedsTwoDatabaseConnectionsAtOnce() throws Exception {
+        List<Connection> taken = new ArrayList<>();
+        try {
+            while (taken.size() < pool.getMaximumPoolSize() - 1) {
+                taken.add(pool.getConnection());
+            }
+            String next = reply(get("/api/assessments/due")).at("/next").asString();
+            while (next != null) {
+                Questionnaire questionnaire = RealConfig.QUESTIONNAIRES.get(next);
+                next = reply(complete(next, ScoringTest.answers(questionnaire, number -> questionnaire.scale().lowest())))
+                        .at("/next").asStringOpt().orElse(null);
+            }
+            // A request gives up on a second connection after 30 seconds and may still answer 200.
+            assertTimeout(Duration.ofSeconds(20), () -> {
+                String offer = reply(get("/api/allocation")).at("/offer/id").asString();
+                reply(send(HttpMethod.POST, "/api/allocation/offers/" + offer + "/accept", Map.of("focusAreas", List.of("calm"))));
+                reply(send(HttpMethod.PUT, "/api/allocation/current", Map.of("focusAreas", List.of("move"))));
+                assertThat(reply(get("/api/plan/week")).at("/status").asString()).isEqualTo("active");
+                reply(send(HttpMethod.PUT, "/api/profile", Map.of("daysPerWeek", 5, "minutesPerDay", 15)));
+            });
+        } finally {
+            for (Connection connection : taken) {
+                connection.close();
+            }
+        }
     }
 
     @Test
@@ -78,7 +114,7 @@ class RealModulesTest {
 
     @Test
     void aYesIsOnRecordEvenWhenThePlanCannotBeWorkedOut() throws Exception {
-        String next = reply(mvc.get().uri("/api/assessments/due").with(TestUsers.signedIn(user)).exchange()).at("/next").asString();
+        String next = reply(get("/api/assessments/due")).at("/next").asString();
         while (!next.equals("safety_question")) {
             Questionnaire questionnaire = RealConfig.QUESTIONNAIRES.get(next);
             next = reply(complete(next, ScoringTest.answers(questionnaire, number -> questionnaire.scale().lowest()))).at("/next").asString();
@@ -127,8 +163,16 @@ class RealModulesTest {
     }
 
     private MvcTestResult complete(String id, Map<String, Integer> answers) {
-        return mvc.post().uri("/api/assessments/questionnaires/" + id + "/complete").contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("answers", answers))).with(TestUsers.signedIn(user)).exchange();
+        return send(HttpMethod.POST, "/api/assessments/questionnaires/" + id + "/complete", Map.of("answers", answers));
+    }
+
+    private MvcTestResult send(HttpMethod method, String path, Object body) {
+        return mvc.method(method).uri(path).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body))
+                .with(TestUsers.signedIn(user)).exchange();
+    }
+
+    private MvcTestResult get(String path) {
+        return mvc.get().uri(path).with(TestUsers.signedIn(user)).exchange();
     }
 
     private JsonNode reply(MvcTestResult result) throws Exception {

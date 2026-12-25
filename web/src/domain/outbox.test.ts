@@ -59,3 +59,11 @@ it('leaves nothing behind after signing out', () => {
   forgetWaiting()
   expect(localStorage).toHaveLength(0)
 })
+
+it('sends nothing more once its owner has signed out, even if it had already begun', async () => {
+  box.put({ id: 'a' }, 'me')
+  box.put({ id: 'b' }, 'me')
+  post.mockImplementationOnce(async () => forgetWaiting())
+  await box.send('me')
+  expect(post).toHaveBeenCalledExactlyOnceWith({ id: 'a' })
+})

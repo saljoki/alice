@@ -3,6 +3,7 @@ package app.alice.identity.internal;
 import app.alice.common.ApiException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,6 +38,13 @@ class EmailAddressTest {
 
         assertThat(EmailAddress.of("x".repeat(62) + "@" + domain).value()).hasSize(254);
         assertThatThrownBy(() -> EmailAddress.of("x".repeat(63) + "@" + domain)).isInstanceOf(ApiException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"sam@example.com, sam@example.com", "sam+alice@example.com, sam@example.com", "sam+a+b@example.com, sam@example.com",
+            "+sam@example.com, +sam@example.com"})
+    void aTagStillLeadsToTheSameMailbox(String address, String mailbox) {
+        assertThat(EmailAddress.of(address).mailbox()).isEqualTo(mailbox);
     }
 
     @Test

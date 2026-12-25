@@ -43,7 +43,7 @@ class SignIn {
 
     void sendCode(EmailAddress email, String clientNetwork) {
         rateLimits.use("codes_per_client", limits.codesPerClient(), clientNetwork);
-        rateLimits.use("codes_per_address", limits.codesPerAddress(), email.value());
+        rateLimits.use("codes_per_address", limits.codesPerAddress(), email.mailbox());
         emails.sendSignInCode(email, codes.issue(Purpose.SIGN_IN, email.value(), email));
     }
 

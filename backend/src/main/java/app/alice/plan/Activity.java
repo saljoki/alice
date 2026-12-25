@@ -52,6 +52,11 @@ public record Activity(String id, String name, String description, List<Pillar> 
             List<String> prompts, List<Phase> rhythm) {
     }
 
-    public record Phase(String label, double seconds) {
+    /** @param kind what the animation does. The label is only for reading */
+    public record Phase(Breath kind, String label, double seconds) {
+
+        public enum Breath {
+            IN, HOLD, OUT
+        }
     }
 }

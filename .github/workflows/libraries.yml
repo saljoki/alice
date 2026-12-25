@@ -1,0 +1,33 @@
+name: Libraries
+
+# On Mondays as well, because new vulnerabilities appear without a push. Apart from CI, so that nothing else runs then.
+on:
+  push:
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  libraries:
+    name: Known vulnerabilities in libraries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      # No cache for Maven: this job is quicker than the backend's and would store its few files for that one as well.
+      - name: List the Java libraries we ship
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress org.cyclonedx:cyclonedx-maven-plugin:makeBom -DoutputFormat=json
+      - run: .github/scan-libraries.sh

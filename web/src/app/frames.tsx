@@ -91,11 +91,17 @@ type OverlayProps = { label: string; closeLabel?: string; onClose: (() => void) 
 /** Help and SOS. Without `onClose` it was opened from a link, so there is nothing to return to. */
 export function OverlayFrame({ label, closeLabel = 'Close', onClose, other, children }: OverlayProps) {
   const ref = useRef<HTMLDialogElement>(null)
-  // Before the effects of the page inside, so that its heading can take the focus.
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
-    return () => dialog?.close()
+    // The browser gives the focus to the first button, which is Close. A second press of Enter would press it.
+    dialog?.querySelector('h1')?.focus({ preventScroll: true })
+    return () => {
+      dialog?.close()
+      // The screen below has loaded in the meantime, and the button that was pressed is gone.
+      const { activeElement } = document
+      if (activeElement === document.body || dialog?.contains(activeElement)) document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+    }
   }, [])
 
   const content = (

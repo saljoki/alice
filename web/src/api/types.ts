@@ -151,7 +151,7 @@ export type ActiveWeek = {
   slots: Slot[]
 }
 export type Week = ActiveWeek | { status: 'none' }
-export type RhythmStep = { label: string; seconds: number }
+export type RhythmStep = { kind: 'in' | 'hold' | 'out'; label: string; seconds: number }
 export type ActivitySession = {
   slotId: string
   activity: ActivitySummary

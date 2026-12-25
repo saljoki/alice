@@ -1,10 +1,13 @@
 import { type APIResponse, expect, type Page } from '@playwright/test'
-import consents from '../src/generated/consents.json' with { type: 'json' }
+import { fillInNext } from '../e2e/support.ts'
+import { consentTexts } from '../src/domain/consentTexts.ts'
 
 /** Everything the page or the backend got wrong during a journey. */
 export function watchForErrors(page: Page): string[] {
   const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(`page: ${error.message}`))
+  // WebKit reports this when someone leaves before an answer has come. All our requests stay on one address, where
+  // access control has nothing to check.
+  page.on('pageerror', (error) => error.message.endsWith('due to access control checks.') || errors.push(`page: ${error.message}`))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()} ${message.location().url}`)
   })
@@ -25,7 +28,7 @@ export const emailsTo = async (page: Page, email: string): Promise<Mail[]> => (a
 export async function codeFor(page: Page, email: string, after = ''): Promise<string> {
   let code = ''
   await expect(async () => {
-    code = (await emailsTo(page, email))[0]?.text.match(/\b\d{6}\b/)?.[0] ?? ''
+    code = (await emailsTo(page, email)).map(({ text }) => text.match(/\b\d{6}\b/)?.[0]).find(Boolean) ?? ''
     expect(code).not.toBe('')
     expect(code).not.toBe(after)
   }).toPass()
@@ -89,7 +92,7 @@ export async function newUser(page: Page, { timeZone = 'Europe/London', daysPerW
     signupToken,
     birthYear: 1990,
     timeZone,
-    consents: consents.map(({ type, version, required }) => ({ type, given: required, wordingVersion: version })),
+    consents: consentTexts.map(({ type, version }) => ({ type, given: true, wordingVersion: version })),
   })
   await page.clock.setSystemTime(await backendTime(page))
   if (until === 'profile') return email
@@ -115,7 +118,7 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.getByLabel('Email address').fill(email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
-  await page.getByLabel('Code').fill(await codeFor(page, email, before))
+  await fillInNext(page, 'Code', await codeFor(page, email, before))
 }
 
 /** Taps a slider at a value, as a finger does. */
@@ -142,12 +145,12 @@ export async function join(page: Page, email = newEmail()): Promise<string> {
   await page.getByText('Use of my data to run Alice').click()
   await page.getByText('Use of my health information').click()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByLabel('Year of birth').fill('1990')
+  await fillInNext(page, 'Year of birth', '1990')
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByLabel('Email address').fill(email)
+  await fillInNext(page, 'Email address', email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
-  await page.getByLabel('Code').fill(await codeFor(page, email))
+  await fillInNext(page, 'Code', await codeFor(page, email))
   await expect(page).toHaveURL('/about-you')
   await page.getByRole('group', { name: 'How many days a week' }).getByRole('radio', { name: '4', exact: true }).check()
   await page.getByRole('group', { name: 'How many minutes' }).getByRole('radio', { name: '30', exact: true }).check()
@@ -159,7 +162,10 @@ export async function join(page: Page, email = newEmail()): Promise<string> {
   return email
 }
 
-/** Answers what is asked now. `choose` picks the number of an answer, from 1; sliders move that many steps from the left. */
+/**
+ * Answers what is asked now. `choose` picks the number of an answer, from 1; sliders move that many steps from the left.
+ * It gets the address, which names the questionnaire, and the number and title of the question.
+ */
 export async function answerQuestionnaires(page: Page, choose: (question: string) => number = () => 2): Promise<void> {
   const main = page.locator('main')
   const asked = () => new URL(page.url()).pathname.startsWith('/questionnaires')
@@ -173,25 +179,29 @@ export async function answerQuestionnaires(page: Page, choose: (question: string
       continue
     }
     const before = await place()
+    const chosen = choose(`${page.url()} ${before}`)
     const start = page.getByRole('link', { name: /^(Start|Carry on)$/ }).or(page.getByRole('button', { name: 'Start', exact: true }))
     const slider = page.getByRole('slider')
     const radios = page.getByRole('radio')
-    if (await start.isVisible()) {
+    const [starts, slides, picks] = [await start.isVisible(), await slider.first().isVisible(), await radios.first().isVisible()]
+    // The next screen can come up while this looks. Pressing something there would count as leaving the one before.
+    if ((await place()) !== before) continue
+    if (starts) {
       await start.click()
-    } else if (await slider.first().isVisible()) {
+    } else if (slides) {
       for (const one of await slider.all()) {
         await one.press('Home')
-        for (let step = 0; step < choose(before); step++) await one.press('ArrowRight')
+        for (let step = 0; step < chosen; step++) await one.press('ArrowRight')
       }
       await page.getByRole('button', { name: /^(Next|Continue|Finish)$/ }).click()
-    } else if (await radios.first().isVisible()) {
-      await radios.nth(choose(before) - 1).check({ force: true })
+    } else if (picks) {
+      await radios.nth(chosen - 1).check({ force: true })
       // The last answer may have been on its way already, and then the next screen takes the button away.
       await page.getByRole('button', { name: /^(Next|Continue|Finish)$/ }).click().catch((error: unknown) => {
         if (asked()) throw error
       })
     } else {
-      await page.keyboard.press(String(choose(before)))
+      await page.keyboard.press(String(chosen))
     }
     await expect(async () => expect(await place()).not.toBe(before)).toPass({ timeout: 8000, intervals: [30] })
   }
