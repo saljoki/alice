@@ -152,18 +152,26 @@ test('a screen that fails to load interrupts nobody who has moved on', async ({ 
 })
 
 for (const [name, title] of [['I need more help', 'Talk to someone'], ['SOS breathing exercises', 'Take a moment']] as const) {
-  test(`a press on “${name}” counts when the screen changes under the finger`, async ({ page }) => {
-    const held: Route[] = []
-    await page.route('**/api/allocation', (route) => void held.push(route))
-    await page.goto('/?mock=home')
-    await expect.poll(() => held.length).toBeGreaterThan(0)
-    await page.getByRole('link', { name }).filter({ visible: true }).hover()
-    await page.mouse.down()
-    for (const route of held) await route.continue()
-    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
-    await page.mouse.up()
-    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
-  })
+  for (const by of ['mouse', 'finger'] as const) {
+    test(`a press on “${name}” counts once when the screen changes under the ${by}`, async ({ page, browserName, hasTouch }) => {
+      test.skip(by === 'finger' && (browserName !== 'chromium' || !hasTouch), 'Playwright can hold a finger down only in Chromium')
+      const held: Route[] = []
+      await page.route('**/api/allocation', (route) => void held.push(route))
+      await page.goto('/?mock=home')
+      await expect.poll(() => held.length).toBeGreaterThan(0)
+      const { x, y, width, height } = (await page.getByRole('link', { name }).filter({ visible: true }).boundingBox())!
+      const place = { x: x + width / 2, y: y + height / 2 }
+      const finger = by === 'finger' ? await page.context().newCDPSession(page) : null
+      await page.mouse.move(place.x, place.y)
+      await (finger ? finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [place] }) : page.mouse.down())
+      for (const route of held) await route.continue()
+      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+      await (finger ? finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : page.mouse.up())
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+      await page.getByRole('button', { name: 'Close' }).click()
+      await expect(page).toHaveURL('/')
+    })
+  }
 }
 
 test('at 400% zoom the navigation doesn’t cover the page', async ({ page }) => {

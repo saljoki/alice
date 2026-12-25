@@ -483,8 +483,11 @@ test('closing a question gives the focus back to the button that asked it', asyn
   await expect(page.getByRole('button', { name: 'Pause or stop' })).toBeFocused()
 })
 
-test('closing a question or help gives the focus back in Safari too, where a click gives no focus', async ({ page }) => {
-  await page.addInitScript(() => addEventListener('mousedown', (event) => event.preventDefault(), true))
+/** As in Safari, where a click gives a button or a link no focus. */
+const withoutFocusByClick = (page: Page) => page.addInitScript(() => addEventListener('mousedown', (event) => event.preventDefault(), true))
+
+test('closing a question or help gives the focus back in Safari too', async ({ page }) => {
+  await withoutFocusByClick(page)
   await open(page, 'home', '/plan')
   await page.getByRole('button', { name: 'Skip Breathing meditation' }).click()
   await page.getByRole('button', { name: 'Keep it' }).click()
@@ -492,4 +495,16 @@ test('closing a question or help gives the focus back in Safari too, where a cli
   await page.getByRole('link', { name: 'I need more help' }).click()
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('link', { name: 'I need more help' })).toBeFocused()
+})
+
+test('a button that was tapped has the focus in Safari too, but no ring around it', async ({ page }) => {
+  await withoutFocusByClick(page)
+  await open(page, 'home', '/sos')
+  await page.getByRole('button', { name: /^Start/ }).click()
+  await page.getByRole('button', { name: 'Pause' }).click()
+  const button = page.getByRole('button', { name: 'Carry on' })
+  await expect(button).toBeFocused()
+  expect(await button.evaluate((element) => element.matches(':focus-visible'))).toBe(false)
+  await page.keyboard.press('Tab')
+  expect(await page.getByRole('button', { name: 'Stop here' }).evaluate((element) => element.matches(':focus-visible'))).toBe(true)
 })
