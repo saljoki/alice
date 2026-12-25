@@ -25,11 +25,11 @@ class OddRequestsTest {
     @Autowired
     JdbcClient service;
 
-    /** Without this limit, one stranger could fill the memory. */
+    /** Without this limit, one stranger could fill the memory. The largest request of the web app has about 12,000 bytes. */
     @Test
     void aVeryLongBodyIsRefused() {
         assertThat(mvc.post().uri("/api/auth/code").with(TestUsers.signedIn(TestUsers.create(service)))
-                .contentType(MediaType.APPLICATION_JSON).content("{\"email\": \"a\"" + " ".repeat(400_000) + "}"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"email\": \"a\"" + " ".repeat(60_000) + "}"))
                 .hasStatus(HttpStatus.BAD_REQUEST).bodyJson().doesNotHavePath("$.code");
     }
 

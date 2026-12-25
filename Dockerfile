@@ -32,5 +32,6 @@ COPY --from=backend /alice/backend/layers/snapshot-dependencies/ ./
 COPY --from=backend /alice/backend/layers/application/ ./
 USER 10001
 EXPOSE 8080
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+# Out of memory, Java would go on half broken. It is better to start again.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
