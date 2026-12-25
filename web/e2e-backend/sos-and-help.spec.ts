@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { exported, newUser, tap, watchForErrors } from './support.ts'
+import { call, exported, newUser, signIn, tap, watchForErrors } from './support.ts'
 
 const sosUses = async (page: Page) => (await exported(page, 'activities')).sosExercises!
 
@@ -65,6 +65,22 @@ test('help shows who to talk to and is on record once', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Talk to someone' })).toBeVisible()
   await expect.poll(opened).toBe(2)
   expect(errors).toEqual([])
+})
+
+test('help opened after the session has ended is on record once the same person signs in again', async ({ page }) => {
+  const email = await newUser(page)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  expect((await call(page, 'POST', '/api/auth/sign-out')).status()).toBe(204)
+  const refused = page.waitForResponse('**/api/safety/help-opened')
+  await page.getByRole('link', { name: 'I need more help' }).filter({ visible: true }).click()
+  expect((await refused).status()).toBe(401)
+  await page.goto('/')
+  await expect(page).toHaveURL('/welcome')
+  await signIn(page, email)
+  await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await expect.poll(async () => JSON.stringify(await exported(page, 'safety_events')).match(/s4/gi)?.length ?? 0).toBe(1)
+  expect(await page.evaluate(() => localStorage.getItem('alice.help-opened'))).toBeNull()
 })
 
 test('signed out, SOS and help work and leave nothing behind', async ({ page }) => {

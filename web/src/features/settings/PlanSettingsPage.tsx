@@ -3,9 +3,11 @@ import { type FormEvent, useState } from 'react'
 import { alice } from '../../api/alice.ts'
 import type { CurrentPlan, Me, PlanChange } from '../../api/types.ts'
 import { Page } from '../../app/Page.tsx'
-import { areasOf, focusChoices, type FocusId, focusIdOf } from '../../domain/focusAreas.ts'
+import { areasOf, type FocusId, focusIdOf } from '../../domain/focusAreas.ts'
 import { queries } from '../../queries/queries.ts'
-import { Button, ChoiceList, LinkButton, Loaded, PillarLabel, problemText, Status } from '../../ui/index.ts'
+import { Button, ChoiceList, LinkButton, Loaded, problemText, Status } from '../../ui/index.ts'
+import { FocusChoice } from '../plan/FocusChoice.tsx'
+import { DaysChoice, MinutesChoice } from '../plan/TimeChoice.tsx'
 import './settings.css'
 
 type Plan = CurrentPlan['plan']
@@ -14,13 +16,6 @@ const saved: Record<Plan, string> = {
   flexible: 'Saved. Your week follows this focus now. What you’ve already done stays.',
   calm: 'Saved. Your programme is ready when you are.',
   core_only: 'Saved. The daily check-in, SOS and help are still there, and you can choose a plan again at any time.',
-}
-
-const focusHints: Record<FocusId, string> = {
-  move: 'More movement in your week, such as walks.',
-  connect: 'Feeling closer to other people.',
-  'move+connect': 'A bit of each.',
-  calm: 'Room to breathe and unwind.',
 }
 
 function PlanForm({ current, calmOffered }: { current: CurrentPlan | null; calmOffered: boolean }) {
@@ -60,21 +55,8 @@ function PlanForm({ current, calmOffered }: { current: CurrentPlan | null; calmO
         }}
       />
       {plan === 'flexible' ? (
-        <ChoiceList
-          legend="What would you like to focus on?"
-          hint="Every plan has some calm in it, whatever you choose."
+        <FocusChoice
           error={missing && focus === null ? 'Choose one to go on.' : null}
-          options={focusChoices.map(({ id, areas }) => ({
-            value: id,
-            label: (
-              <span className="focus-areas">
-                {areas.map((area) => (
-                  <PillarLabel key={area} pillar={area} />
-                ))}
-              </span>
-            ),
-            hint: focusHints[id],
-          }))}
           value={focus}
           onChange={(chosen) => {
             setFocus(chosen)
@@ -101,9 +83,6 @@ function PlanForm({ current, calmOffered }: { current: CurrentPlan | null; calmO
     </form>
   )
 }
-
-const days = [1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, label: value }))
-const minutes = [15, 30, 45, 60, 75, 90, 105, 120].map((value) => ({ value, label: value }))
 
 /** When a new time counts. The backend chooses the length of programme sessions afresh each time they are opened. */
 const timeSaved: Record<Plan, string> = {
@@ -133,20 +112,14 @@ function TimeForm({ me: { profile }, plan }: { me: Me; plan: Plan }) {
         save.mutate()
       }}
     >
-      <ChoiceList
-        legend="How many days a week suit you?"
-        layout="row"
-        options={days}
+      <DaysChoice
         value={daysPerWeek}
         onChange={(chosen) => {
           setDays(chosen)
           save.reset()
         }}
       />
-      <ChoiceList
-        legend="How many minutes on one of those days?"
-        layout="row"
-        options={minutes}
+      <MinutesChoice
         value={minutesPerDay}
         onChange={(chosen) => {
           setMinutes(chosen)

@@ -6,6 +6,7 @@ const me: Me = {
   access: 'active',
   lockedBecause: null,
   deletionOn: null,
+  accountId: 'one',
   profile: { sex: null, daysPerWeek: 3, minutesPerDay: 30, willingToFollowPlan: null, hasBmi: false },
   asks: { willingToFollowPlan: false, bodyMeasurements: false },
   timeZone: 'Europe/London',

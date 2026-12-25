@@ -1,6 +1,6 @@
 import { alice } from '../api/alice.ts'
 import type { SosUse } from '../api/types.ts'
-import { outbox } from './outbox.ts'
+import { outbox, type Owner } from './outbox.ts'
 
 /**
  * Each use of an SOS exercise. It is noted when the exercise ends and again with the rating afterwards, and sent when
@@ -10,6 +10,6 @@ const log = outbox<SosUse>('alice.sos-uses', (use) => alice.sosUsed(use))
 
 export const sendWaitingSosLog = log.send
 
-export function noteSosUse(use: SosUse, signedIn: boolean | undefined): void {
-  if (signedIn !== false) log.put(use)
+export function noteSosUse(use: SosUse, owner: Owner): void {
+  if (owner !== null) log.put(use, owner)
 }

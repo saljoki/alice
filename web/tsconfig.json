@@ -19,5 +19,5 @@
     "noEmit": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "scripts", "mock", "e2e", "*.ts"]
+  "include": ["src", "scripts", "mock", "e2e", "e2e-backend", "*.ts"]
 }

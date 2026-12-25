@@ -22,6 +22,8 @@ export type NewAccount = {
 }
 export type Sex = 'female' | 'male' | 'intersex' | 'prefer_not_to_say'
 export type Me = {
+  /** Opaque. Only to tell whose the records are that wait in this browser. */
+  accountId: string
   access: 'active' | 'locked'
   lockedBecause: null | 'service' | 'health_data' | 'deletion'
   deletionOn: string | null
@@ -166,6 +168,10 @@ export type SlotCompletion = {
   durationSeconds: number
   minutesWalked?: number
   stoppedEarly: boolean
+  /** What was done. The slot may have another activity by now. */
+  activityId: string
+  /** Counts on this day, however late it arrives. */
+  finishedAt?: string
 }
 export type History = {
   items: {

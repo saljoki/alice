@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Route, test } from '@playwright/test'
 import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
 
 const slider = (page: Page, name: string) => page.getByRole('slider', { name })
@@ -10,6 +10,9 @@ const tap = async (page: Page, name: string, part: number) => {
   await target.click({ position: { x: Math.min(box.width - 4, Math.max(4, box.width * part)), y: box.height / 2 } })
 }
 const saved = (page: Page) => page.waitForResponse((response) => response.url().includes('/api/checkins/') && response.request().method() === 'PUT')
+
+// A route that is still answering when a test ends would fail that test.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
 
 test('two taps check in, and it saves itself once', async ({ page }) => {
   await open(page, 'home')
@@ -224,4 +227,120 @@ test('high stress and then SOS at once: help comes up, and SOS is still there af
   await expect(page.getByRole('heading', { name: 'Take a moment' })).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('region', { name: 'Talk to someone' })).toBeVisible()
+})
+
+test('after two failed saves, the second try sends the newest answer', async ({ page }) => {
+  await open(page, 'home')
+  let failing = true
+  // The first save hangs for a while, so that the second one waits behind it.
+  await page.route('**/api/checkins/*', async (route) => {
+    if (!failing) return route.continue()
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.abort()
+  })
+  const first = page.waitForRequest((request) => request.method() === 'PUT')
+  await tap(page, 'Stress', 0)
+  await tap(page, 'Mood', 0.5)
+  await first
+  await tap(page, 'Stress', 1)
+  await expect(page.getByRole('alert')).toContainText('isn’t saved yet')
+  failing = false
+  const again = saved(page)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  expect((await again).request().postDataJSON()).toMatchObject({ stress: 10, mood: 5 })
+  await expect(page.getByText('Thanks for checking in.')).toBeVisible()
+  await page.reload()
+  await expect(slider(page, 'Stress')).toHaveAttribute('aria-valuetext', '10 of 10')
+})
+
+test('a check-in whose save fails after leaving Home is still there on return, and goes out again', async ({ page }) => {
+  await open(page, 'home')
+  await page.route('**/api/checkins/*', (route) => route.abort())
+  const failed = page.waitForEvent('requestfailed')
+  await tap(page, 'Stress', 0)
+  await tap(page, 'Mood', 1)
+  await page.getByRole('link', { name: 'Plan', exact: true }).click()
+  await failed
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  await expect(slider(page, 'Stress')).toHaveAttribute('aria-valuetext', '0 of 10')
+  await expect(page.getByRole('alert')).toContainText('isn’t saved yet')
+  const failedAgain = page.waitForEvent('requestfailed')
+  await page.getByRole('link', { name: 'Plan', exact: true }).click()
+  await failedAgain
+
+  await page.unroute('**/api/checkins/*')
+  const answer = saved(page)
+  await page.getByRole('link', { name: 'Home', exact: true }).click()
+  expect((await answer).request().postDataJSON()).toMatchObject({ stress: 0, mood: 10 })
+  await expect(page.getByText('Thanks for checking in.')).toBeVisible()
+})
+
+test('a read that is older than a save doesn’t bring the old answer back', async ({ page }) => {
+  await open(page, 'home')
+  await slider(page, 'Stress').click()
+  await slider(page, 'Mood').click()
+  await expect(page.getByText('Thanks for checking in.')).toBeVisible()
+  // Answered before the save is stored, and on its way for longer.
+  await page.route('**/api/checkins?days*', async (route) => {
+    const old = await route.fetch()
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    await route.fulfill({ response: old })
+  }, { times: 1 })
+  await page.route('**/api/checkins/*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await route.continue()
+  })
+  const answer = saved(page)
+  await tap(page, 'Stress', 1)
+  // The visibility listener of the card sends at once, and coming back to the window reads everything again.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await answer
+  await page.waitForTimeout(1200)
+  await expect(slider(page, 'Stress')).toHaveAttribute('aria-valuetext', '10 of 10')
+})
+
+test('only what is stored counts as saved, and half a check-in goes out with the half from another window', async ({ page, context }) => {
+  await open(page, 'home')
+  await tap(page, 'Stress', 1)
+  const other = await context.newPage()
+  await other.goto('/')
+  await tap(other, 'Stress', 0.3)
+  await tap(other, 'Mood', 0.5)
+  await expect(other.getByText('Thanks for checking in.')).toBeVisible()
+  const answer = saved(page)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await expect(slider(page, 'Mood')).toHaveAttribute('aria-valuetext', '5 of 10')
+  await expect(page.getByText('Thanks for checking in.')).toHaveCount(0)
+  expect((await answer).request().postDataJSON()).toMatchObject({ stress: 10, mood: 5 })
+  await expect(page.getByText('Thanks for checking in.')).toBeVisible()
+})
+
+test('trying again keeps the focus on the check-in', async ({ page }) => {
+  await open(page, 'home')
+  await page.route('**/api/checkins/*', (route) => route.abort(), { times: 1 })
+  await slider(page, 'Stress').click()
+  await slider(page, 'Mood').click()
+  await page.getByRole('button', { name: 'Try again' }).press('Enter')
+  await expect(page.getByText('Thanks for checking in.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'How is today?' })).toBeFocused()
+})
+
+test('help that comes late opens over the screen the user is on by then, and their words stay (S2)', async ({ page }) => {
+  await open(page, 'distress')
+  const held: Route[] = []
+  await page.route('**/api/checkins/*', (route) => void held.push(route))
+  await page.route('**/api/plan/slots/*/session', async (route) => {
+    const response = await route.fetch()
+    const session = (await response.json()) as { activity: object }
+    await route.fulfill({ response, json: { ...session, activity: { ...session.activity, kind: 'journal' }, prompts: ['One good thing'] } })
+  })
+  await tap(page, 'Stress', 1)
+  await tap(page, 'Mood', 0)
+  await page.getByRole('region', { name: 'this week' }).getByRole('listitem').last().getByRole('link').click()
+  await page.getByRole('button', { name: 'Start writing' }).click()
+  await page.getByRole('textbox').first().fill('Tea with Sam')
+  await held[0]!.continue()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Talk to someone' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('textbox').first()).toHaveValue('Tea with Sam')
 })

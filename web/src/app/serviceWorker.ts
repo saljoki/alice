@@ -9,13 +9,18 @@ export function registerServiceWorker(): void {
 
 /**
  * A new release removes the files of the one before. A page that has been open since then can't load its later screens
- * any more, so it starts again with the new files, on the screen that was asked for. At most once a minute.
+ * any more, so it starts again with the new files, on the screen that was asked for. At most once a minute, and only
+ * when the server answers: otherwise the error page of the browser would replace an app that still works.
  */
-export function reloadAfterRelease(): void {
-  window.addEventListener('vite:preloadError', () => {
-    const last = 'alice.reloaded-at'
-    if (!navigator.onLine || Date.now() - Number(sessionStorage.getItem(last)) < 60_000) return
-    sessionStorage.setItem(last, String(Date.now()))
-    window.location.reload()
-  })
+export async function startAgainAfterRelease(isWanted: () => boolean): Promise<boolean> {
+  const last = 'alice.reloaded-at'
+  if (Date.now() - Number(sessionStorage.getItem(last)) < 60_000) return false
+  const answers = await fetch('/', { cache: 'no-store', signal: AbortSignal.timeout(5000) }).then(
+    ({ ok }) => ok,
+    () => false,
+  )
+  if (!answers || !isWanted()) return false
+  sessionStorage.setItem(last, String(Date.now()))
+  window.location.reload()
+  return true
 }

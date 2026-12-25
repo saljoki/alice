@@ -1,9 +1,12 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Route, test } from '@playwright/test'
 import { offer as newOffer } from '../mock/state.ts'
-import type { AllocationState, Offer } from '../src/api/types.ts'
+import type { AllocationState, Offer, Programmes } from '../src/api/types.ts'
 import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
 
 const decision = (page: Page) => page.waitForRequest((request) => /\/allocation\/offers\/[^/]+\/(accept|decline)$/.test(request.url()))
+
+// A route that is still answering when a test ends would fail that test.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
 
 test('the first plan can be accepted as it is', async ({ page }) => {
   await open(page, 'offer', '/your-plan')
@@ -127,6 +130,26 @@ test('halfway through the programme, finishing it comes first', async ({ page })
   const sent = decision(page)
   await page.getByRole('button', { name: 'Finish the programme first' }).click()
   expect((await sent).url()).toContain('/decline')
+})
+
+test('someone who may have finished the programme sees no button until that is known', async ({ page }) => {
+  await reoffered(page, { plan: 'flexible' })
+  const held: Route[] = []
+  await page.route('**/api/programmes', (route) => void held.push(route))
+  await open(page, 'calm', '/your-plan')
+  await expect(page.getByRole('status')).toHaveText('Loading')
+  await expect(page.locator('.offer-actions')).toHaveCount(0)
+  const { calm, ...others } = (await (await held[0]!.fetch()).json()) as Programmes
+  await held[0]!.fulfill({ json: { ...others, calm: { ...calm, status: 'finished' } } })
+  await expect(page.locator('.offer-actions').getByRole('button')).toHaveText(['Change to this plan', 'Keep my plan as it is'])
+})
+
+test('when nobody can say how far the programme got, staying comes first and promises nothing', async ({ page }) => {
+  await reoffered(page, { plan: 'flexible' })
+  await page.route('**/api/programmes', (route) => route.fulfill({ status: 500 }))
+  await open(page, 'calm', '/your-plan')
+  await expect(page.locator('.offer-actions').getByRole('button')).toHaveText(['Keep my plan as it is', 'Change to this plan'])
+  await expect(page.getByText('your place in the programme is kept')).toHaveCount(0)
 })
 
 test('someone on a flexible week can take the Calm Programme or keep the week', async ({ page }) => {

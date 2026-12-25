@@ -2,8 +2,10 @@ import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOpti
 import { useEffect } from 'react'
 import { alice } from '../api/alice.ts'
 import { hasCode } from '../api/client.ts'
-import type { Me, Session } from '../api/types.ts'
+import type { CheckinInput, Me, Session } from '../api/types.ts'
 import { dayIn } from '../domain/dates.ts'
+import { sendWaitingActivities } from '../domain/finishedLog.ts'
+import { forgetWaiting, type Owner } from '../domain/outbox.ts'
 import { type Standing, standingOf } from '../domain/standing.ts'
 
 /**
@@ -25,6 +27,11 @@ export const queries = {
       gcTime: 0,
     }),
   checkins: (days = 14) => queryOptions({ queryKey: ['checkins', days], queryFn: () => alice.checkins(days) }),
+  /**
+   * The newest check-in of a day that the backend doesn't have yet, only in memory and never fetched. It has the moment
+   * it was given: it belongs to that day, even when it is sent after midnight.
+   */
+  unsentCheckin: (day: string) => queryOptions<CheckinInput>({ queryKey: ['unsent-checkin', day] }),
   safetyCard: () => queryOptions({ queryKey: ['safety-card'], queryFn: alice.safetyCard }),
   allocation: () => queryOptions({ queryKey: ['allocation'], queryFn: alice.allocation }),
   copy: () => queryOptions({ queryKey: ['copy'], queryFn: alice.copy, staleTime: 60 * 60_000 }),
@@ -76,14 +83,32 @@ export function createQueryClient(): QueryClient {
       mutations: { retry: false, networkMode: 'always' },
     },
   })
+  client.setQueryDefaults(['unsent-checkin'], { gcTime: Infinity })
   return client
 }
 
 /** Call after signing in, creating the account or signing out: nothing of the previous state may survive. */
 export function startSession(client: QueryClient, session: Session, me?: Me): void {
+  if (!session.signedIn) forgetWaiting()
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
   if (me) client.setQueryData(queries.me().queryKey, me)
   client.setQueryData(queries.session().queryKey, session)
+}
+
+const ownerOf = (session: Session | undefined, me: Me | undefined): Owner => (session?.signedIn === false ? null : session && me?.accountId)
+
+/** Whose records may be sent from here. */
+export const useOwner = (): Owner => {
+  const session = useQuery(queries.session()).data
+  return ownerOf(session, useQuery({ ...queries.me(), enabled: session?.signedIn === true }).data)
+}
+export const ownerNow = (client: QueryClient): Owner => ownerOf(client.getQueryData(queries.session().queryKey), client.getQueryData(queries.me().queryKey))
+
+/** Activities that were finished without a connection count now, and the week and the history show them. */
+export async function saveWaitingActivities(client: QueryClient): Promise<void> {
+  if (!(await sendWaitingActivities(ownerNow(client)))) return
+  void client.invalidateQueries({ queryKey: queries.week().queryKey })
+  void client.invalidateQueries({ queryKey: ['history'] })
 }
 
 /** A screen that stays open past midnight, in the user's own time zone, moves on to the new day by itself. */

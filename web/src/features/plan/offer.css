@@ -17,14 +17,6 @@
   .offer-fact dt {
     color: var(--ink-soft);
   }
-  .areas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-  }
-  .areas .pillar {
-    font-size: inherit;
-  }
   /* Its text lines up with the text above, not its padding. */
   .offer-change {
     margin-block: calc(-1 * var(--space-2));

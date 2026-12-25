@@ -1,16 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
-import type { CheckinDays } from '../../api/types.ts'
+import type { CheckinDays, CheckinInput } from '../../api/types.ts'
 import { useShowHelp } from '../../app/controls.tsx'
 import { queries } from '../../queries/queries.ts'
 import { useText } from '../../queries/useText.ts'
 import { Button, Card, DoneIcon, Loaded, Slider, Status } from '../../ui/index.ts'
 
 type Feeling = { stress: number; mood: number }
-/** With the moment it was given: it belongs to that day, even when it is sent after midnight. */
-type Entry = Feeling & { recordedAt: string }
 
 /** A slider that was let go is probably final. One that only changed may still be moving, or a screen reader moved it. */
 const pauseAfter = { letGo: 700, change: 2000 }
@@ -19,28 +17,35 @@ const pauseAfter = { letGo: 700, change: 2000 }
 function useSavedCheckin(today: string, onSaved: (sent: Feeling) => void) {
   const client = useQueryClient()
   const showHelp = useShowHelp()
-  const waiting = useRef<Entry | null>(null)
+  const unsent = useMemo(() => queries.unsentCheckin(today).queryKey, [today])
+  const sending = useRef<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  /** Unless another one was given since: that one is still to come. */
+  const forget = (entry: CheckinInput) => {
+    if (client.getQueryData(unsent)?.recordedAt === entry.recordedAt) client.removeQueries({ queryKey: unsent })
+  }
   const { mutate, ...save } = useMutation({
     scope: { id: 'checkin' },
-    mutationFn: (entry: Entry) => alice.saveCheckin(today, entry),
+    mutationFn: (entry: CheckinInput) => alice.saveCheckin(today, entry),
     // An answer that is still on its way is older than this entry.
     onMutate: () => client.cancelQueries({ queryKey: queries.checkins().queryKey }),
     onSuccess: ({ checkin: { date, stress, mood }, safety }, sent) => {
       client.setQueryData<CheckinDays>(queries.checkins().queryKey, (before) =>
         before && { ...before, days: before.days.map((day) => (day.date === date ? { date, checkin: { stress, mood } } : day)) },
       )
+      // A read that began in the meantime can still be older than this save.
+      if (client.isFetching({ queryKey: queries.checkins().queryKey }) > 0) void client.invalidateQueries({ queryKey: queries.checkins().queryKey })
+      forget(sent)
       onSaved(sent)
       // Every check-in can bring the help card or take it away.
       void client.invalidateQueries({ queryKey: queries.safetyCard().queryKey })
       if (safety?.display === 'screen') void showHelp()
     },
     onError: (error, entry) => {
-      if (!hasCode(error, 'invalid_date')) {
-        // Goes out again with "Try again", or when the user moves on.
-        if (!hasCode(error, 'signed_out')) waiting.current ??= entry
-        return
-      }
+      // Goes out again with "Try again", when the user moves on and when Home opens again.
+      if (sending.current === entry.recordedAt) sending.current = null
+      if (hasCode(error, 'signed_out', 'invalid_date')) forget(entry)
+      if (!hasCode(error, 'invalid_date')) return
       // Midnight has passed: ask for the new day, which starts with an empty check-in.
       void client.invalidateQueries({ queryKey: queries.me().queryKey })
       void client.invalidateQueries({ queryKey: queries.checkins().queryKey })
@@ -48,42 +53,61 @@ function useSavedCheckin(today: string, onSaved: (sent: Feeling) => void) {
   })
   const saveNow = useCallback(() => {
     clearTimeout(timer.current)
-    if (waiting.current) mutate(waiting.current)
-    waiting.current = null
-  }, [mutate])
+    const entry = client.getQueryData(unsent)
+    if (!entry || entry.recordedAt === sending.current) return
+    sending.current = entry.recordedAt
+    mutate(entry)
+  }, [client, mutate, unsent])
   useEffect(() => {
+    // Left from the last time Home was open.
+    saveNow()
     document.addEventListener('visibilitychange', saveNow)
     return () => {
       document.removeEventListener('visibilitychange', saveNow)
       saveNow()
     }
   }, [saveNow])
-  const saveSoon = (feeling: Feeling, pause: number) => {
-    // A tap on the exact middle is reported as a change only after the slider was let go. The short wait stands.
-    if (waiting.current?.stress === feeling.stress && waiting.current.mood === feeling.mood && pause === pauseAfter.change) return
-    waiting.current = { ...feeling, recordedAt: new Date().toISOString() }
-    clearTimeout(timer.current)
-    timer.current = setTimeout(saveNow, pause)
-  }
+  const saveSoon = useCallback(
+    (feeling: Feeling, pause: number) => {
+      // A tap on the exact middle is reported as a change only after the slider was let go. The short wait stands.
+      const entry = client.getQueryData(unsent)
+      if (entry?.stress === feeling.stress && entry.mood === feeling.mood && pause === pauseAfter.change) return
+      client.setQueryData(unsent, { ...feeling, recordedAt: new Date().toISOString() })
+      clearTimeout(timer.current)
+      timer.current = setTimeout(saveNow, pause)
+    },
+    [client, saveNow, unsent],
+  )
   const retry = () => {
     // Nothing waits after a refusal because of the time, so that one is stamped anew.
-    if (save.variables) waiting.current ??= { ...save.variables, recordedAt: new Date().toISOString() }
+    if (save.variables) client.setQueryData(unsent, (entry) => entry ?? { ...save.variables, recordedAt: new Date().toISOString() })
     saveNow()
   }
   return { save, saveSoon, retry }
 }
 
-function Today({ today, saved }: { today: string; saved: Feeling | null }) {
+type TodayProps = { today: string; saved: Feeling | null; heading: RefObject<HTMLHeadingElement | null> }
+
+function Today({ today, saved, heading }: TodayProps) {
   const text = useText()
+  const client = useQueryClient()
+  const [unsent] = useState(() => client.getQueryData(queries.unsentCheckin(today).queryKey))
   // Only what isn't saved yet. The rest follows the saved check-in, which can also change in another window.
-  const [changedStress, setStress] = useState<number | null>(null)
-  const [changedMood, setMood] = useState<number | null>(null)
+  const [changedStress, setStress] = useState<number | null>(unsent?.stress ?? null)
+  const [changedMood, setMood] = useState<number | null>(unsent?.mood ?? null)
   const stress = changedStress ?? saved?.stress ?? null
   const mood = changedMood ?? saved?.mood ?? null
   const { save, saveSoon, retry } = useSavedCheckin(today, (sent) => {
     setStress((now) => (now === sent.stress ? null : now))
     setMood((now) => (now === sent.mood ? null : now))
   })
+  const complete = stress !== null && mood !== null
+  const isSaved = saved !== null && stress === saved.stress && mood === saved.mood
+  // Half an answer can become a whole one without a touch, when the other half was saved in another window.
+  useEffect(() => {
+    if (!complete || isSaved || client.getQueryData(queries.unsentCheckin(today).queryKey)) return
+    saveSoon({ stress, mood }, pauseAfter.letGo)
+  }, [client, complete, isSaved, mood, saveSoon, stress, today])
   const changed = (next: { stress: number | null; mood: number | null }, pause: number) => {
     if (next.stress === null || next.mood === null) return
     if (pause === pauseAfter.letGo && next.stress === saved?.stress && next.mood === saved.mood && !save.isError) return
@@ -121,20 +145,27 @@ function Today({ today, saved }: { today: string; saved: Feeling | null }) {
               : 'This isn’t saved yet. Check your connection, then try again.'}
           </p>
           <div>
-            <Button variant="secondary" onClick={retry}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                // The button goes as soon as it is pressed.
+                heading.current?.focus()
+                retry()
+              }}
+            >
               Try again
             </Button>
           </div>
         </Status>
       ) : (
         <p className="checkin-state small soft" role="status">
-          {save.isPending ? (
-            'Saving'
-          ) : saved ? (
+          {isSaved && !save.isPending ? (
             <>
               <DoneIcon size={20} />
               <span>{text('checkin.done')} You can change this until midnight.</span>
             </>
+          ) : complete ? (
+            'Saving'
           ) : (
             'Tap each line where it feels right. It saves itself.'
           )}
@@ -147,11 +178,16 @@ function Today({ today, saved }: { today: string; saved: Feeling | null }) {
 export function CheckinCard() {
   // Saving sends both feelings, so the one that isn't touched has to be right when the user comes back to this window.
   const checkins = useQuery({ ...queries.checkins(), refetchOnWindowFocus: 'always' })
+  const heading = useRef<HTMLHeadingElement>(null)
   return (
     <Card labelledBy="checkin">
-      <h2 id="checkin">How is today?</h2>
+      <h2 id="checkin" ref={heading} tabIndex={-1}>
+        How is today?
+      </h2>
       <Loaded query={checkins}>
-        {({ today, days }) => <Today key={today} today={today} saved={days.find((day) => day.date === today)?.checkin ?? null} />}
+        {({ today, days }) => (
+          <Today key={today} today={today} saved={days.find((day) => day.date === today)?.checkin ?? null} heading={heading} />
+        )}
       </Loaded>
     </Card>
   )

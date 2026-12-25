@@ -3,7 +3,7 @@ import { FieldError } from './fields.tsx'
 
 export type ChoiceOption<V extends string | number> = { value: V; label: ReactNode; hint?: ReactNode }
 
-type Shared<V extends string | number> = {
+type Props<V extends string | number> = {
   /** The question. Pass `legendHidden` when the screen's heading already asks it. */
   legend: ReactNode
   legendHidden?: boolean
@@ -12,24 +12,13 @@ type Shared<V extends string | number> = {
   options: readonly ChoiceOption<V>[]
   /** `row` for short answers such as numbers or yes and no. */
   layout?: 'stack' | 'row'
+  value: V | null
+  onChange: (value: V) => void
 }
 
-type Props<V extends string | number> = Shared<V> &
-  (
-    | { multiple?: false; value: V | null; onChange: (value: V) => void }
-    | { multiple: true; value: readonly V[]; onChange: (value: V[]) => void }
-  )
-
-/** A group of real radio buttons, or checkboxes with `multiple`. */
-export function ChoiceList<V extends string | number>(props: Props<V>) {
-  const { legend, legendHidden = false, hint, error, options, layout = 'stack' } = props
+/** A group of real radio buttons. */
+export function ChoiceList<V extends string | number>({ legend, legendHidden = false, hint, error, options, layout = 'stack', value, onChange }: Props<V>) {
   const id = useId()
-  const selected = (value: V) => (props.multiple ? props.value.includes(value) : props.value === value)
-  const choose = (value: V) => {
-    if (!props.multiple) props.onChange(value)
-    else if (props.value.includes(value)) props.onChange(props.value.filter((other) => other !== value))
-    else props.onChange([...props.value, value])
-  }
   const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined
 
   return (
@@ -45,11 +34,11 @@ export function ChoiceList<V extends string | number>(props: Props<V>) {
         {options.map((option) => (
           <label className="choice" key={option.value}>
             <input
-              type={props.multiple ? 'checkbox' : 'radio'}
+              type="radio"
               name={id}
               value={option.value}
-              checked={selected(option.value)}
-              onChange={() => choose(option.value)}
+              checked={option.value === value}
+              onChange={() => onChange(option.value)}
             />
             <span className="choice-text">
               <span>{option.label}</span>

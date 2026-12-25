@@ -13,10 +13,10 @@ beforeEach(() => {
 })
 
 it('sends one use once, with the rating that came later', async () => {
-  noteSosUse(use, true)
-  noteSosUse({ ...use, after: 4 }, true)
-  await sendWaitingSosLog(true)
-  await sendWaitingSosLog(true)
+  noteSosUse(use, 'me')
+  noteSosUse({ ...use, after: 4 }, 'me')
+  await sendWaitingSosLog('me')
+  await sendWaitingSosLog('me')
   expect(sent).toHaveBeenCalledExactlyOnceWith({ ...use, after: 4 })
 })
 it('waits while offline', async () => {
@@ -24,11 +24,11 @@ it('waits while offline', async () => {
   noteSosUse(use, undefined)
   await sendWaitingSosLog(undefined)
   expect(sent).not.toHaveBeenCalled()
-  await sendWaitingSosLog(true)
-  await sendWaitingSosLog(true)
+  await sendWaitingSosLog('me')
+  await sendWaitingSosLog('me')
   expect(sent).toHaveBeenCalledTimes(2)
 })
 it('keeps nothing for someone who is signed out', async () => {
-  noteSosUse(use, false)
+  noteSosUse(use, null)
   expect(localStorage).toHaveLength(0)
 })

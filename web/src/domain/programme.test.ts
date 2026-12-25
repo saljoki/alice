@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ProgrammeProgress } from '../api/types.ts'
-import { nextSession, placeOf, sessionsDone, weekStateText } from './programme.ts'
+import { nextSession, placeOf, sessionsText, weekStateText } from './programme.ts'
 
 type State = 'done' | 'open' | 'locked'
 const week = (number: number, state: State, sessions: State[], opensOn: string | null = null): ProgrammeProgress['weeks'][number] => ({
@@ -42,9 +42,20 @@ describe('the words for a week', () => {
   })
 })
 
-it('counts sessions and finds where one belongs', () => {
+const countsAt = (sessionsPerWeek: number, one: ProgrammeProgress['weeks'][number]) => {
+  const mine = { ...programme([one], 1), sessionsPerWeek }
+  return [sessionsText(one, mine), weekStateText(one, mine, today)]
+}
+
+it('counts against the sessions the user chose for a week, and never says that they did too many', () => {
+  expect(countsAt(3, week(1, 'open', ['open', 'locked', 'locked', 'locked', 'locked']))).toEqual(['0 of 3 sessions done', '0 of 3 sessions done'])
+  expect(countsAt(3, week(1, 'done', ['done', 'done', 'done', 'open', 'open']))).toEqual(['3 of 3 sessions done', 'Done'])
+  expect(countsAt(3, week(1, 'done', ['done', 'done', 'done', 'done', 'open']))).toEqual(['4 of 4 sessions done', 'Done'])
+  expect(countsAt(4, week(1, 'done', ['done', 'done', 'done', 'open', 'open']))).toEqual(['3 of 4 sessions done', 'Done, 3 of 4 sessions done'])
+})
+
+it('finds where a session belongs', () => {
   const calm = programme([week(1, 'done', ['done', 'done']), week(2, 'open', ['open'])], 2)
-  expect(sessionsDone(calm.weeks[0]!)).toBe(2)
   expect(placeOf({ calm, addOn: null, addOnOffer: null }, 'W2-S1')?.week.number).toBe(2)
   expect(placeOf({ calm, addOn: null, addOnOffer: null }, 'elsewhere')).toBeNull()
   expect(placeOf(undefined, 'W2-S1')).toBeNull()

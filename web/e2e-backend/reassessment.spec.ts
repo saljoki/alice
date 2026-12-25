@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { watchForErrors } from './support.ts'
-import { allocation, answerAll, answerOne, api, type Choose, joinWithPlan, signIn, travel, travelToHour } from './time.ts'
+import { allocation, answerAll, answerOne, api, type Choose, joinQuickly, joinWithPlan, signIn, travel, travelToHour } from './time.ts'
 
 type Due = { occasion: string | null; next: string | null; itemsTotal: number; itemsAnswered: number; questionnaires: { id: string; status: string; answered: number }[] }
 type Week = { weekStart: string; slots: { id: string; status: string; activity: { id: string } }[] }
@@ -137,4 +137,19 @@ test('questions nobody answers for weeks give way to the next ones', async ({ pa
   await travel(page, { days: 28 })
   await signIn(page, email)
   expect(await due(page)).toMatchObject({ occasion: 'monthly', itemsTotal: 10, itemsAnswered: 0 })
+})
+
+test('an early part that is asked again after a week: every screen counts the same answers (D-42)', async ({ page }) => {
+  await travelToHour(page, 9)
+  await joinQuickly(page)
+  for (let { next } = await due(page); next !== null && next !== 'safety_question'; { next } = await due(page)) await answerOne(page, next)
+  await travel(page, { days: 8 })
+  expect(await due(page)).toMatchObject({ next: 'sticsa_state', itemsTotal: 120, itemsAnswered: 98 })
+  await page.goto('/questionnaires')
+  await expect(page.getByText('98 of 120 questions answered')).toBeVisible()
+  await open(page, 'Carry on')
+  await expect(page).toHaveURL('/questionnaires/sticsa_state')
+  await expect(page.getByText('98 of 120 questions answered')).toBeVisible()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.getByText('Question 99 of 120')).toBeVisible()
 })

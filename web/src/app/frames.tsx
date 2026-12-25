@@ -1,9 +1,8 @@
-import { type ReactNode, Suspense, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useNewDay } from '../queries/queries.ts'
 import { Button } from '../ui/Button.tsx'
 import { CloseIcon, HistoryIcon, HomeIcon, PlanIcon, SettingsIcon } from '../ui/icons.tsx'
-import { Loading } from '../ui/Loaded.tsx'
 import { Landscape } from '../ui/Scene.tsx'
 import { HelpControl, SosControl } from './controls.tsx'
 import './frames.css'
@@ -12,13 +11,6 @@ const SkipLink = () => (
   <a className="skip-link" href="#main">
     Skip to the main content
   </a>
-)
-
-/** The screen itself. Some of them load when they are first opened. */
-const Screen = () => (
-  <Suspense fallback={<Loading />}>
-    <Outlet />
-  </Suspense>
 )
 
 const NavItem = ({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) => (
@@ -41,7 +33,7 @@ export function MainFrame() {
         <HelpControl />
       </header>
       <main id="main" className="content" tabIndex={-1}>
-        <Screen />
+        <Outlet />
       </main>
       <nav className="nav" aria-label="Main">
         <Link to="/" className="wordmark">
@@ -88,7 +80,7 @@ export function FocusFrame({ scene = false, children }: { scene?: boolean; child
         </div>
       ) : null}
       <main id="main" className="content" tabIndex={-1}>
-        {children ?? <Screen />}
+        {children ?? <Outlet />}
       </main>
     </div>
   )

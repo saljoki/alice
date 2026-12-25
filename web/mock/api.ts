@@ -1,6 +1,6 @@
-import type { ActiveWeek, Answers, AssessmentsDue, ConsentDecision, PlanChange, ProgrammeProgress, ProgrammeSessionCompletion, ProgrammeUpdate, Slot } from '../src/api/types.ts'
+import type { ActiveWeek, Answers, AssessmentsDue, ConsentDecision, PlanChange, ProgrammeProgress, ProgrammeSessionCompletion, ProgrammeUpdate, Slot, SlotCompletion } from '../src/api/types.ts'
 import { hasCompleteProfile } from '../src/domain/standing.ts'
-import { addDays } from '../src/domain/dates.ts'
+import { addDays, dayIn } from '../src/domain/dates.ts'
 import { parseHelpContent } from '../src/domain/content.ts'
 import { activities, activityById, addOnAreas, addOnProgramme, calmProgramme, itemsOf, occasions, programmeContent, questionnaires, sessionOf, sos } from './data.ts'
 import { applyLock, newMe, newWeek, offer, type State, today } from './state.ts'
@@ -146,6 +146,7 @@ const handlers: Record<string, Handler> = {
     return nothing
   },
   'POST /auth/sign-out-everywhere': ({ state }) => {
+    if (!state.signedIn) return reply(401)
     state.signedIn = false
     return nothing
   },
@@ -305,16 +306,22 @@ const handlers: Record<string, Handler> = {
     return { slotId: slot.id, ...sessionOf(slot.activity) }
   },
   'POST /plan/slots/*/complete': ({ state, path, body }) => {
-    const slot = slotOf(state, path[2])
-    const { completionId, durationSeconds, stoppedEarly } = body as { completionId: string; durationSeconds: number; stoppedEarly: boolean }
+    const asked = slotOf(state, path[2])
+    const { completionId, durationSeconds, stoppedEarly, activityId = asked.activity.id, finishedAt } = body as SlotCompletion
+    const doneOn = finishedAt && Date.parse(finishedAt) < Date.now() ? dayIn(finishedAt, state.me.timeZone) : today()
+    if (doneOn < addDays(today(), -14)) throw new Refusal(422, 'invalid_date')
     if (!stoppedEarly && !state.history.some((one) => one.id === completionId)) {
+      const activity = activityById(activityId)
+      // Swapped meanwhile: it counts where it is now, or goes back to its place.
+      const slot = activeWeek(state).slots.find((one) => one.activity.id === activityId) ?? asked
+      if (slot.status !== 'done') slot.activity = activity
       slot.status = 'done'
       activeWeek(state).doneEver++
       state.history.unshift({
         id: completionId,
-        activityName: slot.activity.name,
-        pillars: slot.activity.pillars,
-        completedOn: today(),
+        activityName: activity.name,
+        pillars: activity.pillars,
+        completedOn: doneOn,
         minutes: Math.max(1, Math.round(durationSeconds / 60)),
         rating: null,
       })

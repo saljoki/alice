@@ -9,11 +9,12 @@ export const isLong = (questionnaire: Questionnaire): boolean => questionnaire.i
 export const firstUnanswered = ({ items }: Questionnaire, answers: Answers): number =>
   items.findIndex((item) => answers[item.id] === undefined)
 
-/** How many questions come before this questionnaire today. */
-export function questionsBefore(due: AssessmentsDue, id: string): number {
-  const index = due.questionnaires.findIndex((one) => one.id === id)
-  return due.questionnaires.slice(0, Math.max(index, 0)).reduce((sum, one) => sum + one.itemCount, 0)
-}
+/**
+ * How many questions of today are answered outside this questionnaire. A part can be asked again when later ones are
+ * done already, so its place in the list doesn't say that.
+ */
+export const answeredElsewhere = (due: AssessmentsDue, id: string): number =>
+  due.questionnaires.filter((one) => one.id !== id).reduce((sum, one) => sum + one.answered, 0)
 
 /** What the backend will answer after this one is complete, so that nobody waits for it between two questionnaires. */
 export function afterCompleting(due: AssessmentsDue, id: string, next: string | null): AssessmentsDue {

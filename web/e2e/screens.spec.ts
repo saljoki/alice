@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Route, test } from '@playwright/test'
 import type { Preset } from '../mock/state.ts'
 import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
 
@@ -93,6 +93,48 @@ test('a page from before a new release loads the new one and carries on', async 
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
   expect(gone).toBeGreaterThan(1)
+})
+
+const settingsFile = /\/assets\/screens-.*\.js$/
+
+test('a screen that takes long to load says so at once', async ({ page }) => {
+  await open(page, 'home')
+  const held: Route[] = []
+  await page.route(settingsFile, (route) => void held.push(route))
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('main')).toHaveText('Loading')
+  await expect(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+  for (const route of held) await route.continue()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
+})
+
+test('a screen that can’t be loaded leaves the rest of the app working (D-39)', async ({ page, context }) => {
+  await open(page, 'home')
+  await page.waitForLoadState('networkidle')
+  await context.setOffline(true)
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'This page can’t open just now' })).toBeFocused()
+  await expect(page.getByRole('alert')).toContainText('You seem to be offline')
+  await expectGoodScreen(page)
+  await page.getByRole('link', { name: /^SOS/ }).filter({ visible: true }).click()
+  await expect(page.getByRole('heading', { name: 'Take a moment' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await context.setOffline(false)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
+})
+
+test('a screen that fails to load interrupts nobody who has moved on', async ({ page }) => {
+  await open(page, 'home')
+  const held: Route[] = []
+  await page.route(settingsFile, (route) => void held.push(route))
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect.poll(() => held.length).toBeGreaterThan(0)
+  await page.getByRole('link', { name: /^SOS/ }).filter({ visible: true }).click()
+  await page.getByRole('button', { name: /^Start/ }).click()
+  for (const route of held) await route.fulfill({ status: 404 })
+  await page.waitForTimeout(1000)
+  await expect(page.getByRole('button', { name: 'Stop here' })).toBeVisible()
 })
 
 test('at 400% zoom the navigation doesn’t cover the page', async ({ page }) => {

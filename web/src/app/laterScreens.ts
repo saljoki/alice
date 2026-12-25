@@ -1,12 +1,9 @@
-import { type ComponentType, lazy } from 'react'
+import { later } from './later.tsx'
 
 /**
  * Screens that nobody needs in the first second. They load when they are opened, or from the service worker, which
  * keeps all of them on the device. Everything else starts with the app, help and SOS above all.
  */
-const later = <Name extends string>(load: () => Promise<Record<Name, ComponentType>>, name: Name) =>
-  lazy(async () => ({ default: (await load())[name] }))
-
 const assessment = () => import('../features/assessment/screens.ts')
 export const QuestionnairesPage = later(assessment, 'QuestionnairesPage')
 export const QuestionnairePage = later(assessment, 'QuestionnairePage')

@@ -67,6 +67,6 @@ describe('request', () => {
     network.mockResolvedValueOnce(new Response(null, { status: 401 }))
     expect(await settle(request('GET', '/api/me'))).toMatchObject({ code: 'signed_out' })
     network.mockResolvedValueOnce(json(409, { code: 'brand_new' }))
-    expect(await settle(request('GET', '/api/me'))).toMatchObject({ code: 'unknown', rawCode: 'brand_new' })
+    expect(await settle(request('GET', '/api/me'))).toMatchObject({ code: 'unknown', message: '409 brand_new' })
   })
 })

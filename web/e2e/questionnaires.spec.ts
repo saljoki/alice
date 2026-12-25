@@ -11,6 +11,9 @@ const yes = async (page: Page) => {
 }
 const helpTitle = { name: 'Talk to someone' }
 
+// A route that is still answering when a test ends would fail that test.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
+
 test('one tap answers, saves and goes on, and the parts follow in their order', async ({ page }) => {
   const saved: unknown[] = []
   page.on('request', (request) => {

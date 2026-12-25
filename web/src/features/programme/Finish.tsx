@@ -23,6 +23,8 @@ export function Finish({ sessionId, completion, withQuestions }: Props) {
   const complete = (stars: number | null) => alice.completeProgrammeSession(sessionId, { completionId, ...completion, ...(stars === null ? {} : { rating: stars }) })
   const keep = ({ programmes }: { programmes: Programmes }) => {
     client.setQueryData(queries.programmes().queryKey, programmes)
+    // It counts in both.
+    void client.invalidateQueries({ queryKey: queries.week().queryKey })
     void client.invalidateQueries({ queryKey: ['history'] })
   }
   const save = useMutation({

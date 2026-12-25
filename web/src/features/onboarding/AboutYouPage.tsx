@@ -8,6 +8,7 @@ import { Page } from '../../app/Page.tsx'
 import { emptyBody, type Entered, readBody, type Units } from '../../domain/body.ts'
 import { queries } from '../../queries/queries.ts'
 import { Button, ChoiceList, Loaded, problemText, Status, TextField } from '../../ui/index.ts'
+import { DaysChoice, MinutesChoice } from '../plan/TimeChoice.tsx'
 import { ChangedYourMind } from '../settings/ChangedYourMind.tsx'
 import { useFocusOnError } from './useFocusOnError.ts'
 import './onboarding.css'
@@ -18,8 +19,6 @@ const sexes: { value: Sex; label: string }[] = [
   { value: 'intersex', label: 'Intersex' },
   { value: 'prefer_not_to_say', label: 'I’d rather not say' },
 ]
-const days = [1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, label: value }))
-const minutes = [15, 30, 45, 60, 75, 90, 105, 120].map((value) => ({ value, label: value }))
 
 type BodyProps = { entered: Entered; onChange: (entered: Entered) => void; known: boolean; problem: 'height' | 'weight' | null }
 
@@ -112,23 +111,8 @@ function AboutYouForm({ me: { profile, asks } }: { me: Me }) {
 
   return (
     <form ref={form} className="form-stack" onSubmit={submit} noValidate>
-      <ChoiceList
-        legend="How many days a week suit you?"
-        hint="You can change this at any time."
-        layout="row"
-        options={days}
-        value={daysPerWeek}
-        onChange={setDaysPerWeek}
-        error={missing(daysPerWeek)}
-      />
-      <ChoiceList
-        legend="How many minutes on one of those days?"
-        layout="row"
-        options={minutes}
-        value={minutesPerDay}
-        onChange={setMinutesPerDay}
-        error={missing(minutesPerDay)}
-      />
+      <DaysChoice hint="You can change this at any time." value={daysPerWeek} onChange={setDaysPerWeek} error={missing(daysPerWeek)} />
+      <MinutesChoice value={minutesPerDay} onChange={setMinutesPerDay} error={missing(minutesPerDay)} />
       {asks.willingToFollowPlan ? (
         <ChoiceList
           legend="Would you like to follow a set programme for eight weeks?"

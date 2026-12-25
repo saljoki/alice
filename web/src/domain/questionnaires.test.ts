@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import type { AssessmentsDue, Questionnaire } from '../api/types.ts'
 import { hasCode } from '../api/client.ts'
-import { aboutHowLong, afterCompleting, firstUnanswered, offersHelpWhenUnsent, questionsBefore, saysYes, within } from './questionnaires.ts'
+import { aboutHowLong, afterCompleting, answeredElsewhere, firstUnanswered, offersHelpWhenUnsent, saysYes, within } from './questionnaires.ts'
 
 const questionnaire = (id: string, scale: Questionnaire['scale']): Questionnaire => ({
   id,
@@ -36,9 +36,20 @@ it('resumes at the first question without an answer, and 0 counts as an answer',
 })
 
 it('counts questions over all questionnaires of the day', () => {
-  expect(questionsBefore(due, 'a')).toBe(0)
-  expect(questionsBefore(due, 'c')).toBe(13)
-  expect(afterCompleting(due, 'b', 'c')).toMatchObject({ next: 'c', itemsAnswered: 13, itemsTotal: 14 })
+  expect(answeredElsewhere(due, 'b')).toBe(3)
+  const next = afterCompleting(due, 'b', 'c')
+  expect(next).toMatchObject({ next: 'c', itemsAnswered: 13, itemsTotal: 14 })
+  expect(answeredElsewhere(next, 'c')).toBe(13)
+})
+
+it('counts the same as the overview when an earlier part is asked again (D-42)', () => {
+  const again: AssessmentsDue = {
+    ...due,
+    questionnaires: due.questionnaires.map((one) => (one.id === 'a' ? { ...one, answered: 0, status: 'not_started' } : { ...one, answered: one.itemCount, status: 'done' })),
+    itemsAnswered: 11,
+    next: 'a',
+  }
+  expect(answeredElsewhere(again, 'a')).toBe(again.itemsAnswered)
 })
 
 it.each([

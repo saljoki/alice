@@ -50,6 +50,15 @@ it('leads from the first visit to a week of activities', () => {
   expect(state.history).toHaveLength(1)
 })
 
+it('counts what was done, whatever the slot has by now', () => {
+  const state = stateFor('home')
+  const slot = read<ActiveWeek>(state, '/plan/week').slots[1]
+  call(state, 'POST', `/plan/slots/${slot?.id}/swap`, { activityId: 'CAL-05' })
+  const completion = { completionId: 'c1', durationSeconds: 600, stoppedEarly: false, activityId: 'CAL-02' }
+  const week = call(state, 'POST', `/plan/slots/${slot?.id}/complete`, completion).body as ActiveWeek
+  expect(week.slots[1]).toMatchObject({ status: 'done', activity: { id: 'CAL-02' } })
+})
+
 it('locks everything else once health consent is withdrawn', () => {
   const state = stateFor('home')
   call(state, 'POST', '/consents', { type: 'health_data', given: false, wordingVersion: '1' })

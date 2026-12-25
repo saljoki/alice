@@ -1,0 +1,10 @@
+@layer features {
+  .focus-areas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+  .focus-areas .pillar {
+    font-size: inherit;
+  }
+}

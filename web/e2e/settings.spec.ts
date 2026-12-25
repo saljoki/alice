@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Route, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { expectFitsNarrowPhone, expectGoodDialog, expectGoodScreen, open } from './support.ts'
 
@@ -257,6 +257,27 @@ test.describe('account', () => {
     await expect(page.getByText('moved@example.com')).toBeVisible()
   })
 
+  test('says that the second code is on its way, and forgets a failure that is over', async ({ page }) => {
+    await open(page, 'stale-sign-in', '/settings/account')
+    await page.getByRole('button', { name: 'Change my email address' }).click()
+    await page.getByLabel('Your new email address').fill('moved@example.com')
+    await page.getByRole('button', { name: 'Send me a code' }).click()
+    await expect(page.getByRole('heading', { name: 'First, let’s check it’s you' })).toBeVisible()
+    await page.getByRole('button', { name: 'Send me a code' }).click()
+    const held: Route[] = []
+    await page.route('**/api/identity/email-change', (route) => void held.push(route))
+    await enterCode(page)
+    await expect(page.getByRole('status')).toHaveText('Sending a code to moved@example.com')
+    await expect(page.getByLabel('Code')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Email address' })).toBeFocused()
+    await held[0]!.abort()
+    await expect(page.getByRole('alert')).toContainText('You seem to be offline')
+    await page.getByRole('button', { name: 'Keep the address I have' }).click()
+    await page.getByRole('button', { name: 'Change my email address' }).click()
+    await expect(page.getByLabel('Your new email address')).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
   test('deletes the account after a question and a fresh sign-in, and shows the date', async ({ page }) => {
     await open(page, 'stale-sign-in', '/settings/account')
     await page.getByRole('button', { name: 'Delete my account' }).click()
@@ -297,6 +318,16 @@ test.describe('account', () => {
     await expect(page).toHaveURL('/welcome')
     await page.goto('/settings')
     await expect(page).toHaveURL('/welcome')
+  })
+
+  test('says so when only this device was signed out', async ({ page }) => {
+    await open(page, 'home', '/settings/account')
+    await page.route('**/api/auth/sign-out-everywhere', (route) => route.fulfill({ status: 401 }))
+    await page.getByRole('button', { name: 'Sign out on all devices' }).click()
+    await expect(page).toHaveURL('/sign-in')
+    await expect(page.getByRole('alert')).toContainText('your other devices may still be signed in')
+    await expectGoodScreen(page)
+    await expectFitsNarrowPhone(page)
   })
 
   test('signs out on all devices', async ({ page }) => {

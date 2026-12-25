@@ -76,6 +76,18 @@ test('every stage is accessible and fits', async ({ page }) => {
   await good()
 })
 
+test('the suggestion for someone goes when their session ends elsewhere', async ({ page }) => {
+  await open(page, 'home')
+  await sos(page).click()
+  await expect(page.getByRole('heading', { name: 'Box breathing' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.context().clearCookies({ name: 'MOCK' })
+  await page.getByRole('link', { name: 'History' }).click()
+  await expect(page).toHaveURL('/welcome')
+  await sos(page).click()
+  await expect(page.getByRole('heading', { name: 'Cyclic sighing' })).toBeVisible()
+})
+
 test('SOS works signed out and records nothing', async ({ page }) => {
   let calls = 0
   await page.route(/api\/(sos|events)/, (route) => {

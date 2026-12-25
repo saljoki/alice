@@ -5,26 +5,13 @@ import { alice } from '../../api/alice.ts'
 import { ApiProblem, hasCode } from '../../api/client.ts'
 import type { CurrentPlan, Offer, Pillar } from '../../api/types.ts'
 import { Page } from '../../app/Page.tsx'
-import { areasOf, focusChoices, type FocusId, focusIdOf } from '../../domain/focusAreas.ts'
+import { areasOf, type FocusId, focusIdOf } from '../../domain/focusAreas.ts'
 import { queries } from '../../queries/queries.ts'
-import { Button, ChoiceList, LinkButton, Loaded, PillarLabel, problemText, Status } from '../../ui/index.ts'
+import { useText } from '../../queries/useText.ts'
+import { Button, LinkButton, Loaded, Loading, problemText, Status } from '../../ui/index.ts'
 import { ChangedYourMind } from '../settings/ChangedYourMind.tsx'
+import { FocusAreas, FocusChoice } from './FocusChoice.tsx'
 import './offer.css'
-
-const areaHints: Record<FocusId, string> = {
-  move: 'More movement in your week, such as walks.',
-  connect: 'Feeling closer to other people.',
-  'move+connect': 'A bit of each.',
-  calm: 'Room to breathe and unwind.',
-}
-
-const Areas = ({ areas }: { areas: readonly Pillar[] }) => (
-  <span className="areas">
-    {areas.map((area) => (
-      <PillarLabel key={area} pillar={area} />
-    ))}
-  </span>
-)
 
 const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
   <div className="offer-fact">
@@ -46,13 +33,7 @@ function FocusChooser({ start, onKeep, onCancel }: { start: readonly Pillar[]; o
   }, [])
   return (
     <div ref={container} className="form-stack">
-      <ChoiceList
-        legend="What would you like to focus on?"
-        hint="Every plan has some calm in it, whatever you choose."
-        options={focusChoices.map(({ id, areas }) => ({ value: id, label: <Areas areas={areas} />, hint: areaHints[id] }))}
-        value={chosen}
-        onChange={setChosen}
-      />
+      <FocusChoice value={chosen} onChange={setChosen} />
       <div className="row">
         <Button onClick={() => (chosen ? onKeep(areasOf(chosen)) : onCancel())}>Use this focus</Button>
         <Button variant="quiet" onClick={onCancel}>
@@ -86,8 +67,8 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
   const calm = offer.plan === 'calm'
   // Someone who feels better halfway through the programme shouldn't be told to leave it, so staying comes first.
   const leavesCalm = again && current.plan === 'calm' && !calm
-  const programme = useQuery({ ...queries.programmes(), enabled: leavesCalm }).data?.calm
-  const halfway = leavesCalm && programme?.status !== 'finished'
+  const programmes = useQuery({ ...queries.programmes(), enabled: leavesCalm })
+  const halfway = leavesCalm && programmes.data?.calm?.status !== 'finished'
 
   const decide = useMutation({
     mutationFn: (decision: Decision) =>
@@ -109,6 +90,8 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
     },
   })
 
+  // Otherwise one button would take the place of its opposite as soon as the answer is there.
+  if (leavesCalm && programmes.isPending) return <Loading />
   if (choosing) {
     return (
       <FocusChooser
@@ -142,7 +125,7 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
         <dl className="offer-facts">
           {calm ? null : (
             <Fact name="Focus">
-              <Areas areas={areas} />
+              <FocusAreas areas={areas} />
             </Fact>
           )}
           <Fact name="Time">{time(offer.sessionsPerWeek, offer.minutesPerDay)}</Fact>
@@ -151,7 +134,7 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
           ) : null}
           {again ? (
             <Fact name="Until now">
-              {current.plan === 'calm' ? 'The Calm Programme' : <Areas areas={current.focusAreas} />}
+              {current.plan === 'calm' ? 'The Calm Programme' : <FocusAreas areas={current.focusAreas} />}
             </Fact>
           ) : null}
         </dl>
@@ -183,7 +166,7 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
         <div className="offer-actions">
           {halfway ? (
             <Button busy={busy} onClick={() => decide.mutate({ decline: true })}>
-              Finish the programme first
+              {programmes.data ? 'Finish the programme first' : 'Keep my plan as it is'}
             </Button>
           ) : null}
           <Button variant={halfway ? 'secondary' : 'primary'} busy={busy} onClick={() => decide.mutate({ decline: false })}>
@@ -202,7 +185,7 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
         </div>
         <p className="small soft">
           {again
-            ? `${halfway ? 'If you change now, your place in the programme is kept. ' : ''}Whatever you choose, you can change it at any time in Settings.`
+            ? `${halfway && programmes.data ? 'If you change now, your place in the programme is kept. ' : ''}Whatever you choose, you can change it at any time in Settings.`
             : 'With “Not now” you still have the daily check-in, SOS and help. You can choose a plan later.'}
         </p>
       </div>
@@ -212,12 +195,12 @@ function OfferDetails({ offer, current }: { offer: Offer; current: CurrentPlan |
 
 export function OfferPage() {
   const allocation = useQuery(queries.allocation())
-  const copy = useQuery(queries.copy())
+  const text = useText()
   const { offer, current } = allocation.data ?? { offer: null, current: null }
   const again = offer !== null && changesPlan(offer, current)
   const intro = again
     ? 'Your latest answers suggest a change. It’s only an offer: nothing changes unless you want it to.'
-    : (copy.data?.['offer.intro'] ?? 'We put this together from your answers.')
+    : text('offer.intro')
   return (
     <Page title={again ? 'A change to your plan?' : 'Here’s what may suit you'}>
       <Loaded query={allocation}>

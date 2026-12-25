@@ -2,14 +2,14 @@ import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { alice } from '../../api/alice.ts'
-import type { HelpAction, HelpResource, Session } from '../../api/types.ts'
+import type { HelpAction, HelpResource } from '../../api/types.ts'
 import { type OverlayState, useScreenBelow } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { helpHref } from '../../domain/content.ts'
 import { helpContent } from '../../domain/help.ts'
 import { logHelpOpened } from '../../domain/helpLog.ts'
 import { entryScreenOf } from '../../domain/standing.ts'
-import { queries } from '../../queries/queries.ts'
+import { ownerNow } from '../../queries/queries.ts'
 import { LinkIcon, MessageIcon, PhoneIcon } from '../../ui/index.ts'
 import './help.css'
 
@@ -59,7 +59,7 @@ function useHelpLog() {
   useEffect(() => {
     if (logged.current || notice) return
     logged.current = true
-    logHelpOpened(screen, client.getQueryData<Session>(queries.session().queryKey)?.signedIn)
+    logHelpOpened(screen, ownerNow(client))
   }, [client, notice, screen])
 }
 

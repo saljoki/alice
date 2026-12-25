@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useId } from 'react'
+import { type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useId } from 'react'
 import { ProblemIcon } from './icons.tsx'
 
 type FieldProps = { label: ReactNode; hint?: ReactNode; error?: string | null }
@@ -60,23 +60,6 @@ export function TextArea({ label, hint, error, ...input }: FieldProps & Omit<Tex
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
       />
-    </Labelled>
-  )
-}
-
-export function SelectField({ label, hint, error, children, ...input }: FieldProps & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className' | 'id'>) {
-  const id = useId()
-  return (
-    <Labelled id={id} label={label} hint={hint} error={error}>
-      <select
-        {...input}
-        id={id}
-        className="input"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
-      >
-        {children}
-      </select>
     </Labelled>
   )
 }

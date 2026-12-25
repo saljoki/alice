@@ -1,4 +1,4 @@
-import type { ConsentType, HelpAction, HelpContent, HelpResource } from '../api/types.ts'
+import type { ConsentType, HelpAction, HelpContent, HelpResource, RhythmStep, Sos } from '../api/types.ts'
 
 /** The wording of one consent, from config/consents.yaml. */
 export type ConsentText = { type: ConsentType; version: string; required: boolean; title: string; text: string }
@@ -60,6 +60,38 @@ export function parseConsentTexts(yaml: unknown): ConsentText[] {
       text: text(raw, 'text', where),
     }
   })
+}
+
+/** The answer of GET /api/sos for someone without a profile (D-50). The rhythm comes from the full-length activity. */
+export function parseSos(sos: unknown, flexiblePlan: unknown, plan: unknown): Sos {
+  const activities = list(flexiblePlan, 'activities', 'flexible-plan.yaml')
+  const exercises = list(sos, 'activities', 'sos.yaml').map((raw) => {
+    const id = text(raw, 'id', 'sos.yaml')
+    const where = `sos.yaml, ${id}`
+    const lender = activities.find((one) => one.id === raw.rhythmFrom)
+    const minutes = list(raw, 'versions', where)[0]?.minutes
+    if (typeof minutes !== 'number') throw new Error(`${where}: "minutes" is missing`)
+    return {
+      id,
+      name: text(raw, 'name', where),
+      description: text(raw, 'description', where),
+      rhythm: list(lender, 'rhythm', `${where}, rhythm of ${String(raw.rhythmFrom)}`) as RhythmStep[],
+      minutes,
+    }
+  })
+  const suggested = text(((plan as Raw).sos ?? {}) as Raw, 'cyclic_sighing', 'plan.yaml, sos')
+  if (!exercises.some((one) => one.id === suggested)) throw new Error(`plan.yaml: ${suggested} isn't in sos.yaml`)
+  return { suggested, exercises }
+}
+
+/** The neutral wording of the texts that vary by tone, by ID. */
+export function parseNeutralTexts(yaml: unknown): Record<string, string> {
+  return Object.fromEntries(
+    list(yaml, 'texts', 'texts.yaml').map((raw) => {
+      const id = text(raw, 'id', 'texts.yaml')
+      return [id, text(raw, 'neutral', `texts.yaml, ${id}`)]
+    }),
+  )
 }
 
 /** What a tap on a help resource does. */

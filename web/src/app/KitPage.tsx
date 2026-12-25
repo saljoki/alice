@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Pillar, Slot } from '../api/types.ts'
-import { Button, Card, Checkbox, ChoiceList, Dialog, Failed, Landscape, PillarLabel, Progress, SelectField, Slider, Status, TextArea, TextField, WeekScene } from '../ui/index.ts'
+import { Button, Card, Checkbox, ChoiceList, Dialog, Failed, Landscape, PillarLabel, Progress, Slider, Status, TextArea, TextField, WeekScene } from '../ui/index.ts'
 import { useShowHelp } from './controls.tsx'
 import { Page } from './Page.tsx'
 
@@ -16,7 +16,6 @@ const slot = (position: number, pillar: Pillar, status: Slot['status']): Slot =>
 export default function KitPage() {
   const [choice, setChoice] = useState<string | null>('b')
   const [number, setNumber] = useState<number | null>(null)
-  const [areas, setAreas] = useState<string[]>(['move'])
   const [agreed, setAgreed] = useState(false)
   const [stress, setStress] = useState<number | null>(null)
   const [mood, setMood] = useState<number | null>(7)
@@ -39,10 +38,6 @@ export default function KitPage() {
         <TextField label="Email" type="email" hint="We send a code to this address." autoComplete="email" />
         <TextField label="Code" width="code" inputMode="numeric" defaultValue="12345" error="Enter all 6 numbers of the code." />
         <TextField label="Year of birth" width="short" inputMode="numeric" />
-        <SelectField label="Time on a day" defaultValue="30">
-          <option value="15">15 minutes</option>
-          <option value="30">30 minutes</option>
-        </SelectField>
         <TextArea label="Your notes" hint="These stay on this device." />
         <Checkbox label="Use of my health information" hint="I can change my mind at any time in settings." checked={agreed} onChange={setAgreed} />
       </section>
@@ -64,13 +59,6 @@ export default function KitPage() {
           options={[1, 2, 3, 4, 5, 6, 7].map((value) => ({ value, label: value }))}
           value={number}
           onChange={setNumber}
-        />
-        <ChoiceList
-          multiple
-          legend="What would you like to focus on?"
-          options={(['move', 'connect', 'calm'] as const).map((value) => ({ value, label: <PillarLabel pillar={value} /> }))}
-          value={areas}
-          onChange={setAreas}
         />
       </section>
       <section className="stack">

@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { type ReactNode, useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
 import { type Location, Outlet, Route, Routes, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { HelpPage } from '../features/help/HelpPage.tsx'
 import { HistoryPage } from '../features/history/HistoryPage.tsx'
@@ -16,10 +16,10 @@ import { publicRoutes } from '../features/public/publicRoutes.tsx'
 import { SosPage } from '../features/sos/SosPage.tsx'
 import { sendWaitingHelpLog } from '../domain/helpLog.ts'
 import { sendWaitingSosLog } from '../domain/sosLog.ts'
-import { isOpenToAll, redirectFor } from '../domain/standing.ts'
-import { queries, useStanding } from '../queries/queries.ts'
+import { entryScreenOf, isOpenToAll, redirectFor } from '../domain/standing.ts'
+import { saveWaitingActivities, useOwner, useStanding } from '../queries/queries.ts'
 import { Failed, Loading } from '../ui/Loaded.tsx'
-import { CoveredContext, HelpControl, type OverlayState, Redirect, SosControl } from './controls.tsx'
+import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl } from './controls.tsx'
 import { FocusFrame, MainFrame, OverlayFrame } from './frames.tsx'
 import { kitRoute } from './kitRoute.tsx'
 import {
@@ -42,7 +42,14 @@ function Gate() {
   const state = useStanding()
   if (state.status === 'ready') {
     const redirect = redirectFor(state.standing, pathname)
-    return redirect === null ? <Outlet /> : <Redirect to={redirect} />
+    // The session can end while someone writes. The journal has to be there still, to ask before the words are gone.
+    const stays = redirect === null || entryScreenOf(pathname) === 'session'
+    return (
+      <>
+        {stays ? <Outlet /> : null}
+        {redirect === null ? null : <Redirect to={redirect} />}
+      </>
+    )
   }
   return (
     <FocusFrame>
@@ -104,16 +111,22 @@ function Overlay({ path, state }: { path: string; state: OverlayState | null }) 
 /** Help and SOS don't go through the gate: they work signed out, locked and with no network. */
 export function App() {
   const location = useLocation()
+  const current = useRef(location)
+  useLayoutEffect(() => {
+    current.current = location
+  }, [location])
   const state = location.state as OverlayState | null
   const overlay = isOpenToAll(location.pathname)
   const below = overlay ? state?.background : location
-  const signedIn = useQuery(queries.session()).data?.signedIn
+  const client = useQueryClient()
+  const owner = useOwner()
   useEffect(() => {
-    void sendWaitingHelpLog(signedIn)
-    void sendWaitingSosLog(signedIn)
-  }, [signedIn])
+    void sendWaitingHelpLog(owner)
+    void sendWaitingSosLog(owner)
+    void saveWaitingActivities(client)
+  }, [client, owner])
   return (
-    <>
+    <CurrentLocation value={current}>
       {below ? (
         <CoveredContext value={overlay}>
           <Routes location={below as Location}>
@@ -125,6 +138,6 @@ export function App() {
       ) : null}
       {overlay ? <Overlay path={location.pathname} state={state} /> : null}
       <ScrollRestoration />
-    </>
+    </CurrentLocation>
   )
 }

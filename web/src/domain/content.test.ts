@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { consentTexts } from './consentTexts.ts'
-import { helpHref, parseConsentTexts, parseHelpContent } from './content.ts'
+import { helpHref, parseConsentTexts, parseHelpContent, parseNeutralTexts, parseSos } from './content.ts'
 import { helpContent } from './help.ts'
+import { sosFallback } from './sosFallback.ts'
 
 const resource = { id: 'a', name: 'A', description: 'About A', hours: 'Always', action: { type: 'call', value: '123', label: 'Call 123' } }
 
@@ -32,4 +33,29 @@ describe('consent texts', () => {
   it('refuses a consent without a version', () => {
     expect(() => parseConsentTexts({ consents: [{ type: 'service', required: true, title: 'T', text: 'T' }] })).toThrow('version')
   })
+})
+
+describe('SOS exercises', () => {
+  const exercise = { id: 'SOS-02', name: 'Sighing', description: 'Slowly', rhythmFrom: 'CAL-05', versions: [{ minutes: 3 }] }
+  const lender = { activities: [{ id: 'CAL-05', rhythm: [{ label: 'Breathe in', seconds: 3 }] }] }
+  const plan = { sos: { cyclic_sighing: 'SOS-02' } }
+
+  it('has every exercise with its rhythm, and suggests cyclic sighing (D-50)', () => {
+    expect(sosFallback.exercises.map((one) => one.name)).toEqual(['Box breathing', 'Cyclic sighing', 'Resonance breathing'])
+    expect(sosFallback.exercises.every((one) => one.rhythm.length > 0 && one.minutes === 3)).toBe(true)
+    expect(sosFallback.suggested).toBe('SOS-02')
+  })
+  it('takes the rhythm from the activity it is a short version of', () => {
+    expect(parseSos({ activities: [exercise] }, lender, plan).exercises[0]?.rhythm).toEqual([{ label: 'Breathe in', seconds: 3 }])
+  })
+  it.each([
+    ['an exercise without a rhythm', { ...exercise, rhythmFrom: 'CAL-99' }, plan],
+    ['an exercise without a length', { ...exercise, versions: [{}] }, plan],
+    ['a suggestion that does not exist', exercise, { sos: { cyclic_sighing: 'SOS-09' } }],
+  ])('fails the build for %s', (_, one, suggestion) => expect(() => parseSos({ activities: [one] }, lender, suggestion)).toThrow())
+})
+
+it('fails the build for a text without a neutral wording', () => {
+  expect(parseNeutralTexts({ texts: [{ id: 'home.greeting', neutral: 'Hello.' }] })).toEqual({ 'home.greeting': 'Hello.' })
+  expect(() => parseNeutralTexts({ texts: [{ id: 'home.greeting' }] })).toThrow('neutral')
 })

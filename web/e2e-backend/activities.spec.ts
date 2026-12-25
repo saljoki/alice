@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { backendTime, call, newUser, read, type Slot, slotsOf, watchForErrors } from './support.ts'
+import { backendTime, call, newUser, read, signIn, type Slot, slotsOf, travel, watchForErrors } from './support.ts'
 
 type Past = { id: string; activityName: string; completedOn: string; minutes: number; rating: number | null }
 const historyOf = async (page: Page) => (await read<{ items: Past[] }>(page, '/api/history')).items
@@ -178,6 +178,51 @@ test('a finished activity is not lost when saving it fails', async ({ page }) =>
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: '1 of 3 this week' })).toBeVisible()
   expect(await historyOf(page)).toHaveLength(1)
+})
+
+test('an activity finished offline counts on its own day, even if the page was closed', async ({ page, context }) => {
+  const email = await newUser(page)
+  const { today } = await read<{ today: string }>(page, '/api/me')
+  const slot = await ofKind(page, 'breathing')
+  await open(page, slot)
+  await page.getByRole('button', { name: 'Start' }).click()
+  await page.route('**/complete', (route) => route.abort())
+  await minutesPass(page, slot.activity.minutes + 1)
+  await expect(page.getByText('This isn’t saved yet.')).toBeVisible()
+  await page.close()
+
+  // Two days later, and the session has ended meanwhile.
+  const later = await context.newPage()
+  await travel(later, { days: 2 })
+  expect(await historyOf(later)).toEqual([])
+  await call(later, 'POST', '/api/auth/sign-out')
+  await later.goto('/')
+  await expect(later).toHaveURL('/welcome')
+  await signIn(later, email)
+  await expect(later.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await expect.poll(async () => (await historyOf(later)).map((one) => [one.activityName, one.completedOn])).toEqual([[slot.activity.name, today]])
+  await later.reload()
+  await expect(later.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await expect(later.getByText('1 activity since you started')).toBeVisible()
+  expect(await historyOf(later)).toHaveLength(1)
+  expect(await later.evaluate(() => localStorage.getItem('alice.finished-activities'))).toBeNull()
+})
+
+test('an activity counts as what it was, even if another window swaps it meanwhile', async ({ page }) => {
+  const errors = watchForErrors(page)
+  await newUser(page)
+  const slot = await ofKind(page, 'breathing')
+  await open(page, slot)
+  await page.getByRole('button', { name: 'Start' }).click()
+  const { alternatives } = await read<{ alternatives: Slot['activity'][] }>(page, `/api/plan/slots/${slot.id}/alternatives`)
+  expect((await call(page, 'POST', `/api/plan/slots/${slot.id}/swap`, { activityId: alternatives[0]?.id })).ok()).toBe(true)
+  await minutesPass(page, slot.activity.minutes + 1)
+  await expect(page.getByRole('heading', { name: '1 of 3 this week' })).toBeVisible()
+  await page.getByRole('radio', { name: '4', exact: true }).check({ force: true })
+  await expect(page.getByText('Thanks, that’s saved.')).toBeVisible()
+  expect((await historyOf(page)).map((one) => [one.activityName, one.rating])).toEqual([[slot.activity.name, 4]])
+  expect((await slotsOf(page)).find((one) => one.id === slot.id)).toMatchObject({ status: 'done', activity: { id: slot.activity.id } })
+  expect(errors).toEqual([])
 })
 
 test('another focus, no plan at all, and back again', async ({ page }) => {

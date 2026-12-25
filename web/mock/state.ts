@@ -79,6 +79,7 @@ const profile: Me['profile'] = {
 }
 
 export const newMe = (): Me => ({
+  accountId: crypto.randomUUID(),
   access: 'active',
   lockedBecause: null,
   deletionOn: null,

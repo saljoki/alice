@@ -13,13 +13,22 @@ export const weekOf = (programme: ProgrammeProgress): Week | undefined =>
 export const nextSession = (programme: ProgrammeProgress): ProgrammeSession | undefined =>
   [...(weekOf(programme)?.sessions ?? []), ...programme.weeks.flatMap((week) => week.sessions)].find((session) => session.state === 'open')
 
-export const sessionsDone = (week: Week): number => week.sessions.filter((session) => session.state === 'done').length
+/** Counts against the number the user chose. Extra sessions are welcome, so doing more raises the count with it. */
+function sessionCount(week: Week, { sessionsPerWeek }: ProgrammeProgress): { done: number; planned: number } {
+  const done = week.sessions.filter((session) => session.state === 'done').length
+  return { done, planned: Math.min(week.sessions.length, Math.max(sessionsPerWeek, done)) }
+}
+
+export function sessionsText(week: Week, programme: ProgrammeProgress): string {
+  const { done, planned } = sessionCount(week, programme)
+  return `${done} of ${planned} sessions done`
+}
 
 /** Says when something opens, and never that someone is late: weeks wait for the user. */
 export function weekStateText(week: Week, programme: ProgrammeProgress, today: string): string {
-  const done = sessionsDone(week)
-  const count = `${done} of ${week.sessions.length} sessions done`
-  if (week.state === 'done') return done === week.sessions.length ? 'Done' : `Done, ${count}`
+  const { done, planned } = sessionCount(week, programme)
+  const count = sessionsText(week, programme)
+  if (week.state === 'done') return done === planned ? 'Done' : `Done, ${count}`
   if (week.state === 'open') return count
   if (done > 0) return count
   if (week.opensOn !== null && week.opensOn > today) return `Opens on ${longDay(week.opensOn)}`

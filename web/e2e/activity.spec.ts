@@ -25,6 +25,9 @@ async function openActivity(page: Page, activityId: string): Promise<string> {
 const completion = (page: Page) => page.waitForRequest((request) => request.url().endsWith('/complete'))
 const sent = (request: Request) => request.postDataJSON() as Record<string, unknown>
 
+// A route that is still answering when a test ends would fail that test.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }))
+
 test('swap: pick another activity, or keep things as they are', async ({ page }) => {
   await open(page, 'home', '/plan')
   await page.getByRole('link', { name: 'Swap Breathing meditation' }).click()
@@ -113,9 +116,39 @@ test('a result that can’t be saved is kept, and sent again with the same ID', 
   await expect(page.getByRole('alert')).toContainText('isn’t saved yet')
   await page.unroute('**/complete')
   const second = completion(page)
-  await page.getByRole('button', { name: 'Try again' }).click()
+  await page.getByRole('button', { name: 'Try again' }).press('Enter')
   expect(sent(await second)).toEqual(sent(await first))
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await expect(page.getByRole('heading', { name: '2 of 3 this week' })).toBeVisible()
+})
+
+test('a result that can’t be saved also counts for someone who leaves', async ({ page }) => {
+  await openActivity(page, 'CAL-12')
+  await page.getByRole('button', { name: 'Start reading' }).click()
+  await page.route('**/complete', (route) => route.abort(), { times: 1 })
+  await page.getByRole('button', { name: 'I’ve read this' }).click()
+  await expect(page.getByRole('alert')).toContainText('saves it on your next visit')
+  await expectGoodScreen(page)
+  const again = completion(page)
+  await page.getByRole('link', { name: 'Alice' }).first().click()
+  expect(sent(await again)).toMatchObject({ activityId: 'CAL-12', finishedAt: expect.any(String) })
+  await expect(page.getByRole('region', { name: '2 of 3 this week' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('alice.finished-activities'))).toBeNull()
+})
+
+test('only an activity that counts for this week is called one more for it', async ({ page }) => {
+  const slotId = await openActivity(page, 'CAL-12')
+  const read = async () => {
+    await page.getByRole('button', { name: 'Start reading' }).click()
+    await page.getByRole('button', { name: 'I’ve read this' }).click()
+  }
+  await read()
+  await expect(page.getByRole('heading', { name: '2 of 3 this week' })).toBeVisible()
+  await expect(page.getByText('That’s one more for this week.')).toBeVisible()
+  await page.goto(`/plan/${slotId}/session`)
+  await read()
+  await expect(page.getByRole('heading', { name: '2 of 3 this week' })).toBeVisible()
+  await expect(page.getByText('Nicely done.', { exact: true })).toBeVisible()
 })
 
 test('breathing: says what to do in words, and ends after a whole round', async ({ page }) => {
@@ -304,6 +337,22 @@ test('journal: copying keeps the words, and leaving with them asks once', async 
   await page.getByRole('button', { name: 'Leave' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page).toHaveURL('/')
+})
+
+test('journal: the session ending elsewhere asks before the words go', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await openActivity(page, 'CAL-09')
+  await page.getByRole('button', { name: 'Start writing' }).click()
+  await page.getByRole('textbox').first().fill('Tea with Sam')
+  await page.context().clearCookies({ name: 'MOCK' })
+  await page.getByRole('button', { name: 'I’ve finished writing' }).click()
+  await expect(page.getByRole('dialog', { name: 'Leave without your words?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Stay here' }).click()
+  await page.getByRole('button', { name: 'Copy' }).click()
+  await expect(page.getByText('Copied.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Tea with Sam')
+  await page.getByRole('link', { name: 'Alice' }).click()
+  await expect(page).toHaveURL('/welcome')
 })
 
 test('journal: closing the tab or reloading asks as well', async ({ page }) => {

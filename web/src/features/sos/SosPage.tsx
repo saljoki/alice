@@ -10,7 +10,7 @@ import { rhythmSeconds } from '../../domain/rhythm.ts'
 import { sosFallback } from '../../domain/sosFallback.ts'
 import { noteSosUse, sendWaitingSosLog } from '../../domain/sosLog.ts'
 import { entryScreenOf } from '../../domain/standing.ts'
-import { queries } from '../../queries/queries.ts'
+import { queries, useOwner } from '../../queries/queries.ts'
 import { Button, ChoiceList, Slider } from '../../ui/index.ts'
 import { Breathing, BreathScene } from '../player/Breathing.tsx'
 import { useStopwatch } from '../player/useStopwatch.ts'
@@ -53,11 +53,13 @@ function Run({ exercise, secondsRef, onEnd }: RunProps) {
 export function SosPage() {
   const session = useQuery(queries.session()).data
   const signedIn = session?.signedIn
+  const owner = useOwner()
   const entryScreen = entryScreenOf(useScreenBelow())
   const navigate = useNavigate()
   const openedOnTop = Boolean((useLocation().state as OverlayState | null)?.background)
   const answer = useQuery({ ...queries.sos(), enabled: signedIn === true })
-  const { suggested, exercises } = answer.data ?? sosFallback
+  // The suggestion says something about whoever was signed in, so it goes with the session.
+  const { suggested, exercises } = (signedIn ? answer.data : null) ?? sosFallback
 
   const [chosen, setChosen] = useState<string | null>(null)
   const [stage, setStage] = useState<'choose' | 'run' | 'after'>('choose')
@@ -76,13 +78,13 @@ export function SosPage() {
   /** Leaving this screen, whichever way, sends what was noted. */
   const running = useRef<SosUse | null>(null)
   const secondsRef = useRef(() => 0)
-  const signedInNow = useRef(signedIn)
+  const ownerNow = useRef(owner)
   useEffect(() => {
-    signedInNow.current = signedIn
-  }, [signedIn])
+    ownerNow.current = owner
+  }, [owner])
   useEffect(() => {
     const note = () => {
-      if (running.current) noteSosUse({ ...running.current, durationSeconds: secondsRef.current() }, signedInNow.current)
+      if (running.current) noteSosUse({ ...running.current, durationSeconds: secondsRef.current() }, ownerNow.current)
     }
     // A closed tab can't send any more. The note waits for the next visit.
     window.addEventListener('pagehide', note)
@@ -90,7 +92,7 @@ export function SosPage() {
       window.removeEventListener('pagehide', note)
       note()
       running.current = null
-      void sendWaitingSosLog(signedInNow.current)
+      void sendWaitingSosLog(ownerNow.current)
     }
   }, [])
 
@@ -112,18 +114,18 @@ export function SosPage() {
     if (!running.current) return
     const done = { ...running.current, durationSeconds: secondsRef.current() }
     running.current = null
-    noteSosUse(done, signedInNow.current)
+    noteSosUse(done, ownerNow.current)
     setUse(done)
     setStage('after')
   }, [])
   const rateAfter = (after: number) => {
     if (!use) return
     const rated = { ...use, after }
-    noteSosUse(rated, signedIn)
+    noteSosUse(rated, owner)
     setUse(rated)
   }
   const again = () => {
-    void sendWaitingSosLog(signedIn)
+    void sendWaitingSosLog(owner)
     setBefore(use?.after ?? null)
     setUse(null)
     setStage('choose')

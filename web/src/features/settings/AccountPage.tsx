@@ -52,24 +52,38 @@ function EmailAddress({ email, onStep }: { email: string; onStep: () => void }) 
             label="Your new email address"
             hint="We’ll send a code there, to check that it reaches you."
             startWith={step.start}
-            send={requestCode}
+            send={(newEmail) => {
+              confirmed.reset()
+              return requestCode(newEmail)
+            }}
             onSent={(newEmail) => setStep({ name: 'code', newEmail })}
           />
           <div>
-            <Button variant="quiet" onClick={() => setStep({ name: 'shown' })}>
+            <Button
+              variant="quiet"
+              onClick={() => {
+                confirmed.reset()
+                setStep({ name: 'shown' })
+              }}
+            >
               Keep the address I have
             </Button>
           </div>
         </>
       )
     case 'confirm':
+      // The code that was entered is used up. A second press would only be refused.
+      if (confirmed.isPending) return <p role="status">Sending a code to {step.newEmail}</p>
       return (
         <>
           <ConfirmItsYou
             button="Change my email address"
             why="Whoever has your email address can open your account, so we check before we change it."
             then={`As soon as you enter it, we send a second code to ${step.newEmail}.`}
-            onConfirmed={() => confirmed.mutate(step.newEmail)}
+            onConfirmed={() => {
+              onStep()
+              confirmed.mutate(step.newEmail)
+            }}
             onCancel={() => setStep({ name: 'shown' })}
           />
           <p className="small soft">

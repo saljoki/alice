@@ -99,6 +99,7 @@ test('the Calm Programme and an add-on, from the offer to the end', async ({ pag
     await finish(page)
     await page.getByRole('link', { name: 'Back to the programme' }).click()
     await menu(page, 'History')
+    await expect(page).toHaveTitle(/^History/)
     await expect(page.getByRole('listitem').filter({ hasText: 'Welcome: what mindfulness is' })).toContainText('Rated 4 of 5')
   })
 
@@ -111,7 +112,7 @@ test('the Calm Programme and an add-on, from the offer to the end', async ({ pag
     await expect(page.getByText('This session isn’t open yet.')).toBeVisible()
     await travel(page, 7)
     await page.goto('/programme')
-    await expect(page.getByText('Week 2 of 8, 0 of 5 sessions done')).toBeVisible()
+    await expect(page.getByText('Week 2 of 8, 0 of 4 sessions done')).toBeVisible()
     await page.getByRole('button', { name: 'Pause' }).first().click()
     await expect(page.getByRole('heading', { name: 'Paused for now' })).toBeVisible()
     await travel(page, 14)

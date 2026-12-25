@@ -28,7 +28,7 @@ Node 22.22 or newer. `npm run e2e` needs Chromium: `npx playwright install chrom
 | `src/ui/` | Components. See all of them at `/kit` in development |
 | `src/features/` | One folder for each feature, one file for each screen, with its own CSS file in `@layer features` |
 | `src/features/player/` | `ActivityPlayer`: plays any activity from "ready" to "finished", wherever it comes from. SOS uses its breathing part |
-| `mock/` | The whole API in memory. For development only: remove it once the tests run against the real backend |
+| `mock/` | The whole API in memory, for development and for states that are hard to reach on the real backend: delays, failures and presets. `e2e-backend/` runs against the real one |
 
 `src/api` and `src/domain` don't import React, so that the mobile app can use them later.
 
@@ -83,4 +83,4 @@ Help and errors are rowan (`--help`), and nothing else is. Everything else is ch
 
 ## Offline
 
-`scripts/generate-content.ts` turns `config/safety.yaml` and `config/consents.yaml` into JSON that is part of the app. The build stops if a text is missing. The service worker (`src/app/sw.js`) keeps the app itself on the device, so help opens with no network. It never stores an answer of the API. SOS works offline too, with the exercises in `src/domain/sosFallback.ts`: the same ones as in `config/catalogue/sos.yaml`.
+`scripts/generate-content.ts` turns the help and consent texts, the SOS exercises and the neutral texts of `config/` into JSON that is part of the app. The build stops if a text is missing. The service worker (`src/app/sw.js`) keeps the app itself on the device, so help opens with no network. It never stores an answer of the API. SOS works offline too.

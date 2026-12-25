@@ -1,5 +1,6 @@
-import { createContext, type ReactNode, use } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { createContext, type ReactNode, type RefObject, use } from 'react'
+import { Link, type Location, Navigate, useLocation, useNavigate } from 'react-router'
+import { isOpenToAll } from '../domain/standing.ts'
 import { HelpIcon } from '../ui/icons.tsx'
 
 type Below = { pathname: string; search: string; hash: string; state: unknown; key: string }
@@ -17,30 +18,36 @@ export const useScreenBelow = (): string => {
   return (location.state as OverlayState | null)?.background?.pathname ?? location.pathname
 }
 
+/** Where the user is at this moment. A screen that they have left only knows where they were. */
+export const CurrentLocation = createContext<RefObject<Location | null>>({ current: null })
+
+/** The screen that help or SOS would lie on. When one of them is open already, it's the one below. */
+const belowOf = (location: Location): Below | undefined =>
+  isOpenToAll(location.pathname) ? (location.state as OverlayState | null)?.background : { ...location }
+
 /**
- * Shows the help screen because the backend answered with a safety notice whose display is `screen`.
+ * Shows the help screen because the backend answered with a safety notice whose display is `screen`. The answer can
+ * come after the user has moved on, so help opens over the screen they are on by then.
  * `over` is the path to continue on, when that isn't the current one.
  */
 export function useShowHelp(): (options?: { over?: string }) => Promise<void> {
   const navigate = useNavigate()
-  const location = useLocation()
+  const current = use(CurrentLocation)
   return async ({ over } = {}) => {
     if (over) await navigate(over, { replace: true })
-    const background: Below = over ? { pathname: over, search: '', hash: '', state: null, key: 'default' } : { ...location }
-    await navigate('/help', { state: { background, notice: true } satisfies OverlayState, preventScrollReset: true })
+    const background = over ? { pathname: over, search: '', hash: '', state: null, key: 'default' } : current.current && belowOf(current.current)
+    await navigate('/help', { state: { ...(background ? { background } : {}), notice: true } satisfies OverlayState, preventScrollReset: true })
   }
 }
 
 export function OverlayLink({ to, className, children }: { to: '/help' | '/sos'; className: string; children: ReactNode }) {
   const location = useLocation()
-  const inOverlay = location.pathname === '/help' || location.pathname === '/sos'
-  const below = (location.state as OverlayState | null)?.background
-  const background = inOverlay ? below : { ...location }
+  const background = belowOf(location)
   return (
     <Link
       to={to}
       state={background ? ({ background } satisfies OverlayState) : null}
-      replace={inOverlay}
+      replace={isOpenToAll(location.pathname)}
       preventScrollReset
       className={className}
     >

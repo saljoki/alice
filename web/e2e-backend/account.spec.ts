@@ -195,6 +195,28 @@ test('signing out leaves nothing on the screen, in this window or another', asyn
   await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
 })
 
+test('signing out everywhere on a device that was signed out before says so, and works after signing in', async ({ page, browser }) => {
+  const email = await newUser(page)
+  const phone = await (await browser.newContext()).newPage()
+  await signIn(phone, email)
+  await expect(phone.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  const everywhere = page.getByRole('button', { name: 'Sign out on all devices' })
+  await page.goto('/settings/account')
+  await expect(everywhere).toBeVisible()
+  await call(page, 'POST', '/api/auth/sign-out') // in another tab
+  await everywhere.click()
+  await expect(page.getByRole('alert')).toContainText('your other devices may still be signed in')
+  expect((await call(phone, 'GET', '/api/me')).status()).toBe(200)
+
+  await signIn(page, email)
+  await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await page.goto('/settings/account')
+  await everywhere.click()
+  await expect(page).toHaveURL('/welcome')
+  expect((await call(phone, 'GET', '/api/me')).status()).toBe(401)
+  await phone.context().close()
+})
+
 test('someone unknown who signs in can join without another code', async ({ page }) => {
   const errors = watchForErrors(page)
   const email = newEmail()

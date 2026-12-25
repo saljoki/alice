@@ -7,7 +7,7 @@ import type { Answers, AssessmentsDue, CompletedQuestionnaire, Questionnaire, Sc
 import { Redirect, useCovered, useShowHelp } from '../../app/controls.tsx'
 import { Page } from '../../app/Page.tsx'
 import { AnswerSaver, type SaveState } from '../../domain/answerSaver.ts'
-import { afterCompleting, firstUnanswered, isLong, offersHelpWhenUnsent, questionsBefore, saysYes, within } from '../../domain/questionnaires.ts'
+import { afterCompleting, answeredElsewhere, firstUnanswered, isLong, offersHelpWhenUnsent, saysYes, within } from '../../domain/questionnaires.ts'
 import { queries } from '../../queries/queries.ts'
 import { BackIcon, Button, Card, ChoiceList, Failed, LinkButton, Loaded, Progress, Slider, Status } from '../../ui/index.ts'
 import './assessment.css'
@@ -17,8 +17,6 @@ const showChoiceFor = 160
 /** The second tap of a double tap lands on the next question. It isn't an answer to that. */
 const doubleTapWithin = 400
 const giveUpAfter = 12_000
-
-const isNotDue = (error: unknown) => error instanceof ApiProblem && error.rawCode === 'not_due'
 
 type Choice = Extract<Scale, { type: 'choice' }>
 type Option = Choice['options'][number]
@@ -284,7 +282,7 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
         setAnswers(latest.current)
         setIndex(Math.max(open, 0))
         setPhase({ name: 'asking' })
-      } else if (isNotDue(error)) {
+      } else if (hasCode(error, 'not_due')) {
         // Finished in another window.
         setPhase({ name: 'done', result: { next: null, safety: null, finished: false } })
       } else {
@@ -329,14 +327,14 @@ function Questions({ questionnaire, due }: { questionnaire: Questionnaire; due: 
     setIndex(index - 1)
   }
   const long = isLong(questionnaire)
-  const first = questionsBefore(due, questionnaire.id)
-  const number = first + index + 1
+  const elsewhere = answeredElsewhere(due, questionnaire.id)
+  const number = elsewhere + index + 1
   return (
     <div className="form-stack">
       <Progress
-        done={index === -1 ? first : number - 1}
+        done={index === -1 ? elsewhere : number - 1}
         total={due.itemsTotal}
-        label={index === -1 ? `${first} of ${due.itemsTotal} questions answered` : `Question ${number} of ${due.itemsTotal}`}
+        label={index === -1 ? `${elsewhere} of ${due.itemsTotal} questions answered` : `Question ${number} of ${due.itemsTotal}`}
       />
       {index === -1 ? (
         <FirstPage questionnaire={questionnaire} onStart={() => setIndex(0)} />
@@ -386,7 +384,7 @@ function Screen({ id }: { id: string }) {
   // The order is fixed. Only the first look counts: afterwards, this screen itself moves on.
   const [following] = useState(() => (due.data ? due.data.next : id))
   if (following !== id) return <Redirect to={following ? `/questionnaires/${following}` : '/questionnaires'} />
-  if (hasCode(questionnaire.error, 'not_found') || isNotDue(questionnaire.error)) {
+  if (hasCode(questionnaire.error, 'not_found', 'not_due')) {
     return <Redirect to="/questionnaires" />
   }
   if (due.isError && !due.data) return <Failed error={due.error} onRetry={() => void due.refetch()} />

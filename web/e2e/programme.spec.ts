@@ -32,6 +32,7 @@ test('changes the pace, pauses and carries on', async ({ page }) => {
   await page.getByRole('group', { name: 'Sessions a week' }).getByRole('radio', { name: '3' }).check()
   await expect(page.getByText('Saved. What you’ve done stays.')).toBeVisible()
   await expect(page.getByRole('radio', { name: '3' })).toBeChecked()
+  await expect(page.getByText('Week 2 of 8, 1 of 3 sessions done')).toBeVisible()
 
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(page.getByRole('heading', { name: 'Paused for now' })).toBeVisible()

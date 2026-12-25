@@ -86,11 +86,6 @@
   .plain-list li::marker {
     color: var(--ink-soft);
   }
-  .focus-areas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-  }
   .confirm {
     padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
     border-radius: var(--radius-panel);

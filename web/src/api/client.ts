@@ -1,45 +1,43 @@
 /** Everything that talks HTTP. Framework-free, so that the mobile app can use it later. */
 
 /** The stable codes a screen can act on. Anything else is shown as a general error. */
-export type ProblemCode =
-  | 'offline'
-  | 'signed_out'
-  | 'consent_required'
-  | 'account_locked'
-  | 'fresh_sign_in_required'
-  | 'not_found'
-  | 'too_many_requests'
-  | 'invalid_code'
-  | 'invalid_signup_token'
-  | 'invalid_date'
-  | 'email_in_use'
-  | 'session_locked'
-  | 'programme_paused'
-  | 'under_18'
-  | 'unanswered'
-  | 'invalid_request'
-  | 'unknown'
+const knownCodes = [
+  'offline',
+  'signed_out',
+  'consent_required',
+  'account_locked',
+  'invalid_csrf_token',
+  'fresh_sign_in_required',
+  'not_found',
+  'not_due',
+  'too_many_requests',
+  'invalid_code',
+  'invalid_signup_token',
+  'invalid_date',
+  'email_in_use',
+  'session_locked',
+  'programme_paused',
+  'under_18',
+  'unanswered',
+  'invalid_request',
+  'unknown',
+] as const
+export type ProblemCode = (typeof knownCodes)[number]
 
-const knownCodes: ReadonlySet<string> = new Set<ProblemCode>([
-  'offline', 'signed_out', 'consent_required', 'account_locked', 'fresh_sign_in_required', 'not_found',
-  'too_many_requests', 'invalid_code', 'invalid_signup_token', 'invalid_date', 'email_in_use', 'session_locked', 'programme_paused', 'under_18', 'unanswered',
-  'invalid_request', 'unknown',
-])
+const isKnown = (code: string): code is ProblemCode => (knownCodes as readonly string[]).includes(code)
 
 export class ApiProblem extends Error {
   readonly status: number
   readonly code: ProblemCode
-  /** The code as sent, for logs and for codes this client doesn't know yet. */
-  readonly rawCode: string
   /** Item IDs, only with `unanswered`. */
   readonly missing: string[]
 
-  constructor(status: number, rawCode: string, missing: string[] = []) {
-    super(`${status} ${rawCode}`)
+  /** @param code as sent. The message keeps it, also when this client doesn't know it yet */
+  constructor(status: number, code: string, missing: string[] = []) {
+    super(`${status} ${code}`)
     this.name = 'ApiProblem'
     this.status = status
-    this.rawCode = rawCode
-    this.code = knownCodes.has(rawCode) ? (rawCode as ProblemCode) : 'unknown'
+    this.code = isKnown(code) ? code : 'unknown'
     this.missing = missing
   }
 

@@ -5,7 +5,7 @@ import { alice } from '../../api/alice.ts'
 import type { ProgrammeProgress, ProgrammeSession, ProgrammeUpdate } from '../../api/types.ts'
 import { focusHeading } from '../../app/focusHeading.ts'
 import { longDay } from '../../domain/dates.ts'
-import { nextSession, type ProgrammeKind, sessionChoices, sessionsDone, weekOf, weekStateText } from '../../domain/programme.ts'
+import { nextSession, type ProgrammeKind, sessionChoices, sessionsText, weekOf, weekStateText } from '../../domain/programme.ts'
 import { queries } from '../../queries/queries.ts'
 import { Button, ChoiceList, Dialog, DoneIcon, LinkButton, problemText, Status } from '../../ui/index.ts'
 import { SteppingStones } from './SteppingStones.tsx'
@@ -68,7 +68,7 @@ function Now({ programme, kind, today }: Props) {
       <div>
         <h2>{week.theme}</h2>
         <p className="soft">
-          Week {week.number} of {programme.weeks.length}, {sessionsDone(week)} of {week.sessions.length} sessions done
+          Week {week.number} of {programme.weeks.length}, {sessionsText(week, programme)}
         </p>
       </div>
       {next ? (
@@ -254,7 +254,7 @@ export function Programme(props: Props & { heading?: string | undefined }) {
   const finished = programme.status === 'finished'
   return (
     <div className="programme">
-      {heading ? <h2 className="programme-heading">{heading}</h2> : null}
+      {heading ? <h2>{heading}</h2> : null}
       <section className="programme-now" aria-label="Where you are">
         <div className="programme-picture">
           <SteppingStones weeks={programme.weeks} currentWeek={programme.currentWeek} />

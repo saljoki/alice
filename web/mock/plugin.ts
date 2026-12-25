@@ -6,8 +6,8 @@ import { answer, setHelpContent } from './api.ts'
 import { type Preset, presets, type State, stateFor } from './state.ts'
 
 /**
- * The whole API contract in memory, so that screens can be built and tested without the backend.
- * It is for development only and goes away once the web app runs against the real backend in CI.
+ * The whole API contract in memory, so that screens can be built without the backend and tested in states that are hard
+ * to reach on it: delays, failures and presets. The journeys in e2e-backend run against the real one.
  * Every browser (and every Playwright test) has its own state, kept under the cookie MOCK.
  */
 const states = new Map<string, State>()

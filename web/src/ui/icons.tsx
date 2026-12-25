@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import type { Pillar } from '../api/types.ts'
 
-type IconProps = { size?: number; label?: string }
+type IconProps = { size?: number }
 
-const Icon = ({ size = 24, label, children }: IconProps & { children: ReactNode }) => (
+const Icon = ({ size = 24, children }: IconProps & { children: ReactNode }) => (
   <svg
     width={size}
     height={size}
@@ -13,7 +13,7 @@ const Icon = ({ size = 24, label, children }: IconProps & { children: ReactNode 
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+    aria-hidden
   >
     {children}
   </svg>
@@ -118,7 +118,7 @@ const pillarShapes: Record<Pillar, ReactNode> = {
   ),
 }
 
-export const PillarIcon = ({ pillar, size = 32, label }: IconProps & { pillar: Pillar }) => (
+export const PillarIcon = ({ pillar, size = 32, label }: IconProps & { pillar: Pillar; label?: string }) => (
   <svg
     width={size}
     height={size}
