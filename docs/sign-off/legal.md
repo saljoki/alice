@@ -64,6 +64,7 @@ Please look at these points:
 | What | Kept for | Then |
 |--------------------------------------------------|------------------------|--------------------------|
 | Your account and what you told us about yourself | as long as the account | Deleted |
+| What you told us about yourself before you changed it. Answers that stayed the same are empty | 12 months | Deleted |
 | Your daily stress and mood, to show your trend, adjust suggestions and notice when to offer help | 12 months | Replaced by weekly averages |
 | Weekly averages of check-ins older than 12 months | as long as the account | Deleted |
 | When and why Alice showed you where to find support | as long as the account | Deleted |
@@ -265,6 +266,14 @@ Subject: **Your Alice account will be deleted**
 > You asked us to delete your Alice account. It is locked now, and your data will be deleted within 30 days. We only keep a record of what you agreed to, because the law asks us to be able to show it.
 >
 > If you didn’t ask for this, reply to this email straight away.
+
+Subject: **You withdrew your consent**
+
+> Hello,
+>
+> You withdrew a consent that Alice needs, so your account is locked and we have stopped using your data. In 30 days, your account and everything in it will be deleted. We only keep a record of what you agreed to, because the law asks us to be able to show it.
+>
+> If you change your mind, or this wasn’t you, sign in before then and agree again. Everything will be where you left it. If this wasn’t you, also choose “Sign out on all devices” in your account settings.
 
 Please look at these points:
 

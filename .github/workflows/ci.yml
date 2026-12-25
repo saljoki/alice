@@ -108,16 +108,26 @@ jobs:
         working-directory: backend
         run: |
           keytool -genkeypair -alias localhost -keyalg EC -dname CN=localhost -storetype PKCS12 -keystore "$RUNNER_TEMP/localhost.p12" -storepass localhost
-          ./mvnw --batch-mode --no-transfer-progress spring-boot:test-run \
-            -Dspring-boot.run.arguments="--server.ssl.key-store=$RUNNER_TEMP/localhost.p12 --server.ssl.key-store-password=localhost" > "$RUNNER_TEMP/backend.log" 2>&1 &
-          timeout 300 sh -c 'until curl --silent --insecure --fail https://localhost:8080/actuator/health; do sleep 2; done'
+          start() {
+            ./mvnw --batch-mode --no-transfer-progress spring-boot:test-run -Dspring-boot.run.arguments="--server.port=$1 $2 \
+              --server.ssl.key-store=$RUNNER_TEMP/localhost.p12 --server.ssl.key-store-password=localhost" > "$RUNNER_TEMP/backend-$1.log" 2>&1 &
+            timeout 300 sh -c "until curl --silent --insecure --fail https://localhost:$1/actuator/health; do sleep 2; done"
+          }
+          start 8080
+          start 8081 --alice.local.offer-programmes=true
       - run: npm run e2e:backend
         working-directory: web
         env:
           ALICE_URL: https://localhost:8080
           E2E_BROWSER: ${{ matrix.browser }}
+      # Release 1 doesn't offer programmes, so their journey needs an application of its own.
+      - run: npm run e2e:backend -- programmes.spec.ts
+        working-directory: web
+        env:
+          ALICE_URL: https://localhost:8081
+          E2E_BROWSER: ${{ matrix.browser }}
       - if: failure()
-        run: tail -200 "$RUNNER_TEMP/backend.log"
+        run: tail -200 "$RUNNER_TEMP"/backend-*.log
 
   container:
     name: Container build

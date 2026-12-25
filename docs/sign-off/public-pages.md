@@ -18,7 +18,7 @@ Alice is published by [name and address of the company]. That company decides ho
 
 - **Your email address.** To sign you in and to write to you about your account. As long as you have an account.
 - **What you agreed to, and when.** To be able to show that you agreed. Up to 6 years after your account is gone.
-- **Your year of birth, your sex if you tell us, and the time you have.** To check that you are an adult and to plan around your week. As long as you have an account.
+- **Your year of birth, your sex if you tell us, and the time you have.** To check that you are an adult and to plan around your week. As long as you have an account. If you change an answer, we keep the earlier one for 12 months.
 - **Your answers to our questions.** To suggest a plan and to point you to help. 12 months. The results worked out from them stay as long as you have an account.
 - **Your daily check-ins.** To show you how your days have been, and to point you to help. 12 months day by day, then as an average for each week.
 - **Your plans and the activities you did.** To choose your next activities and to show you your history. As long as you have an account.
