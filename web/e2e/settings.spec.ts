@@ -122,13 +122,10 @@ test.describe('consent', () => {
     await expect(page).toHaveURL('/settings/privacy')
   })
 
-  test('changes the reminders without a question', async ({ page }) => {
+  test('says nothing about reminders, also to someone who was asked about them before', async ({ page }) => {
     await open(page, 'home', '/settings/privacy')
-    await page.getByRole('button', { name: 'I agree Reminders' }).click()
-    await expect(page.getByRole('button', { name: 'Withdraw Reminders' })).toBeVisible()
-    await page.getByRole('button', { name: 'Withdraw Reminders' }).click()
-    await expect(page.getByRole('button', { name: 'I agree Reminders' })).toBeVisible()
-    await expect(page).toHaveURL('/settings/privacy')
+    await expect(page.getByRole('button', { name: /^Withdraw/ })).toHaveCount(2)
+    await expect(page.getByText(/reminder/i)).toHaveCount(0)
   })
 
   test('a withdrawal that didn’t arrive says so and changes nothing', async ({ page }) => {

@@ -11,6 +11,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
 import app.alice.BackendTest;
@@ -19,6 +20,7 @@ import app.alice.LocalMailConfiguration.LocalMail;
 import app.alice.TestUsers;
 import app.alice.account.Accounts;
 import app.alice.account.Profile;
+import app.alice.account.internal.AccountRepository.ReplacedAnswers;
 import app.alice.analytics.Analytics;
 import app.alice.common.ApiException;
 import app.alice.common.Uuids;
@@ -238,6 +240,56 @@ class AccountTest {
     }
 
     @Test
+    void whatAnAnswerReplacedStaysKnownWithTheTimeOfTheChange() {
+        UUID userId = TestUsers.create(db);
+        Release withCalm = mock(Release.class);
+        when(withCalm.offered()).thenReturn(new Release.Offered(true, false, false));
+        IntFunction<AccountService> onDay = day -> new AccountService(repository, consents, signups, values, withCalm,
+                analytics, events, Clock.fixed(Instant.parse("2026-03-01T10:00:00Z").plus(Duration.ofDays(day)), ZoneOffset.UTC));
+
+        onDay.apply(0).changeProfile(userId, null, 3, 30, true, new BigDecimal("175"), new BigDecimal("70"));
+        onDay.apply(1).changeProfile(userId, Profile.Sex.FEMALE, 3, 30, true, new BigDecimal("175"), new BigDecimal("75"));
+        assertThat(repository.replacedAnswers(userId)).as("Neither a first answer nor another weight").isEmpty();
+
+        onDay.apply(2).changeProfile(userId, Profile.Sex.FEMALE, 5, 30, true, null, null);
+        onDay.apply(3).changeProfile(userId, Profile.Sex.FEMALE, 5, 30, true, null, null);
+        onDay.apply(4).changeProfile(userId, null, 5, 30, null, null, null);
+        onDay.apply(5).changeProfile(userId, Profile.Sex.PREFER_NOT_TO_SAY, 3, 45, false, null, null);
+
+        assertThat(repository.replacedAnswers(userId)).containsExactly(
+                new ReplacedAnswers(Instant.parse("2026-03-03T10:00:00Z"), null, 3, null, null),
+                new ReplacedAnswers(Instant.parse("2026-03-06T10:00:00Z"), Profile.Sex.FEMALE, 5, 30, true));
+    }
+
+    @Test
+    void theSameChangeSentSeveralTimesAtOnceIsNotedOnce() {
+        UUID userId = TestUsers.create(db);
+        put(userId, "/api/profile", "{\"daysPerWeek\": 3, \"minutesPerDay\": 30}");
+
+        long saved = IntStream.range(0, 4).parallel()
+                .filter(i -> put(userId, "/api/profile", "{\"daysPerWeek\": 5, \"minutesPerDay\": 30}")
+                        .getResponse().getStatus() == 200).count();
+
+        assertThat(saved).isEqualTo(4);
+        assertThat(repository.replacedAnswers(userId)).extracting(ReplacedAnswers::daysPerWeek).containsExactly(3);
+    }
+
+    @Test
+    void replacedAnswersAreForgottenAtTheirLimitAndWithTheAccount() {
+        UUID userId = TestUsers.create(db);
+        at(Instant.parse("2026-03-01T10:00:00Z")).changeProfile(userId, null, 1, 30, null, null, null);
+        at(Instant.parse("2026-03-02T10:00:00Z")).changeProfile(userId, null, 2, 30, null, null, null);
+        at(Instant.parse("2026-03-03T10:00:00Z")).changeProfile(userId, null, 3, 30, null, null, null);
+
+        new ProfileChangePurge(repository).purgeBefore(Instant.parse("2026-03-03T00:00:00Z"));
+        assertThat(repository.replacedAnswers(userId)).extracting(ReplacedAnswers::daysPerWeek).containsExactly(2);
+        assertThat(accounts.get(userId).profile().daysPerWeek()).isEqualTo(3);
+
+        new AccountPersonalData(repository).delete(userId);
+        assertThat(repository.replacedAnswers(userId)).isEmpty();
+    }
+
+    @Test
     void usageEventsAreRecordedOnceForTheStartAndForEveryChangeOfTime() {
         UUID userId = UUID.randomUUID();
         AccountService service = at(Instant.parse("2026-06-30T12:00:00Z"));
@@ -366,11 +418,15 @@ class AccountTest {
     @Test
     void theExportHasEverythingTheUserGaveUs() {
         UUID userId = TestUsers.create(db);
-        put(userId, "/api/profile", "{\"sex\": \"female\", \"daysPerWeek\": 2, \"minutesPerDay\": 30}");
+        AccountService changedOn = at(Instant.parse("2026-02-01T10:00:00Z"));
+        changedOn.changeProfile(userId, Profile.Sex.FEMALE, 4, 30, null, null, null);
+        changedOn.changeProfile(userId, null, 2, 30, null, null, null);
 
         assertThat(new AccountPersonalData(repository).export(userId)).hasToString(
                 "Export[createdAt=2026-01-05T09:00:00Z, timeZone=Europe/London, birthYear=1990, sex=FEMALE, daysPerWeek=2, "
-                        + "minutesPerDay=30, willingToFollowPlan=null, bodyMassIndex=null, deletionRequestedAt=null]");
+                        + "minutesPerDay=30, willingToFollowPlan=null, bodyMassIndex=null, deletionRequestedAt=null, "
+                        + "replacedAnswers=[ReplacedAnswers[replacedAt=2026-02-01T10:00:00Z, sex=null, daysPerWeek=4, "
+                        + "minutesPerDay=null, willingToFollowPlan=null]]]");
     }
 
     private MvcTestResult put(UUID userId, String path, String json) {

@@ -11,16 +11,14 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 
 | ID | Severity | Problem | Next step |
 |---|---|---|---|
-| P-06 | Medium | We ask for consent to reminders, but the web app sends none. | Ask only once reminders exist |
 | P-07 | Medium | Tested in Chromium only. No Firefox, Safari or real screen reader yet. | Part of the accessibility audit (M4-6) |
 | P-08 | Medium | Behind a load balancer, all users could share one sign-in limit if its address isn't trusted. | Check when the infrastructure is built (M0-3) |
-| P-09 | Low | The breathing animation reads "in", "hold" and "out" from the label text, so rewording a label could break it. | Send the kind of each phase |
 | P-17 | Low, R2 | Tone variants and shorter step lists (T16) aren't built for programme sessions. | Build with R2 |
 | P-18 | Medium | Nothing checks our Java libraries for known vulnerabilities. The web libraries had none on 25 December. | Add a scan to CI |
-| P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
+| P-131 | Low, R2 | The automatic checks never run the journey through the Calm Programme: they start the app without the programmes, and the test then skips itself. That is how P-130 went unnoticed. | Start the app a second time with `--alice.local.offer-programmes=true` in CI |
 
 ## Open: someone else has to decide
 
@@ -88,12 +86,15 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-02, P-03 | Release | The release gate stopped R1 because of drafts that only the switched-off programmes use, and didn't notice missing evidence. | It looks at what the release offers. Evidence is required, or an exemption with a name and a date |
 | P-04 | Privacy | A sign-up that broke off left an account that nobody could reach or delete. | Deleted after a day |
 | P-05 | Privacy | During onboarding, two screens had no link to the consent settings. | Added |
+| P-06 | Consent | We asked for consent to reminders, but the web app sends none. | The web app no longer asks. The API still takes the answer, and earlier answers stay on record, so the mobile app can ask (A-5) |
+| P-09 | Breathing | The animation read "in", "hold" and "out" from the label text, so rewording a label could have broken it. | Every part of a breath has its own kind in `config/`. Both the backend and the web build stop if one is missing |
 | P-10 | Config | Values that exist in two files could drift apart. | Tests compare them |
 | P-11 | Privacy | The data export lacked several fields and gave days as midnight in UTC. | Completed. A test fails for every new column until it is exported or left out for a reason |
 | P-12, P-51 | Safety | A request repeated after midnight recorded a safety event twice, and the help screen wasn't shown again. | A repeated answer stays one event and shows the screen again |
 | P-13 | Robustness | An impossible date, an upload or a consent without a type gave a server error. | Handled. Thousands of random requests found no other |
 | P-14 | Weekly plan | The total number of sessions wasn't shown. | "6 activities since you started" |
 | P-15, P-16 | Calm Programme | A change of days didn't reach a running programme. People who had joined before the switch were never asked the questions it needs. | Both fixed. Finished sessions also appear in the history |
+| P-19 | Speed | At the start, the web app waited for three answers one after the other before it showed anything. | Once it knows that someone is signed in, it asks the rest together. With 200 ms per request, Home opens after 0.47 instead of 0.68 seconds |
 | P-82 | Security | Every signed-in answer replaced the token that protects saves, so a save sent at the same moment was refused at random. In one run, 5 of 12 presses of the help button were lost. | The token stays the same during a session |
 | P-83 | Security | After signing out, a token left in the browser from joining could open the account again. | Signing out deletes it |
 | P-84 | Security | Emails with sign-in codes could have been sent unencrypted. | Encryption is required, otherwise the email isn't sent |
@@ -118,3 +119,4 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-103 | Accessibility | After the app had restarted itself because of a new release, the focus stayed at the top, so a screen reader didn't say which screen had opened. | Focus moves to the heading, as after any change of screen |
 | P-104 | Operations | A deletion job without its folder stopped without saying why, although the runbook quotes a message. | The log names the missing setting |
 | P-105 | Tests | On a slow machine, the journeys on the real backend could press the button of the previous screen once more and then fail. | The tests go by what is on the screen, not by the address |
+| P-130 | Tests | The journey through the Calm Programme failed every time since the fix of P-105: the test could no longer tell which questionnaire it was answering. | It gets the address again, next to what is on the screen |

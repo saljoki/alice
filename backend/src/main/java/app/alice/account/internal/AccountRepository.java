@@ -6,7 +6,9 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,6 +25,11 @@ import org.springframework.stereotype.Repository;
 class AccountRepository {
 
     record Row(Account account, @Nullable Instant deletionRequestedAt) {
+    }
+
+    /** Answers that held until {@code replacedAt}. Null for those that stayed the same. */
+    record ReplacedAnswers(Instant replacedAt, @Nullable Sex sex, @Nullable Integer daysPerWeek,
+            @Nullable Integer minutesPerDay, @Nullable Boolean willingToFollowPlan) {
     }
 
     private final JdbcClient db;
@@ -63,16 +70,45 @@ class AccountRepository {
         db.sql("UPDATE account SET time_zone = ? WHERE user_id = ?").params(timeZone.getId(), Uuids.toBytes(userId)).update();
     }
 
-    /** Facts that are null keep their value. */
-    void updateProfile(UUID userId, @Nullable Sex sex, int daysPerWeek, int minutesPerDay,
+    /** Facts that are null keep their value. Call {@link #lock} first, so that no change is missed or noted twice. */
+    void updateProfile(UUID userId, Instant now, @Nullable Sex sex, int daysPerWeek, int minutesPerDay,
             @Nullable Boolean willingToFollowPlan, @Nullable BigDecimal bmi) {
+        Map<String, @Nullable Object> values = new HashMap<>();
+        values.put("userId", Uuids.toBytes(userId));
+        values.put("now", Timestamp.from(now));
+        values.put("sex", sex == null ? null : sex.name());
+        values.put("days", daysPerWeek);
+        values.put("minutes", minutesPerDay);
+        values.put("willing", willingToFollowPlan);
+        values.put("bmi", bmi);
+        // In SQL, nothing differs from NULL. So neither a first answer nor a fact that is left out counts as a change.
+        db.sql("""
+                        INSERT INTO profile_change
+                            (user_id, changed_at, sex, days_per_week, minutes_per_day, willing_to_follow_plan)
+                        SELECT user_id, :now, IF(sex <> :sex, sex, NULL), IF(days_per_week <> :days, days_per_week, NULL),
+                            IF(minutes_per_day <> :minutes, minutes_per_day, NULL),
+                            IF(willing_to_follow_plan <> :willing, willing_to_follow_plan, NULL)
+                        FROM account
+                        WHERE user_id = :userId AND (sex <> :sex OR days_per_week <> :days OR minutes_per_day <> :minutes
+                            OR willing_to_follow_plan <> :willing)""")
+                .params(values).update();
         db.sql("""
                         UPDATE account SET days_per_week = :days, minutes_per_day = :minutes, sex = COALESCE(:sex, sex),
                             willing_to_follow_plan = COALESCE(:willing, willing_to_follow_plan), bmi = COALESCE(:bmi, bmi)
                         WHERE user_id = :userId""")
-                .param("days", daysPerWeek).param("minutes", minutesPerDay).param("sex", sex == null ? null : sex.name())
-                .param("willing", willingToFollowPlan).param("bmi", bmi).param("userId", Uuids.toBytes(userId))
-                .update();
+                .params(values).update();
+    }
+
+    /** Oldest first. */
+    List<ReplacedAnswers> replacedAnswers(UUID userId) {
+        return db.sql("SELECT * FROM profile_change WHERE user_id = ? ORDER BY id").param(Uuids.toBytes(userId))
+                .query((row, n) -> new ReplacedAnswers(row.getTimestamp("changed_at").toInstant(), sex(row),
+                        row.getObject("days_per_week", Integer.class), row.getObject("minutes_per_day", Integer.class),
+                        row.getObject("willing_to_follow_plan", Boolean.class))).list();
+    }
+
+    void forgetReplacedAnswers(Instant before) {
+        db.sql("DELETE FROM profile_change WHERE changed_at < ?").param(Timestamp.from(before)).update();
     }
 
     /** The earliest time counts. */
@@ -99,18 +135,24 @@ class AccountRepository {
                 .param(Timestamp.from(time)).query((row, n) -> Uuids.read(row, "user_id")).list();
     }
 
+    /** The account goes last, because its row keeps the account locked. */
     void delete(UUID userId) {
+        db.sql("DELETE FROM profile_change WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
         db.sql("DELETE FROM account WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
     }
 
     private static Row read(ResultSet row, int n) throws SQLException {
-        String sex = row.getString("sex");
-        Profile profile = new Profile(row.getInt("birth_year"), sex == null ? null : Sex.valueOf(sex),
+        Profile profile = new Profile(row.getInt("birth_year"), sex(row),
                 row.getObject("days_per_week", Integer.class), row.getObject("minutes_per_day", Integer.class),
                 row.getObject("willing_to_follow_plan", Boolean.class), row.getBigDecimal("bmi"));
         Timestamp deletionRequestedAt = row.getTimestamp("deletion_requested_at");
         return new Row(new Account(Uuids.read(row, "user_id"), row.getTimestamp("created_at").toInstant(),
                 ZoneId.of(row.getString("time_zone")), profile),
                 deletionRequestedAt == null ? null : deletionRequestedAt.toInstant());
+    }
+
+    private static @Nullable Sex sex(ResultSet row) throws SQLException {
+        String sex = row.getString("sex");
+        return sex == null ? null : Sex.valueOf(sex);
     }
 }

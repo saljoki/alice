@@ -117,8 +117,8 @@ class AccountService implements Accounts, AccountAccess {
     }
 
     /**
-     * Updates "About you". What the user leaves out keeps its value. Height and weight are only used to work out the
-     * BMI, and anything this release doesn't ask for isn't kept.
+     * Updates "About you". What the user leaves out keeps its value, and answers that are replaced are kept for a while.
+     * Height and weight are only used to work out the BMI, and anything this release doesn't ask for isn't kept.
      *
      * <p>Reads committed data, so that after waiting for a change in another tab it sees what that one did.
      */
@@ -131,8 +131,8 @@ class AccountService implements Accounts, AccountAccess {
         boolean asked = asksForCalmProgramme();
         accounts.lock(userId);
         Profile before = get(userId).profile();
-        accounts.updateProfile(userId, sex, daysPerWeek, minutesPerDay, asked ? willingToFollowPlan : null,
-                asked ? bmi(heightCm, weightKg) : null);
+        accounts.updateProfile(userId, clock.instant(), sex, daysPerWeek, minutesPerDay,
+                asked ? willingToFollowPlan : null, asked ? bmi(heightCm, weightKg) : null);
         // The first answer isn't a change.
         if (before.hasTimeCommitment()
                 && (before.daysPerWeek() != daysPerWeek || before.minutesPerDay() != minutesPerDay)) {

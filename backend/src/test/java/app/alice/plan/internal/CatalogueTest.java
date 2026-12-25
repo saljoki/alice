@@ -8,6 +8,7 @@ import app.alice.plan.Activity;
 import app.alice.plan.Activity.Kind;
 import app.alice.plan.Activity.OfferedIn;
 import app.alice.plan.Activity.Phase;
+import app.alice.plan.Activity.Phase.Breath;
 import app.alice.plan.Activity.Pillar;
 import app.alice.plan.Activity.Status;
 import app.alice.plan.Activity.Version;
@@ -42,6 +43,13 @@ class CatalogueTest {
         assertThat(rhythm("CAL-04").stream().mapToDouble(Phase::seconds).sum()).as("6 breaths a minute").isEqualTo(10);
     }
 
+    @Test
+    void everyPartOfARhythmSaysWhatTheBreathDoes() {
+        assertThat(rhythm("CAL-03")).extracting(Phase::kind).containsExactly(Breath.IN, Breath.HOLD, Breath.OUT, Breath.HOLD);
+        assertThat(rhythm("CAL-04")).extracting(Phase::kind).containsExactly(Breath.IN, Breath.OUT);
+        assertThat(rhythm("CAL-05")).extracting(Phase::kind).containsExactly(Breath.IN, Breath.IN, Breath.OUT);
+    }
+
     static Stream<Arguments> mistakes() {
         return Stream.of(
                 arguments("is not a valid ID", entry("cal-1", List.of(Pillar.CALM), Kind.GUIDED, List.of("E15"), step(10))),
@@ -50,6 +58,10 @@ class CatalogueTest {
                 arguments("needs an evidence ID", entry("CAL-90", List.of(Pillar.CALM), Kind.GUIDED, List.of(), step(10))),
                 arguments("without content", entry("CAL-90", List.of(Pillar.CALM), Kind.JOURNAL, List.of("E15"), step(10))),
                 arguments("without content", entry("CAL-90", List.of(Pillar.CALM), Kind.BREATHING, List.of("E15"), step(10))),
+                arguments("invalid rhythm", breathing(new Phase(null, "Breathe in", 4), new Phase(Breath.IN, "In", 4), new Phase(Breath.OUT, "Out", 4))),
+                arguments("invalid rhythm", breathing(new Phase(Breath.IN, null, 4), new Phase(Breath.OUT, "Out", 4))),
+                arguments("invalid rhythm", breathing(new Phase(Breath.IN, "In", 4), new Phase(Breath.OUT, "Out", 0))),
+                arguments("invalid rhythm", breathing(new Phase(Breath.IN, "In", 4), new Phase(Breath.HOLD, "Hold", 4))),
                 arguments("shortest version first", entry("CAL-90", List.of(Pillar.CALM), Kind.GUIDED, List.of("E15"), step(20), step(10))),
                 arguments("everyone has time for", entry("CAL-90", List.of(Pillar.CALM), Kind.GUIDED, List.of("E15"), step(16))),
                 arguments("impossible length", entry("CAL-90", List.of(Pillar.CALM), Kind.GUIDED, List.of("E15"), step(0))),
@@ -82,6 +94,11 @@ class CatalogueTest {
 
     private static VersionEntry step(int minutes) {
         return new VersionEntry("v" + minutes, minutes, null, null, null, List.of("A step"), null, null);
+    }
+
+    private static Entry breathing(Phase... rhythm) {
+        return entry("CAL-90", List.of(Pillar.CALM), Kind.BREATHING, List.of("E17"),
+                new VersionEntry("v5", 5, null, null, null, null, null, List.of(rhythm)));
     }
 
     private static List<Phase> rhythm(String activityId) {

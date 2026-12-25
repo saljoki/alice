@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
+import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { alice } from '../api/alice.ts'
 import { hasCode } from '../api/client.ts'
@@ -134,20 +134,28 @@ export type StandingState =
   | { status: 'error'; error: unknown; retry: () => void }
   | { status: 'ready'; standing: Standing; me: Me | null }
 
-/** Collects what {@link standingOf} needs, and nothing more. */
+const missing = (query: UseQueryResult): boolean => query.isError && query.data === undefined
+
+/**
+ * Collects what {@link standingOf} needs, and nothing more. Once someone is known to be signed in, the rest is asked at
+ * once, because every wait delays the first screen. Someone locked is refused two of the answers. That counts for
+ * nothing, since only an answer that is needed can fail.
+ */
 export function useStanding(): StandingState {
   const session = useQuery(queries.session())
   const signedIn = session.data?.signedIn === true
   const me = useQuery({ ...queries.me(), enabled: signedIn })
-  const active = signedIn && me.data?.access === 'active'
-  const due = useQuery({ ...queries.due(), enabled: active })
-  const allocation = useQuery({ ...queries.allocation(), enabled: active })
+  const maybeActive = signedIn && me.data?.access !== 'locked'
+  const due = useQuery({ ...queries.due(), enabled: maybeActive })
+  const allocation = useQuery({ ...queries.allocation(), enabled: maybeActive })
 
   if (session.data && !signedIn) return { status: 'ready', standing: 'signed_out', me: null }
-  const needed = active ? [session, me, due, allocation] : signedIn ? [session, me] : [session]
-  const failed = needed.filter((query) => query.isError && query.data === undefined)
-  if (failed.length > 0) {
-    return { status: 'error', error: failed[0]?.error, retry: () => failed.forEach((query) => void query.refetch()) }
+  const active = signedIn && me.data?.access === 'active'
+  const failed = (active ? [session, me, due, allocation] : signedIn ? [session, me] : [session]).find(missing)
+  if (failed) {
+    // All that failed, also what wasn't needed yet. Otherwise the next one would ask for another try.
+    const retry = () => [session, me, due, allocation].filter(missing).forEach((query) => void query.refetch())
+    return { status: 'error', error: failed.error, retry }
   }
   if (!session.data || !me.data || (active && (!due.data || !allocation.data))) return { status: 'loading' }
   return {

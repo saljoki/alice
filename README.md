@@ -23,7 +23,7 @@ cd web && npm ci && npm run build
 cd backend && ./mvnw spring-boot:test-run
 ```
 
-Open `http://localhost:8080`. No email is really sent: `http://localhost:8080/local/emails` shows the sign-in codes. The [backend README](backend/README.md#try-things-out) explains how to jump to week 4 or switch the programmes on.
+Open `http://localhost:8080`. No email is really sent: `http://localhost:8080/local/emails` shows the sign-in codes. The [backend README](backend/README.md#try-things-out) explains how to load sample people, jump to week 4 or switch the programmes on.
 
 [What is built](docs/PLAN.md#what-is-built) and what isn't. Most texts and all sign-offs are still drafts, so a production start is refused.
 

@@ -48,6 +48,11 @@ class ExportCompletenessTest {
             entry("account.willing_to_follow_plan", "account willingToFollowPlan"),
             entry("account.bmi", "account bodyMassIndex"),
             entry("account.deletion_requested_at", "account deletionRequestedAt"),
+            entry("profile_change.changed_at", "account replacedAnswers[*].replacedAt"),
+            entry("profile_change.sex", "account replacedAnswers[*].sex"),
+            entry("profile_change.days_per_week", "account replacedAnswers[*].daysPerWeek"),
+            entry("profile_change.minutes_per_day", "account replacedAnswers[*].minutesPerDay"),
+            entry("profile_change.willing_to_follow_plan", "account replacedAnswers[*].willingToFollowPlan"),
             entry("account_identity.email", "identity email"),
             entry("account_identity.created_at", "identity signedUpAt"),
             entry("account_identity.last_active_at", "identity lastActiveAt"),
@@ -170,6 +175,7 @@ class ExportCompletenessTest {
             entry("allocation.seq", ORDER),
             entry("allocation_choice.seq", ORDER),
             entry("consent_entry.id", ORDER),
+            entry("profile_change.id", ORDER),
             entry("allocation.id", LINK),
             entry("allocation_choice.allocation_id", LINK),
             entry("plan_week.id", LINK),
@@ -312,6 +318,9 @@ class ExportCompletenessTest {
                 completed_at = '2026-01-05 09:00:05'""");
         insert("add_on_decline", "declined_at = '2026-01-05 09:00:06'");
         insert("inactivity_notice", "sent_at = '2026-01-05 09:00:07'");
+        insert("profile_change", """
+                changed_at = '2026-01-05 09:00:08', sex = 'INTERSEX', days_per_week = 2, minutes_per_day = 60,
+                willing_to_follow_plan = FALSE""");
         service.sql("UPDATE account SET bmi = 24.2, willing_to_follow_plan = TRUE WHERE user_id = ?")
                 .param(Uuids.toBytes(user)).update();
         ok(browser.post("/api/privacy/account-deletion", "{\"confirm\": true}"));

@@ -2,6 +2,7 @@ package app.alice.account.internal;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -15,7 +16,8 @@ class AccountPersonalData implements PersonalData {
 
     record Export(Instant createdAt, String timeZone, int birthYear, Profile.@Nullable Sex sex,
             @Nullable Integer daysPerWeek, @Nullable Integer minutesPerDay, @Nullable Boolean willingToFollowPlan,
-            @Nullable BigDecimal bodyMassIndex, @Nullable Instant deletionRequestedAt) {
+            @Nullable BigDecimal bodyMassIndex, @Nullable Instant deletionRequestedAt,
+            List<AccountRepository.ReplacedAnswers> replacedAnswers) {
     }
 
     private final AccountRepository accounts;
@@ -26,7 +28,7 @@ class AccountPersonalData implements PersonalData {
 
     @Override
     public Set<String> tables() {
-        return Set.of("account");
+        return Set.of("account", "profile_change");
     }
 
     @Override
@@ -40,7 +42,7 @@ class AccountPersonalData implements PersonalData {
             Profile profile = row.account().profile();
             return new Export(row.account().createdAt(), row.account().timeZone().getId(), profile.birthYear(),
                     profile.sex(), profile.daysPerWeek(), profile.minutesPerDay(), profile.willingToFollowPlan(),
-                    profile.bmi(), row.deletionRequestedAt());
+                    profile.bmi(), row.deletionRequestedAt(), accounts.replacedAnswers(userId));
         }).orElse(null);
     }
 

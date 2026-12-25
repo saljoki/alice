@@ -16,7 +16,7 @@ consents:
     text: >-
       Some of my answers are about stress, anxiety and wellbeing, which counts as health information. I agree that
       Alice uses them to suggest activities and to point me to help. I can change my mind at any time in settings.
-  - type: reminders
+  - type: reminders   # only for the mobile app. The web app sends none, so it doesn't ask (P-06)
     version: reminders-draft-1
     required: false
     title: Reminders

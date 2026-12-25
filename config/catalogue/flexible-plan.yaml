@@ -3,6 +3,7 @@
 # Format of every file in this folder:
 # - status, steps, prompts and rhythm can be set once for the file or activity, and overridden further down.
 # - rhythmFrom takes the breathing rhythm of another activity.
+# - The kind of each part of a rhythm (in, hold or out) moves the animation. The label is free to change.
 # - eyesOpen, imagery and chair are false when left out. minutes is the true length and is shown to the user.
 # - Never remove or reuse an ID: people's history refers to it. Take an activity out of offeredIn instead.
 # When two activities are otherwise equal, the plan picks the one that comes first here.
@@ -126,10 +127,10 @@ activities:
       - Keep it light. If a hold feels too long, skip it and keep breathing.
       - If you feel dizzy or uncomfortable, stop and breathe normally.
     rhythm:
-      - {label: Breathe in, seconds: 4}
-      - {label: Hold, seconds: 4}
-      - {label: Breathe out, seconds: 4}
-      - {label: Hold, seconds: 4}
+      - {kind: in, label: Breathe in, seconds: 4}
+      - {kind: hold, label: Hold, seconds: 4}
+      - {kind: out, label: Breathe out, seconds: 4}
+      - {kind: hold, label: Hold, seconds: 4}
     versions:
       - {id: standard, minutes: 5, eyesOpen: true}
 
@@ -147,8 +148,8 @@ activities:
       - Keep each breath soft rather than deep.
       - If you feel dizzy or uncomfortable, stop and breathe normally.
     rhythm:
-      - {label: Breathe in, seconds: 5}
-      - {label: Breathe out, seconds: 5}
+      - {kind: in, label: Breathe in, seconds: 5}
+      - {kind: out, label: Breathe out, seconds: 5}
     versions:
       - {id: short, minutes: 10, eyesOpen: true}
       - {id: long, minutes: 20, eyesOpen: true}
@@ -167,9 +168,9 @@ activities:
       - Then let all the air go slowly through your mouth.
       - If you feel dizzy or uncomfortable, stop and breathe normally.
     rhythm:
-      - {label: Breathe in, seconds: 3}
-      - {label: And a little more, seconds: 1}
-      - {label: Long breath out, seconds: 6}
+      - {kind: in, label: Breathe in, seconds: 3}
+      - {kind: in, label: And a little more, seconds: 1}
+      - {kind: out, label: Long breath out, seconds: 6}
     versions:
       - {id: standard, minutes: 5, eyesOpen: true}
 

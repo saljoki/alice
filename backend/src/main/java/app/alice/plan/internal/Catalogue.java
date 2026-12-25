@@ -14,6 +14,7 @@ import app.alice.plan.Activity;
 import app.alice.plan.Activity.Kind;
 import app.alice.plan.Activity.OfferedIn;
 import app.alice.plan.Activity.Phase;
+import app.alice.plan.Activity.Phase.Breath;
 import app.alice.plan.Activity.Version;
 import app.alice.plan.internal.CatalogueFile.Entry;
 import org.jspecify.annotations.Nullable;
@@ -89,7 +90,7 @@ class Catalogue implements Activities {
         for (Version version : versions) {
             check(isBetween(1, version.minutes(), 60), id, "has a version with an impossible length");
             check(!contentOf(activity.kind(), version).isEmpty(), id, "has a version without content");
-            check(version.rhythm().stream().allMatch(phase -> phase.seconds() > 0 && !phase.label().isBlank()), id, "has an invalid rhythm");
+            check(version.rhythm().isEmpty() || isBreath(version.rhythm()), id, "has an invalid rhythm");
         }
         if (activity.offeredIn().contains(OfferedIn.FLEXIBLE_PLAN)) {
             check(versions.stream().anyMatch(version -> version.minutes() <= LEAST_MINUTES_PER_DAY && !version.imagery() && !version.chair()),
@@ -106,6 +107,13 @@ class Catalogue implements Activities {
             case JOURNAL -> version.prompts();
             case GUIDED, AWAY, LEARN -> version.steps();
         };
+    }
+
+    /** At least one breath in and one out, and every part says which it is, how it reads and how long it takes. */
+    private static boolean isBreath(List<Phase> rhythm) {
+        return rhythm.stream().map(Phase::kind).toList().containsAll(Set.of(Breath.IN, Breath.OUT))
+                && rhythm.stream().allMatch(phase -> phase.kind() != null && phase.label() != null && !phase.label().isBlank()
+                        && phase.seconds() > 0);
     }
 
     private static boolean isBetween(int least, int value, int most) {
