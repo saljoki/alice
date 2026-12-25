@@ -55,6 +55,18 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 - **CAL, MOV, CON, SOS, LRN, AOM** are activities. **T** is a tone rule, **E** an evidence entry, **M01 to M21** a measure. W4-S1 is week 4, session 1 of the Calm Programme.
 - **Focus area** is what the spec calls the lead pillar: Move, Connect or Calm.
 
+## What is built
+
+As of 25 December 2026. "Built" means written and tested, not approved: every text is a draft until someone signs it off. What we know to be wrong is in [PROBLEMS.md](PROBLEMS.md).
+
+| State | Items |
+|---|---|
+| **Built** | M0-1, M0-2, M0-6 to M0-9, M1-2, M1-3, M1-4, M1-7, M1-9, M1-10, M1-11, M2-1, M2-2, M2-4 to M2-9, M3-1, M3-4, M3-5, M3-7 to M3-10, M4-1, M4-2, M4-5 |
+| **Built differently for the web** | **M1-1:** sessions live on the server (D-19). **M1-6:** S2 is checked on the server with every check-in (D-18). **M3-6:** journal text is never stored or sent (D-23) |
+| **Partly built** | **M0-10:** logs are proven clean, but there is no crash reporting and there are no alerts. **M1-5:** without the offline queue (P-40). **M2-3:** scoring works, but the exact wording and the sign-off are missing. **M3-3:** timers and written instructions, no recorded audio. **M4-3:** deletions can be replayed after a restore, but no drill was run. **M4-10:** pages with draft texts and gaps. **M4-11:** the runbook, not rehearsed |
+| **Built, switched off** | R2-1 to R2-4, R3-1 and R3-2, which are the Calm Programme and the add-ons (D-71) |
+| **Not started** | M0-3 (Google Cloud), M4-4, M4-6 to M4-8, M4-12, and all of mobile: M0-4, M0-5, M1-8, M3-2, M4-9, M4-13 |
+
 ## Long-lead items (no code, start now)
 
 | ID | Item | Owner | Blocks |
@@ -74,8 +86,6 @@ R3 or R4 can go before R2 only if it takes R2-0 (staged roll-out) and R2-1 (prog
 ## M0. Foundations
 
 **Exit:** a build on a real iPhone and Android phone calls the staging API, and the spike confirms the client framework.
-
-**Built:** M0-1, M0-2. They count as done once their first pull request is green.
 
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|

@@ -10,6 +10,8 @@ COPY web ./
 RUN npm run build
 
 FROM eclipse-temurin:25-jdk AS backend
+# Without unzip, the Maven wrapper fetches another archive, which doesn't match the pinned checksum.
+RUN apt-get update && apt-get install --yes --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /alice/backend
 COPY backend/mvnw backend/pom.xml ./
 COPY backend/.mvn .mvn

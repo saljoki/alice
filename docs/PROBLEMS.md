@@ -80,3 +80,5 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-77 | Sign-in | An address such as `sam..b@example.com` was accepted, and then the email failed. | Refused as a wrong address |
 | P-78 | Calm Programme | People with higher trait anxiety could get eyes-closed or longer versions (R21), and some sessions ran twice as long as planned. | Versions and lengths corrected |
 | P-79 | Calm Programme | Restarting overwrote the user's own number of sessions, and a new pace could be ignored. | Both keep the user's choice |
+| P-80 | Safety | Nothing stopped a later change from making the safety code depend on a release switch or on tone. | The build fails if it does |
+| P-81 | Release | The container couldn't be built, because the image lacks `unzip` and the Maven wrapper then downloads another archive. | `unzip` is installed for the build |
