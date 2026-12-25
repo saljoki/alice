@@ -34,11 +34,16 @@ class ConsentController {
     private final ConsentLedger ledger;
     private final AccountAccess access;
     private final UserNotices notices;
+    private final RateLimits rateLimits;
+    private final IdentityValues.Limits limits;
 
-    ConsentController(ConsentLedger ledger, AccountAccess access, UserNotices notices) {
+    ConsentController(ConsentLedger ledger, AccountAccess access, UserNotices notices, RateLimits rateLimits,
+            IdentityValues values) {
         this.ledger = ledger;
         this.access = access;
         this.notices = notices;
+        this.rateLimits = rateLimits;
+        this.limits = values.limits();
     }
 
     @GetMapping
@@ -61,11 +66,13 @@ class ConsentController {
         return current(userId);
     }
 
+    /** As often as we would send codes. Otherwise, agreeing and withdrawing in turns could fill the person's mailbox. */
     private void tell(UUID userId) {
         try {
+            rateLimits.use("consent_notices", limits.codesPerAddress(), userId.toString());
             notices.send(userId, Notice.CONSENT_WITHDRAWN);
         } catch (ApiException e) {
-            // Already logged. The withdrawal counts, whether or not the email could be sent.
+            // Enough emails lately, or one that couldn't be sent and is in the log. The withdrawal counts either way.
         }
     }
 }

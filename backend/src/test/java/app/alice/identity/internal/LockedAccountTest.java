@@ -59,6 +59,12 @@ class LockedAccountTest {
     @Autowired
     ConsentLedger ledger;
 
+    @Autowired
+    RateLimits rateLimits;
+
+    @Autowired
+    IdentityValues values;
+
     private String address;
     private Browser browser;
     private UUID userId;
@@ -117,12 +123,25 @@ class LockedAccountTest {
     }
 
     @Test
+    void withdrawingAgainAndAgainDoesNotFillTheMailbox() {
+        int before = mail.to(address).size();
+
+        for (int i = 0; i < 5; i++) {
+            decide("service", true, "service-draft-1");
+            decide("service", false, "service-draft-1");
+        }
+
+        assertThat(mail.to(address)).hasSize(before + 3);
+        assertLockedWith("consent_required");
+    }
+
+    @Test
     void aWithdrawalCountsWhenTheEmailFails() {
         UserNotices noMail = (user, notice) -> {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "email_not_sent", "The email could not be sent");
         };
 
-        new ConsentController(ledger, access, noMail).decide(userId, new ConsentController.Decision(Type.SERVICE, false, ""));
+        new ConsentController(ledger, access, noMail, rateLimits, values).decide(userId, new ConsentController.Decision(Type.SERVICE, false, ""));
 
         assertLockedWith("consent_required");
     }
