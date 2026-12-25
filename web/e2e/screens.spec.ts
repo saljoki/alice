@@ -104,6 +104,8 @@ test('a screen that takes long to load says so at once', async ({ page }) => {
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('main')).toHaveText('Loading')
   await expect(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+  // The screen can say so before the request has reached this test.
+  await expect.poll(() => held.length).toBeGreaterThan(0)
   for (const route of held) await route.continue()
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
 })

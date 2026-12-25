@@ -1,4 +1,5 @@
 import { type APIResponse, expect, type Page } from '@playwright/test'
+import { fillInNext } from '../e2e/support.ts'
 import consents from '../src/generated/consents.json' with { type: 'json' }
 
 /** Everything the page or the backend got wrong during a journey. */
@@ -117,7 +118,7 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.getByLabel('Email address').fill(email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
-  await page.getByLabel('Code').fill(await codeFor(page, email, before))
+  await fillInNext(page, 'Code', await codeFor(page, email, before))
 }
 
 /** Taps a slider at a value, as a finger does. */
@@ -144,12 +145,12 @@ export async function join(page: Page, email = newEmail()): Promise<string> {
   await page.getByText('Use of my data to run Alice').click()
   await page.getByText('Use of my health information').click()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByLabel('Year of birth').fill('1990')
+  await fillInNext(page, 'Year of birth', '1990')
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByLabel('Email address').fill(email)
+  await fillInNext(page, 'Email address', email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
-  await page.getByLabel('Code').fill(await codeFor(page, email))
+  await fillInNext(page, 'Code', await codeFor(page, email))
   await expect(page).toHaveURL('/about-you')
   await page.getByRole('group', { name: 'How many days a week' }).getByRole('radio', { name: '4', exact: true }).check()
   await page.getByRole('group', { name: 'How many minutes' }).getByRole('radio', { name: '30', exact: true }).check()

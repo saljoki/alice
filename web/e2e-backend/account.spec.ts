@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
+import { fillInNext } from '../e2e/support.ts'
 import { backendTime, call, codeFor, emailsTo, newEmail, newUser, read, signIn, tap, travel, watchForErrors } from './support.ts'
 
-const enter = async (page: Page, email: string, before?: string) => page.getByLabel('Code').fill(await codeFor(page, email, before))
+const enter = async (page: Page, email: string, before?: string) => fillInNext(page, 'Code', await codeFor(page, email, before))
 const subjects = async (page: Page, email: string) => (await emailsTo(page, email)).map((mail) => mail.subject)
 /** The sign-in from joining is too old now for anything that needs a fresh one. */
 const anHourLater = (page: Page) => travel(page, { hours: 1 })
@@ -229,7 +230,7 @@ test('someone unknown who signs in can join without another code', async ({ page
   await page.getByText('Use of my data to run Alice').click()
   await page.getByText('Use of my health information').click()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByLabel('Year of birth').fill('1990')
+  await fillInNext(page, 'Year of birth', '1990')
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL('/about-you')
   expect(await read(page, '/api/identity')).toEqual({ email })
@@ -268,10 +269,10 @@ test('someone who joins again with a known address is signed in to what they hav
   await page.getByText('Use of my data to run Alice').click()
   await page.getByText('Use of my health information').click()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await page.getByLabel('Year of birth').fill('1970')
+  await fillInNext(page, 'Year of birth', '1970')
   await page.getByRole('button', { name: 'Continue' }).click()
   const before = await codeFor(page, email)
-  await page.getByLabel('Email address').fill(email)
+  await fillInNext(page, 'Email address', email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
   await enter(page, email, before)
   await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()

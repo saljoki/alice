@@ -35,6 +35,16 @@ export async function expectGoodScreen(page: Page): Promise<void> {
   await expectNoViolations(page)
 }
 
+/**
+ * Fills in a field of a screen that has just opened. The heading takes the focus a moment after the screen has appeared.
+ * If that happens while a test is filling in, the text gets lost.
+ */
+export async function fillInNext(page: Page, label: string, text: string): Promise<void> {
+  await expect(page.getByLabel(label)).toBeVisible()
+  await expect(page.locator('main :focus')).toBeAttached()
+  await page.getByLabel(label).fill(text)
+}
+
 /** Nothing may be cut off or need sideways scrolling on the narrowest phone. */
 export async function expectFitsNarrowPhone(page: Page): Promise<void> {
   await page.setViewportSize({ width: 320, height: 640 })
