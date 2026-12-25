@@ -126,7 +126,13 @@ test('a screen that can’t be loaded leaves the rest of the app working (D-39)'
 
 test('when files of an older release are gone, the app starts again on the screen that was asked for', async ({ page }) => {
   await open(page, 'home')
-  await page.route(settingsFile, (route) => route.fulfill({ status: 404 }), { times: 1 })
+  // Not with "times: 1": Playwright then stops intercepting at the moment the app asks the server, and that request can hang.
+  let gone = true
+  await page.route(settingsFile, (route) => {
+    const answer = gone ? route.fulfill({ status: 404 }) : route.continue()
+    gone = false
+    return answer
+  })
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeFocused()
   expect(await page.evaluate(() => performance.getEntriesByType('navigation').map((entry) => (entry as PerformanceNavigationTiming).type))).toEqual(['reload'])
@@ -144,6 +150,21 @@ test('a screen that fails to load interrupts nobody who has moved on', async ({ 
   await page.waitForTimeout(1000)
   await expect(page.getByRole('button', { name: 'Stop here' })).toBeVisible()
 })
+
+for (const [name, title] of [['I need more help', 'Talk to someone'], ['SOS breathing exercises', 'Take a moment']] as const) {
+  test(`a press on “${name}” counts when the screen changes under the finger`, async ({ page }) => {
+    const held: Route[] = []
+    await page.route('**/api/allocation', (route) => void held.push(route))
+    await page.goto('/?mock=home')
+    await expect.poll(() => held.length).toBeGreaterThan(0)
+    await page.getByRole('link', { name }).filter({ visible: true }).hover()
+    await page.mouse.down()
+    for (const route of held) await route.continue()
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+    await page.mouse.up()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  })
+}
 
 test('at 400% zoom the navigation doesn’t cover the page', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 200 })

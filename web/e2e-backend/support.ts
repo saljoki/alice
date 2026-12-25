@@ -4,7 +4,9 @@ import consents from '../src/generated/consents.json' with { type: 'json' }
 /** Everything the page or the backend got wrong during a journey. */
 export function watchForErrors(page: Page): string[] {
   const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(`page: ${error.message}`))
+  // WebKit reports this when someone leaves before an answer has come. All our requests stay on one address, where
+  // access control has nothing to check.
+  page.on('pageerror', (error) => error.message.endsWith('due to access control checks.') || errors.push(`page: ${error.message}`))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()} ${message.location().url}`)
   })

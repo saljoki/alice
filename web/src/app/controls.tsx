@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, type RefObject, use } from 'react'
+import { createContext, type ReactNode, type RefObject, use, useEffect } from 'react'
 import { Link, type Location, Navigate, useLocation, useNavigate } from 'react-router'
 import { isOpenToAll } from '../domain/standing.ts'
 import { HelpIcon } from '../ui/icons.tsx'
@@ -68,6 +68,29 @@ export const SosControl = () => (
     SOS<span className="visually-hidden"> breathing exercises</span>
   </OverlayLink>
 )
+
+/**
+ * A press on help or SOS counts, even if a new screen replaces the button before the finger is lifted, for example when
+ * loading ends just then. The browser itself drops such a press.
+ */
+export function useKeepPresses(): void {
+  useEffect(() => {
+    let pressed: Element | null = null
+    const press = ({ target }: Event) => {
+      pressed = target instanceof Element ? target.closest('.help-control, .sos-control') : null
+    }
+    const release = () => {
+      if (pressed && !pressed.isConnected) document.querySelector<HTMLElement>(`.${pressed.className}`)?.click()
+      pressed = null
+    }
+    document.addEventListener('pointerdown', press)
+    document.addEventListener('pointerup', release)
+    return () => {
+      document.removeEventListener('pointerdown', press)
+      document.removeEventListener('pointerup', release)
+    }
+  }, [])
+}
 
 export const CoveredContext = createContext(false)
 
