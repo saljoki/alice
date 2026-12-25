@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { test as withConnection } from './connection.ts'
-import { expectFitsNarrowPhone, expectNoViolations, freezeClock, open } from './support.ts'
+import { endSession, expectFitsNarrowPhone, expectNoViolations, freezeClock, open } from './support.ts'
 
 const sos = (page: Page) => page.getByRole('link', { name: /^SOS/ }).filter({ visible: true })
 const used = (page: Page) => page.waitForRequest('**/api/sos/uses')
@@ -82,7 +82,7 @@ test('the suggestion for someone goes when their session ends elsewhere', async 
   await sos(page).click()
   await expect(page.getByRole('heading', { name: 'Box breathing' })).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click()
-  await page.context().clearCookies({ name: 'MOCK' })
+  await endSession(page)
   await page.getByRole('link', { name: 'History' }).click()
   await expect(page).toHaveURL('/welcome')
   await sos(page).click()

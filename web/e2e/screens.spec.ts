@@ -1,6 +1,6 @@
 import { expect, type Route, test } from '@playwright/test'
 import type { Preset } from '../mock/state.ts'
-import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
+import { endSession, expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
 
 /** Every screen, in a state in which it can be reached. */
 const screens: [string, Preset][] = [
@@ -193,7 +193,7 @@ test('the side of a large screen goes all the way down a long page', async ({ pa
 
 test('the session ending elsewhere leads back to the start', async ({ page }) => {
   await open(page, 'home')
-  await page.context().clearCookies({ name: 'MOCK' })
+  await endSession(page)
   await page.getByRole('link', { name: 'History' }).click()
   await expect(page).toHaveURL('/welcome')
 })

@@ -1,5 +1,5 @@
 import { expect, type Page, type Request, test } from '@playwright/test'
-import { expectFitsNarrowPhone, expectGoodScreen, freezeClock, open } from './support.ts'
+import { endSession, expectFitsNarrowPhone, expectGoodScreen, freezeClock, open } from './support.ts'
 
 const api = (page: Page, method: string, path: string, body?: unknown) =>
   page.evaluate(
@@ -352,7 +352,7 @@ test('journal: the session ending elsewhere asks before the words go', async ({ 
   await openActivity(page, 'CAL-09')
   await page.getByRole('button', { name: 'Start writing' }).click()
   await page.getByRole('textbox').first().fill('Tea with Sam')
-  await page.context().clearCookies({ name: 'MOCK' })
+  await endSession(page)
   await page.getByRole('button', { name: 'I’ve finished writing' }).click()
   await expect(page.getByRole('dialog', { name: 'Leave without your words?' })).toBeVisible()
   await page.getByRole('button', { name: 'Stay here' }).click()
