@@ -61,7 +61,7 @@ test.describe('plan and time', () => {
   })
 
   test('doesn’t promise a new week to someone without one', async ({ page }) => {
-    for (const [preset, words] of [['calm', 'Your sessions fit the new time'], ['core-only', 'as soon as you choose a plan']] as const) {
+    for (const [preset, words] of [['calm', 'fit the new time from now on'], ['core-only', 'as soon as you choose a plan']] as const) {
       await open(page, preset, '/settings/plan')
       await page.getByRole('button', { name: 'Save time' }).click()
       await expect(page.getByText(words)).toBeVisible()

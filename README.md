@@ -30,5 +30,5 @@ Open `http://localhost:8080`. No email is really sent: `http://localhost:8080/lo
 ## Working on it
 
 - Start each branch from `main` and name it after its purpose, for example `feature/daily-check-in` or `fix/late-sync-duplicates`.
-- CI runs on every push. It builds and tests the backend on a real MySQL, tests the web app in a browser, builds the container, checks every YAML file and scans the whole history for secrets.
+- CI runs on every push. It builds and tests the backend on a real MySQL, tests the web app in a browser, also together with the real backend, builds the container, checks every YAML file and scans the whole history for secrets.
 - Never commit a secret or a real person's data. If a secret gets in, revoke it first, then remove it.

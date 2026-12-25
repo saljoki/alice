@@ -35,12 +35,12 @@ test('changing the email address, long after signing in', async ({ page }) => {
   expect(await read(page, '/api/identity')).toEqual({ email: next })
   expect((await subjects(page, former))[0]).toBe('Your email address for Alice has changed')
 
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL('/welcome')
   await signIn(page, next)
   await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
   await page.goto('/settings/account')
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL('/welcome')
   await signIn(page, former)
   await expect(page.getByRole('heading', { name: 'You’re new here' })).toBeVisible()
@@ -166,7 +166,7 @@ test('deleting the account closes it at once, with an email and a date', async (
 
   await page.goto('/')
   await expect(page).toHaveURL('/locked')
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await signIn(page, email)
   await expect(page.getByRole('heading', { name: 'Your account will be deleted' })).toBeVisible()
   // Agreeing again doesn't call it off.
@@ -183,7 +183,7 @@ test('signing out leaves nothing on the screen, in this window or another', asyn
   await expect(other.getByText('Activities you finish show up here.')).toBeVisible()
   await page.bringToFront()
   await page.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL('/welcome')
   await page.goBack()
   await expect(page).toHaveURL('/welcome')
