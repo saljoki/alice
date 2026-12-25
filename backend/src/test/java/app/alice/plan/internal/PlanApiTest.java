@@ -37,7 +37,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
@@ -45,8 +44,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockReset;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -112,10 +109,6 @@ class PlanApiTest {
     JsonMapper json;
     @Autowired
     JdbcClient jdbc;
-    @Autowired
-    ApplicationEventPublisher events;
-    @Autowired
-    PlatformTransactionManager transactions;
     @Autowired
     PlanPersonalData personalData;
 
@@ -248,14 +241,6 @@ class PlanApiTest {
         assertThat(activities(after)).containsExactly(activity(before, 0), "MOV-05", "CAL-06");
         assertThat(after.get("done").asInt()).isEqualTo(1);
         assertThat(after.get("weekStart")).isEqualTo(before.get("weekStart"));
-    }
-
-    @Test
-    void aMissedPlanChangeIsCaughtUpWhenTheWeekIsRead() {
-        accept(CALM);
-        when(allocations.current(user)).thenReturn(Optional.of(allocation(Allocation.Plan.FLEXIBLE, MOVE)));
-
-        assertThat(activities(week())).contains("MOV-05", "CAL-06");
     }
 
     @Test
@@ -641,15 +626,14 @@ class PlanApiTest {
         assertThat(jdbc.sql("SELECT COUNT(*) FROM plan_slot WHERE user_id = ?").param(Uuids.toBytes(other)).query(Integer.class).single()).isEqualTo(3);
     }
 
-    /** What the allocation module does when the user accepts. */
+    /** The user accepts and sees the week, as in the web app. */
     private void accept(FocusArea... focusAreas) {
         accept(Allocation.Plan.FLEXIBLE, focusAreas);
     }
 
     private void accept(Allocation.Plan plan, FocusArea... focusAreas) {
-        Allocation allocation = allocation(plan, focusAreas);
-        when(allocations.current(user)).thenReturn(Optional.of(allocation));
-        new TransactionTemplate(transactions).executeWithoutResult(status -> events.publishEvent(new Allocations.PlanChanged(user, allocation)));
+        when(allocations.current(user)).thenReturn(Optional.of(allocation(plan, focusAreas)));
+        week();
     }
 
     private Allocation allocation(Allocation.Plan plan, FocusArea... focusAreas) {

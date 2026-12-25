@@ -52,10 +52,7 @@ import app.alice.plan.internal.WeekGenerator.Reason;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * The Flexible Plan of one user: this week's activities and what the user does with them.
@@ -98,15 +95,10 @@ class PlanService {
     }
 
     /**
-     * Starts or changes the plan as soon as the user has accepted it. Runs after that transaction, so a failure here
-     * can't undo the acceptance. The next time the user opens the week, {@link #week} catches up.
+     * The plan starts, or follows other focus areas, when the week is read for the first time after that. Doing it at once,
+     * after the transaction of the acceptance, took a second database connection while the first was still in use: thirty
+     * requests at the same moment then waited for each other, and everyone else for them.
      */
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    @Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
-    void planChanged(Allocations.PlanChanged event) {
-        currentWeek(event.userId());
-    }
-
     WeekView week(UUID userId) {
         return currentWeek(userId).map(week -> view(userId, week)).orElse(WeekView.NONE);
     }
