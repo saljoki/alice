@@ -33,6 +33,15 @@ class OddRequestsTest {
                 .hasStatus(HttpStatus.BAD_REQUEST).bodyJson().doesNotHavePath("$.code");
     }
 
+    /** The limit above is for JSON. YAML would go around it, and long YAML takes minutes to read. */
+    @Test
+    void yamlIsNeitherReadNorWritten() {
+        assertThat(mvc.post().uri("/api/auth/code").with(TestUsers.signedIn(TestUsers.create(service)))
+                .contentType(MediaType.APPLICATION_YAML).content("email: someone@example.com"))
+                .hasStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        assertThat(mvc.get().uri("/api/auth/session").accept(MediaType.APPLICATION_YAML)).hasStatus(HttpStatus.NOT_ACCEPTABLE);
+    }
+
     /** With a resolver, Spring reads uploads for every address, and a broken one ends in a server error. */
     @Test
     void uploadsAreOff() {
