@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, type ReactNode, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { alice } from '../../api/alice.ts'
 import { hasCode } from '../../api/client.ts'
 import type { ConsentDecision, ConsentType } from '../../api/types.ts'
@@ -123,15 +123,24 @@ function Turned18Step({ onDone }: { onDone: (turned18: boolean) => void }) {
   )
 }
 
-/** Nothing was sent, and nothing stays in the browser (D-30). */
-const TooYoungStep = () => (
+/**
+ * Nothing stays in the browser (D-30).
+ *
+ * @param addressLeft an address was sent earlier and may still be stored. If it wasn't confirmed, or can't be deleted
+ * now, a nightly job does it (one_time_code and pending_signup in config/retention.yaml)
+ */
+const TooYoungStep = ({ addressLeft }: { addressLeft: boolean }) => (
   <Page title="Alice is for people aged 18 and over">
     <div className="stack">
       <p className="lead">Thank you for telling us. Alice was made for adults, so you can’t join yet.</p>
       <p>If something is on your mind, you don’t have to wait to talk to someone. Here is who you can call or text now.</p>
     </div>
     <HelpList />
-    <p className="soft">We haven’t kept anything you entered.</p>
+    <p className="soft">
+      {addressLeft
+        ? 'Your email address will be gone within 3 days at the latest. We haven’t kept anything else you entered.'
+        : 'We haven’t kept anything you entered.'}
+    </p>
   </Page>
 )
 
@@ -141,13 +150,20 @@ const Step = ({ title, children }: { title: string; children: ReactNode }) => (
   </Page>
 )
 
-/** Consent and age first, and only then an address: nothing leaves the browser before the age check passes (D-30, D-31). */
+/** Kept with the entry in the browser's history, so that a reload doesn't change what the screen says. */
+type RefusedState = { addressSent: boolean } | null
+
+/**
+ * Consent and age first, and only then an address: nothing leaves the browser before the age check passes (D-30, D-31).
+ * Only someone who tried to sign in first, or went back to another year, has sent an address by then.
+ */
 export function JoinPage() {
   const client = useQueryClient()
   const [params, setParams] = useSearchParams()
   const [draft, setDraft] = useState(readDraft)
   const [tooLate, setTooLate] = useState(false)
   const step = reachableStep(params.get('step'), draft)
+  const refused = useLocation().state as RefusedState
 
   const go = (next: JoinStep, change: Partial<JoinDraft> = {}, replace = false) => {
     const changed = { ...draft, ...change }
@@ -156,10 +172,13 @@ export function JoinPage() {
     setParams({ step: next }, { replace })
     return changed
   }
-  const refuse = () => {
+  const abandon = useMutation({ mutationFn: alice.abandonSignup })
+  const refuse = ({ email, signupToken }: JoinDraft) => {
     setDraft({})
     forgetDraft()
-    setParams({ step: 'too-young' }, { replace: true })
+    if (signupToken) abandon.mutate(signupToken)
+    else abandon.reset()
+    setParams({ step: 'too-young' }, { replace: true, state: { addressSent: email !== undefined } satisfies RefusedState })
   }
 
   const create = useMutation({
@@ -175,8 +194,8 @@ export function JoinPage() {
       forgetDraft()
       startSession(client, { signedIn: true }, me)
     },
-    onError: (error) => {
-      if (hasCode(error, 'under_18')) refuse()
+    onError: (error, sent) => {
+      if (hasCode(error, 'under_18')) refuse(sent)
       if (!hasCode(error, 'invalid_signup_token')) return
       setTooLate(true)
       const { signupToken: _, ...rest } = draft
@@ -203,16 +222,16 @@ export function JoinPage() {
           entered={draft.birthYear}
           onDone={(birthYear) => {
             const answer = ageAnswer(birthYear, new Date().getFullYear())
-            if (answer === 'too_young') refuse()
+            if (answer === 'too_young') refuse(draft)
             else if (answer === 'ask_turned_18') go('turned-18', { birthYear, turned18: undefined })
             else afterAge({ birthYear, turned18: false })
           }}
         />
       )
     case 'turned-18':
-      return <Turned18Step key={step} onDone={(turned18) => (turned18 ? afterAge({ turned18 }) : refuse())} />
+      return <Turned18Step key={step} onDone={(turned18) => (turned18 ? afterAge({ turned18 }) : refuse(draft))} />
     case 'too-young':
-      return <TooYoungStep key={step} />
+      return <TooYoungStep key={step} addressLeft={refused?.addressSent === true && !abandon.isSuccess} />
     case 'email':
       return (
         <Step key={step} title="What’s your email address?">

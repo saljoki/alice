@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Page, type Route, test } from '@playwright/test'
 import { expectFitsNarrowPhone, expectGoodScreen, fillInNext, open } from './support.ts'
 
 const thisYear = new Date().getFullYear()
@@ -18,6 +18,7 @@ const askForCode = async (page: Page, email: string) => {
   else await fillInNext(page, 'Email address', email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
 }
+const nothingKept = 'We haven’t kept anything you entered.'
 const chooseTime = async (page: Page) => {
   await page.getByRole('group', { name: 'How many days a week' }).getByRole('radio', { name: '3', exact: true }).check()
   await page.getByRole('group', { name: 'How many minutes' }).getByRole('radio', { name: '30', exact: true }).check()
@@ -113,10 +114,62 @@ test('someone under 18 is refused kindly, gets help, and nothing is sent or kept
   await enterYear(page, thisYear - 17)
   await expect(page.getByRole('heading', { name: 'Alice is for people aged 18 and over' })).toBeFocused()
   await expect(page.getByRole('link', { name: 'Call 116 123' })).toBeVisible()
+  await expect(page.getByText(nothingKept)).toBeVisible()
   await expectGoodScreen(page)
   await expectFitsNarrowPhone(page)
   expect(writes).toEqual([])
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+})
+
+const goneSoon = 'Your email address will be gone within 3 days at the latest. We haven’t kept anything else you entered.'
+
+const signInThenJoin = async (page: Page, year: number) => {
+  await open(page, 'signed-out', '/sign-in')
+  await askForCode(page, 'new@example.com')
+  await fillInNext(page, 'Code', '123456')
+  await page.getByRole('link', { name: 'Create an account' }).click()
+  await agree(page)
+  await enterYear(page, year)
+}
+
+test('an address that was confirmed before is deleted at once if its owner is under 18, without saying why', async ({ page }) => {
+  const writes = watchWrites(page)
+  const held: Route[] = []
+  await page.route('**/api/auth/abandon-signup', (route) => void held.push(route))
+  await signInThenJoin(page, thisYear - 17)
+  await expect(page.getByRole('heading', { name: 'Alice is for people aged 18 and over' })).toBeFocused()
+  await expect(page.getByText(goneSoon)).toBeVisible()
+  await expectFitsNarrowPhone(page)
+  await expect.poll(() => held).toHaveLength(1)
+  await held[0]!.continue()
+  await expect(page.getByText(nothingKept)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Alice is for people aged 18 and over' })).toBeFocused()
+  expect(writes.slice(2)).toEqual([{ url: '/api/auth/abandon-signup', body: { signupToken: 'mock-signup-token' } }])
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+})
+
+test('an address that can’t be deleted at once is not said to be gone, also after a reload', async ({ page }) => {
+  await page.route('**/api/auth/abandon-signup', (route) => route.abort())
+  await signInThenJoin(page, thisYear - 17)
+  await expect(page.getByRole('link', { name: 'Call 116 123' })).toBeVisible()
+  await expect(page.getByText(goneSoon)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(goneSoon)).toBeVisible()
+})
+
+test('someone who goes back to another year after asking for a code hears that the address is still there', async ({ page }) => {
+  const writes = watchWrites(page)
+  await open(page, 'signed-out', '/join')
+  await agree(page)
+  await enterYear(page, 1990)
+  await askForCode(page, 'new@example.com')
+  await expect(page.getByLabel('Code')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByLabel('Email address')).toBeVisible()
+  await page.goBack()
+  await enterYear(page, thisYear - 17)
+  await expect(page.getByText(goneSoon)).toBeVisible()
+  expect(writes.map((one) => one.url)).toEqual(['/api/auth/code'])
 })
 
 test('someone turning 18 this year is asked whether they already have', async ({ page }) => {

@@ -79,6 +79,15 @@ class SignupService implements Signups {
         return SessionCookie.set(sessions.create(signup.userId()), values.session().absolute());
     }
 
+    /**
+     * Forgets a confirmed address at once, for someone who turned out to be too young (D-30). Only the sign-up goes: an
+     * account that already exists stays. An unknown token changes nothing, so this can be repeated.
+     */
+    @Transactional("identityTransactionManager")
+    public void abandon(String signupToken) {
+        identity.sql("DELETE FROM pending_signup WHERE token_hash = ?").param(Tokens.hash(signupToken)).update();
+    }
+
     @Override
     public List<UUID> neverFinished(List<UUID> userIds) {
         if (userIds.isEmpty()) {

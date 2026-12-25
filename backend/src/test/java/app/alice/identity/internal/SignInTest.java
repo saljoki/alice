@@ -9,6 +9,7 @@ import app.alice.BackendTest;
 import app.alice.Browser;
 import app.alice.LocalMailConfiguration.LocalMail;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -250,6 +251,62 @@ class SignInTest {
     }
 
     @Test
+    void someoneTooYoungLeavesNoAddressBehindAndTheLimitsStillCount() {
+        String address = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        String signupToken = browser.confirmNewAddress(address);
+        assertThat(rowsWith(address)).isEqualTo(1);
+
+        assertThat(abandon(browser, signupToken)).hasStatus(HttpStatus.NO_CONTENT)
+                .headers().doesNotContainHeader(HttpHeaders.SET_COOKIE);
+        assertThat(abandon(browser, signupToken)).hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(rowsWith(address)).isZero();
+        assertThat(browser.createAccount(signupToken)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
+                .extractingPath("$.code").isEqualTo("invalid_signup_token");
+        browser.requestCode(address);
+        browser.requestCode(address);
+        assertThat(browser.post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address)))
+                .hasStatus(HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    /** The sign-up token works for an hour, also once there is an account. */
+    @Test
+    void givingUpASignUpNeverTouchesAnAccountThatExists() {
+        String address = Browser.newAddress();
+        Browser browser = new Browser(mvc, mail);
+        String signupToken = browser.confirmNewAddress(address);
+        browser.createAccount(signupToken);
+        String accountId = Browser.read(browser.get("/api/me"), "$.accountId");
+
+        assertThat(abandon(browser, signupToken)).hasStatus(HttpStatus.NO_CONTENT);
+
+        assertThat(browser.get("/api/me")).hasStatusOk();
+        Browser phone = new Browser(mvc, mail);
+        phone.verify(address, phone.requestCode(address));
+        assertThat(phone.get("/api/me")).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.accountId", id -> assertThat(id).isEqualTo(accountId))
+                .hasPathSatisfying("$.access", access -> assertThat(access).isEqualTo("active"));
+    }
+
+    @RepeatedTest(5)
+    void givingUpAndJoiningAtTheSameMomentLeavesAWholeAccountOrNone() {
+        String address = Browser.newAddress();
+        String signupToken = new Browser(mvc, mail).confirmNewAddress(address);
+        List<Browser> browsers = List.of(new Browser(mvc, mail), new Browser(mvc, mail));
+
+        List<Integer> answers = IntStream.range(0, 2).parallel().mapToObj(i -> i == 0
+                ? abandon(browsers.get(i), signupToken) : browsers.get(i).createAccount(signupToken))
+                .map(result -> result.getResponse().getStatus()).toList();
+
+        assertThat(answers.getFirst()).isEqualTo(204);
+        boolean joined = answers.getLast() == 201;
+        assertThat(answers.getLast()).isIn(201, 422);
+        assertThat(browsers.getLast().get("/api/me")).hasStatus(joined ? HttpStatus.OK : HttpStatus.UNAUTHORIZED);
+        assertThat(rowsWith(address)).isEqualTo(joined ? 1 : 0);
+    }
+
+    @Test
     void signingInAgainReplacesTheSessionOfThisBrowser() {
         String address = Browser.newAddress();
         Browser browser = new Browser(mvc, mail);
@@ -277,6 +334,19 @@ class SignInTest {
         assertThat(identity.sql("SELECT COUNT(*) FROM user_session WHERE token_hash = ?")
                 .param(Tokens.hash(browser.sessionToken())).query(Integer.class).single()).isEqualTo(1);
         assertThat(output).doesNotContain(address).doesNotContain(browser.sessionToken());
+    }
+
+    private static MvcTestResult abandon(Browser browser, String signupToken) {
+        return browser.post("/api/auth/abandon-signup", "{\"signupToken\": \"%s\"}".formatted(signupToken));
+    }
+
+    /** In every table of this database that can hold an address. */
+    private int rowsWith(String address) {
+        return identity.sql("""
+                        SELECT (SELECT COUNT(*) FROM pending_signup WHERE email = :address)
+                            + (SELECT COUNT(*) FROM one_time_code WHERE email = :address)
+                            + (SELECT COUNT(*) FROM account_identity WHERE email = :address)""")
+                .param("address", address).query(Integer.class).single();
     }
 
     private static String wrong(String code) {

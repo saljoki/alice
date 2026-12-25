@@ -141,6 +141,7 @@ const handlers: Record<string, Handler> = {
     state.freshSignIn = true
     return reply(200, { status: 'signed_in' })
   },
+  'POST /auth/abandon-signup': () => nothing,
   'POST /auth/sign-out': ({ state }) => {
     state.signedIn = false
     return nothing

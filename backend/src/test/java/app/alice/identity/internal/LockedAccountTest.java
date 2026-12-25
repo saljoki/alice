@@ -32,7 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LockedAccountTest {
 
     private static final Set<String> PUBLIC = Set.of("GET /api/auth/session", "POST /api/auth/code",
-            "POST /api/auth/verify", "POST /api/auth/sign-out", "POST /api/account", "GET /api/safety/resources");
+            "POST /api/auth/verify", "POST /api/auth/abandon-signup", "POST /api/auth/sign-out", "POST /api/account",
+            "GET /api/safety/resources");
     private static final Set<String> OPEN_WHEN_LOCKED = Set.of("GET /api/me", "GET /api/consents", "POST /api/consents",
             "GET /api/privacy/export", "POST /api/privacy/account-deletion", "POST /api/auth/sign-out-everywhere");
 
