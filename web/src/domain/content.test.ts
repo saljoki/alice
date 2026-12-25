@@ -26,8 +26,8 @@ describe('help content', () => {
 })
 
 describe('consent texts', () => {
-  it('has one text for each consent, with its version', () => {
-    expect(consentTexts.map((one) => one.type)).toEqual(['service', 'health_data', 'reminders'])
+  it('has a text with its version for what the web asks. Only an app that sends reminders asks about them', () => {
+    expect(consentTexts.map((one) => one.type)).toEqual(['service', 'health_data'])
     expect(consentTexts.every((one) => one.version !== '')).toBe(true)
   })
   it('refuses a consent without a version', () => {

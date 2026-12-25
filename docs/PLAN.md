@@ -185,7 +185,7 @@ The API, the scoring, the rules and the content are shared with the web. These i
 | A-2 | The R1 screens, following the mobile flows |
 | A-3 | Offline check-ins and activity records, sent later (the API already accepts late and repeated ones) |
 | A-4 | S2 on the device, with the nightly server check, both tested with the same cases (M1-6) |
-| A-5 | Reminders (M1-8), journal in an encrypted database (M3-6), recorded audio (M3-2) |
+| A-5 | Reminders (M1-8) and the consent to them, which the web app doesn't ask for (P-06), journal in an encrypted database (M3-6), recorded audio (M3-2) |
 | A-6 | Forced update (M4-9) and store submission (M4-13) |
 
 ### R2 Calm Programme

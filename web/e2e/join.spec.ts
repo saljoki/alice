@@ -62,7 +62,6 @@ test('joining goes from consent to the first questions, and every step is access
     consents: [
       { type: 'service', given: true },
       { type: 'health_data', given: true },
-      { type: 'reminders', given: false },
     ],
   })
   expect(await page.evaluate(() => sessionStorage.getItem('alice.join'))).toBeNull()
@@ -90,7 +89,7 @@ test('joining works with the keyboard alone', async ({ page }) => {
   await open(page, 'signed-out', '/join')
   const press = (...keys: string[]) => keys.reduce(async (before, key) => before.then(() => page.keyboard.press(key)), Promise.resolve())
   await page.getByRole('checkbox').first().focus()
-  await press('Space', 'Tab', 'Space', 'Tab', 'Tab', 'Enter')
+  await press('Space', 'Tab', 'Space', 'Tab', 'Enter')
   await expect(page.getByRole('heading', { name: 'What year were you born?' })).toBeFocused()
   await press('Tab')
   await page.keyboard.type('1990')

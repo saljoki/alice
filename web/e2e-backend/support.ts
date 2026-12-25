@@ -1,5 +1,5 @@
 import { type APIResponse, expect, type Page } from '@playwright/test'
-import consents from '../src/generated/consents.json' with { type: 'json' }
+import { consentTexts } from '../src/domain/consentTexts.ts'
 
 /** Everything the page or the backend got wrong during a journey. */
 export function watchForErrors(page: Page): string[] {
@@ -89,7 +89,7 @@ export async function newUser(page: Page, { timeZone = 'Europe/London', daysPerW
     signupToken,
     birthYear: 1990,
     timeZone,
-    consents: consents.map(({ type, version, required }) => ({ type, given: required, wordingVersion: version })),
+    consents: consentTexts.map(({ type, version }) => ({ type, given: true, wordingVersion: version })),
   })
   await page.clock.setSystemTime(await backendTime(page))
   if (until === 'profile') return email

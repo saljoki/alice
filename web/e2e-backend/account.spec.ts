@@ -96,10 +96,6 @@ test('withdrawing consent pauses everything, and agreeing again brings it back',
   await expect(other.getByRole('heading', { name: '0 of 3 this week' })).toBeVisible()
 
   await page.goto('/settings/privacy')
-  await page.getByRole('button', { name: 'I agree Reminders' }).click()
-  await expect(page.getByRole('button', { name: 'Withdraw Reminders' })).toBeVisible()
-  await page.getByRole('button', { name: 'Withdraw Reminders' }).click()
-  await expect(page.getByRole('button', { name: 'I agree Reminders' })).toBeVisible()
   await page.getByRole('button', { name: 'Withdraw Use of my health information' }).click()
   await page.getByRole('button', { name: 'Withdraw my consent' }).click()
   await expect(page.getByRole('heading', { name: 'Alice is paused' })).toBeVisible()

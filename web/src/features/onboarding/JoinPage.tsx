@@ -34,8 +34,7 @@ function ConsentStep({ given, onDone }: { given: ConsentDecision[] | undefined; 
     <Page title="Your data, your choice">
       <form ref={form} className="form-stack" onSubmit={submit} noValidate>
         <p>
-          Alice needs your agreement for the first two before you can start. The third is up to you. You can read more in the{' '}
-          <Link to="/privacy">privacy notice</Link> and the <Link to="/terms">terms of use</Link>.
+          Alice needs your agreement to both before you can start. You can read more in the <Link to="/privacy">privacy notice</Link> and the <Link to="/terms">terms of use</Link>.
         </p>
         <div className="stack">
           {consentTexts.map(({ type, required, title, text }) => (
