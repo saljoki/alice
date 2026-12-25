@@ -87,8 +87,13 @@ export function createQueryClient(): QueryClient {
     },
   })
   client.setQueryDefaults(['unsent-checkin'], { gcTime: Infinity })
-  // Out of date at once: whoever comes back to that tab may have signed in again elsewhere.
-  signedOutHere.addEventListener('message', () => client.setQueryData<Session>(queries.session().queryKey, { signedIn: false }, { updatedAt: 0 }))
+  signedOutHere.addEventListener('message', () => {
+    // The next person to sign in may come back to this tab. Only an open activity stays, for unsaved words in a journal.
+    const stays: unknown[] = ['session', 'activity-session', 'programme-session']
+    client.removeQueries({ predicate: (query) => !stays.includes(query.queryKey[0]) })
+    // Out of date at once, so that this tab asks again who is signed in.
+    client.setQueryData<Session>(queries.session().queryKey, { signedIn: false }, { updatedAt: 0 })
+  })
   return client
 }
 

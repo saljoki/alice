@@ -175,13 +175,16 @@ test('deleting the account closes it at once, with an email and a date', async (
   expect(await read(page, '/api/me')).toMatchObject({ access: 'locked', lockedBecause: 'deletion', deletionOn })
 })
 
-test('signing out leaves nothing on the screen, in this window or another', async ({ page, context }) => {
-  const email = await newUser(page)
+test('signing out leaves nothing on the screen or for the next person, in this window or another', async ({ page, context, browser }) => {
+  const nextPerson = await newUser(await (await browser.newContext()).newPage())
+  await newUser(page)
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await tap(page, 'Stress', 9)
+  await tap(page, 'Mood', 1)
+  await expect(page.getByText('You can change this until midnight.')).toBeVisible()
   const other = await context.newPage()
-  await other.goto('/history')
-  await expect(other.getByText('Activities you finish show up here.')).toBeVisible()
+  await other.goto('/')
+  await expect(other.getByRole('slider', { name: 'Stress' })).toHaveAttribute('aria-valuetext', '9 of 10')
   await page.bringToFront()
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
@@ -191,10 +194,10 @@ test('signing out leaves nothing on the screen, in this window or another', asyn
   await page.goBack()
   await expect(page).toHaveURL('/welcome')
 
-  await signIn(page, email)
+  await signIn(page, nextPerson)
   await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
   await other.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
-  await expect(other.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await expect(other.getByRole('slider', { name: 'Stress' })).toHaveAttribute('aria-valuetext', 'Not answered yet')
 })
 
 test('signing out everywhere on a device that was signed out before says so, and works after signing in', async ({ page, browser }) => {
@@ -204,7 +207,7 @@ test('signing out everywhere on a device that was signed out before says so, and
   await expect(phone.getByRole('heading', { name: 'How is today?' })).toBeVisible()
   const everywhere = page.getByRole('button', { name: 'Sign out on all devices' })
   await page.goto('/settings/account')
-  await expect(everywhere).toBeVisible()
+  await expect(page.getByText(email)).toBeVisible() // or a late answer would show that the session has ended
   await call(page, 'POST', '/api/auth/sign-out') // in another tab
   await everywhere.click()
   await expect(page.getByRole('alert')).toContainText('your other devices may still be signed in')
