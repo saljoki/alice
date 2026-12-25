@@ -64,6 +64,9 @@ export const queries = {
     }),
 }
 
+/** Signing out counts for every tab of this browser. The others would go on showing everything until someone uses them. */
+const signedOutHere = new BroadcastChannel('alice.signed-out')
+
 export function createQueryClient(): QueryClient {
   /** Any call can be the one that finds out that the session ended, that the account is locked or that a new day began. */
   const onError = (error: unknown) => {
@@ -84,12 +87,18 @@ export function createQueryClient(): QueryClient {
     },
   })
   client.setQueryDefaults(['unsent-checkin'], { gcTime: Infinity })
+  // Out of date at once: whoever comes back to that tab may have signed in again elsewhere.
+  signedOutHere.addEventListener('message', () => client.setQueryData<Session>(queries.session().queryKey, { signedIn: false }, { updatedAt: 0 }))
   return client
 }
 
 /** Call after signing in, creating the account or signing out: nothing of the previous state may survive. */
 export function startSession(client: QueryClient, session: Session, me?: Me): void {
-  if (!session.signedIn) forgetWaiting()
+  if (!session.signedIn) {
+    forgetWaiting()
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- only a window has a target
+    signedOutHere.postMessage(null)
+  }
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
   if (me) client.setQueryData(queries.me().queryKey, me)
   client.setQueryData(queries.session().queryKey, session)

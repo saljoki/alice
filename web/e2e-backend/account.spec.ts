@@ -186,14 +186,15 @@ test('signing out leaves nothing on the screen, in this window or another', asyn
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page).toHaveURL('/welcome')
+  // Nobody has to touch the other window first.
+  await expect(other).toHaveURL('/welcome')
   await page.goBack()
   await expect(page).toHaveURL('/welcome')
-  await other.bringToFront()
-  await other.getByRole('link', { name: 'Settings' }).click()
-  await expect(other).toHaveURL('/welcome')
 
   await signIn(page, email)
   await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
+  await other.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))
+  await expect(other.getByRole('heading', { name: 'How is today?' })).toBeVisible()
 })
 
 test('signing out everywhere on a device that was signed out before says so, and works after signing in', async ({ page, browser }) => {
