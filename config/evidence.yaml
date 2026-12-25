@@ -2,6 +2,10 @@
 # this file now holds the live values (D-17). An entry counts only once a named person has signed it off: fill in
 # signedOffBy and signedOffOn (YYYY-MM-DD). Other files refer to an entry with, for example, `evidence: [E01]`. Until every
 # entry they refer to is signed, the release gate keeps the application from starting in production.
+#
+# Every rule, measure and activity needs an entry (principle P1). If science agrees that one can go without, record it
+# under exemptions, with the name the release gate uses for it, the reason, who agreed and when:
+#   - {item: questionnaires/fitness.yaml, reason: Why it needs no evidence, agreedBy: Full name, agreedOn: 2027-01-31}
 entries:
   - id: E01
     appliesTo: "M03"
@@ -275,3 +279,22 @@ entries:
     directness: "Indirect (rationale for limiting searching)"
     signedOffBy:
     signedOffOn:
+
+# Rules and measures whose values have no evidence field next to them. An empty list means that the spec gives none.
+others:
+  - {id: M01, name: Daily stress, evidence: []}
+  - {id: M02, name: Daily mood, evidence: []}
+  - {id: M14, name: Willingness to follow a plan, evidence: []}  # only asked with the Calm Programme
+  - {id: M16, name: Body mass index, evidence: []}               # only asked with the Calm Programme
+  - {id: M17, name: Age, evidence: []}
+  - {id: M18, name: Sex, evidence: []}
+  - {id: M19, name: Time commitment, evidence: []}
+  - {id: S1, name: Yes to the safety question, evidence: []}
+  - {id: S2, name: Sustained high distress, evidence: []}
+  - {id: S3, name: High outcome score, evidence: [E09]}
+  - {id: S4, name: The user asks for help, evidence: []}
+  - {id: D-46, name: How a week is put together, evidence: []}
+  - {id: D-47, name: Learning from ratings, evidence: []}
+  - {id: D-70, name: Shorter breathing meditation for higher trait anxiety, evidence: [E09, E27]}
+
+exemptions: []

@@ -9,8 +9,13 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.util.StringUtils;
 
-/** The evidence register, {@code evidence.yaml}. */
-record EvidenceFile(List<Entry> entries) {
+/**
+ * The evidence register, {@code evidence.yaml}.
+ *
+ * @param others     rules and measures whose values have no evidence field next to them
+ * @param exemptions agreed exceptions for a rule, measure or activity without evidence (M0-7)
+ */
+record EvidenceFile(List<Entry> entries, List<Other> others, List<Exemption> exemptions) {
 
     EvidenceFile {
         Set<String> ids = new HashSet<>();
@@ -23,6 +28,23 @@ record EvidenceFile(List<Entry> entries) {
 
     Optional<Entry> find(String id) {
         return entries.stream().filter(entry -> entry.id().equals(id)).findFirst();
+    }
+
+    boolean isExempt(String item) {
+        return exemptions.stream().anyMatch(exemption -> exemption.item().equals(item));
+    }
+
+    record Other(String id, String name, List<String> evidence) {
+    }
+
+    /** @param item as the release gate names it, for example {@code questionnaires/fitness.yaml} */
+    record Exemption(String item, String reason, String agreedBy, LocalDate agreedOn) {
+
+        Exemption {
+            if (!StringUtils.hasText(item) || !StringUtils.hasText(reason) || !StringUtils.hasText(agreedBy) || agreedOn == null) {
+                throw new IllegalArgumentException("evidence.yaml: an exemption needs an item, a reason, a name and a date");
+            }
+        }
     }
 
     record Entry(String id, String appliesTo, String claim, String citation, String type, String directness,

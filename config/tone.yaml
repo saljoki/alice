@@ -1,7 +1,7 @@
 # Which tone suits whom (R18, tone rules T01 to T25, D-56) and the words no interface text may contain.
 # All of it is an educated guess until engagement data says more.
 status: draft
-evidence: [E03, E04, E05, E24]
+evidence: [E03, E04, E24]  # and E05 for T10 and T11, once they are on
 
 # Each style belongs to one dimension (see ToneProfile). Between the two limits nothing applies and the text is neutral.
 rules:

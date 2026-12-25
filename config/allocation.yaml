@@ -1,47 +1,47 @@
 # Thresholds and mappings of the allocation rules R01 to R13 and R17, R19 to R23. R18 (tone) is in tone.yaml.
 # The shape of each rule is Java: AllocationRules (D-16). Every value is a starting estimate (E11) until science signs
 # it off. "At least" and "at most" include the number itself.
-# R05, R06, R10, R11 and R23 have no evidence ID in the specification. An empty list means exactly that.
+# The evidence register gives E11 for the thresholds of R01 to R12. An empty list means that the specification gives none.
 
 needBand:                      # R01, R02, R03
   status: draft
-  evidence: [E01, E02, E10]
+  evidence: [E01, E02, E10, E11]
   moderatePerceivedStressAtLeast: 14
   elevatedPerceivedStressAtLeast: 27
   elevatedStateAnxietyAtLeast: 44
 
 structureFit:                  # R04. Also needs the user's own yes to following a plan. R05 and R06 build on it
   status: draft
-  evidence: [E03]
+  evidence: [E03, E11]
   conscientiousnessAtLeast: 15
 
 gentlerPace:                   # R07
   status: draft
-  evidence: [E03, E09]
+  evidence: [E03, E09, E11]
   neuroticismAtLeast: 15
   traitAnxietyAtLeast: 40
 
 focusArea:                     # R08, R09. R10: Calm when neither applies
   status: draft
-  evidence: [E04, E07, E08]
+  evidence: [E04, E07, E08, E11]
   moveActiveDaysAtMost: 1
   connectLonelinessAtLeast: 6
   connectPositiveRelationsAtMost: 21
 
 addOn:                         # R11, R22
   status: draft
-  evidence: [E29, E34]
+  evidence: [E11, E29, E34]
   lifeAreaAtLeast: 7
   standard: {sessionsPerWeek: 2, weeks: 4}
   gentler: {sessionsPerWeek: 1, weeks: 8}
 
 reallocation:                  # R12
   status: draft
-  evidence: [E01]
+  evidence: [E01, E11]
   perceivedStressChangeAtLeast: 5
   dailyStressChangeAtLeast: 2.0
   dailyStressDays: 14
-  waitDaysAfterDecline: 28     # D-53
+  waitDaysAfterDecline: 28     # D-53. Only for the monthly checks, never for weeks 4 and 8
 
 startToRun:                    # R13. Worked out and logged, not offered before R4
   status: draft

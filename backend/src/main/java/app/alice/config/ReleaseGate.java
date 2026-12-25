@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * Keeps drafts away from real people (M0-7): the application doesn't start while anything in {@code config} is
- * unapproved. Local runs, tests and staging set {@code alice.release.allow-draft=true} and get a warning instead.
+ * Keeps drafts away from real people (M0-7): the application doesn't start while anything in {@code config} that this
+ * release uses is unapproved. Local runs, tests and staging set {@code alice.release.allow-draft=true} and get a warning instead.
  */
 @Component
 class ReleaseGate {
@@ -21,8 +21,8 @@ class ReleaseGate {
     ReleaseGate(ConfigFiles files, List<ReleaseCheck> checks,
             @Value("${alice.release.allow-draft:false}") boolean allowDraft,
             @Value("${alice.questionnaire-texts:}") String questionnaireTexts) {
-        List<String> blockers = new ArrayList<>(
-                SignOffs.missing(files.trees(), files.load("evidence.yaml", EvidenceFile.class)));
+        List<String> blockers = new ArrayList<>(SignOffs.missing(files.trees(), files.load("evidence.yaml", EvidenceFile.class),
+                files.load("release.yaml", ConfigFiles.ReleaseFile.class).offered()));
         if (!StringUtils.hasText(questionnaireTexts)) {
             blockers.add("alice.questionnaire-texts isn't set, so the licensed questionnaire wording is missing");
         }
