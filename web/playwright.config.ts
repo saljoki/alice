@@ -10,8 +10,11 @@ const chrome = { ...devices['Desktop Chrome'], permissions: ['clipboard-write'] 
 export const firefox = { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'browser.formfill.enable': false } } }
 const desktop = { width: 1280, height: 860 }
 
-/** One browser at a time: `E2E_BROWSER=webkit npm run e2e`. The two Chromium projects cover both layouts and both themes. */
-const projects: Record<string, Project[]> = {
+/** One browser at a time: `E2E_BROWSER=webkit npm run e2e`. */
+export const browser = (process.env.E2E_BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit'
+
+/** The two Chromium projects cover both layouts and both themes. */
+const projects: Record<typeof browser, Project[]> = {
   chromium: [
     { name: 'phone, light', use: { ...chrome, viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'light' } },
     { name: 'desktop, dark', use: { ...chrome, viewport: desktop, colorScheme: 'dark' } },
@@ -19,6 +22,8 @@ const projects: Record<string, Project[]> = {
   firefox: [{ name: 'Firefox, desktop', use: { ...firefox, viewport: desktop, colorScheme: 'light' } }],
   webkit: [{ name: 'WebKit, iPhone', use: { ...devices['iPhone 17'], colorScheme: 'dark' } }],
 }
+// Playwright would run Chromium without a word.
+if (!(browser in projects)) throw new Error(`There is no E2E_BROWSER "${browser}"`)
 
 /** Runs against the built app with the mock API. */
 export default defineConfig({
@@ -27,7 +32,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
   use: { baseURL: `http://localhost:${port}`, locale: 'en-GB', timezoneId: 'Europe/London', serviceWorkers: 'block' },
-  projects: projects[process.env.E2E_BROWSER ?? 'chromium'],
+  projects: projects[browser],
   webServer: {
     command: `npm run preview:mock -- --port ${port} --strictPort`,
     port,

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { firefox } from './playwright.config.ts'
+import { browser, firefox } from './playwright.config.ts'
 
 const browsers = {
   // Without it, Chromium keeps the service worker out when nobody has signed the certificate.
@@ -7,7 +7,6 @@ const browsers = {
   firefox,
   webkit: devices['iPhone 17'],
 }
-const browser = (process.env.E2E_BROWSER ?? 'chromium') as keyof typeof browsers
 
 /**
  * Runs whole journeys against the real backend, which has to be running:
