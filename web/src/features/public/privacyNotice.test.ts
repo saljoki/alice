@@ -47,6 +47,11 @@ test('the privacy notice names everything that Alice stores about someone. If no
   for (const start of Object.values(entries)) expect(kept.filter(({ what }) => what.startsWith(start)), start).toHaveLength(1)
 })
 
+test('the privacy notice says when an unused account is deleted', () => {
+  expect(config('retention.yaml')).toMatchObject({ limits: { inactiveAfter: 'P24M' } })
+  expect(kept.find(({ what }) => what.startsWith('When you signed in'))!.why).toContain('2 years')
+})
+
 test('the privacy notice gives the period in config/retention.yaml', () => {
   const words: Record<string, string> = { P12M: '12 months', P90D: '90 days', P1D: 'days' }
   for (const { name, keep } of tables.filter((table) => table.name in entries && table.basis !== 'none')) {
