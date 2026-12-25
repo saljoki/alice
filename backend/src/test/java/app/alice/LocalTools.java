@@ -47,7 +47,7 @@ class LocalTools {
     /** Plain links and forms are enough here, without the token that the web app sends with every save. */
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
-    SecurityFilterChain openToolbox(HttpSecurity http) throws Exception {
+    SecurityFilterChain localToolsSecurity(HttpSecurity http) throws Exception {
         return http.securityMatcher("/local/**").csrf(csrf -> csrf.disable()).build();
     }
 

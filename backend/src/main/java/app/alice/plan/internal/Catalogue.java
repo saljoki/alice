@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import app.alice.config.ConfigFiles;
 import app.alice.plan.Activities;
@@ -112,7 +111,7 @@ class Catalogue implements Activities {
 
     /** At least one breath in and one out, and every part says which it is, how it reads and how long it takes. */
     private static boolean isBreath(List<Phase> rhythm) {
-        return rhythm.stream().map(Phase::kind).collect(Collectors.toSet()).containsAll(Set.of(Breath.IN, Breath.OUT))
+        return rhythm.stream().map(Phase::kind).toList().containsAll(Set.of(Breath.IN, Breath.OUT))
                 && rhythm.stream().allMatch(phase -> phase.kind() != null && phase.label() != null && !phase.label().isBlank()
                         && phase.seconds() > 0);
     }
