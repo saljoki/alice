@@ -16,16 +16,20 @@ Alice is published by [name and address of the company]. That company decides ho
 
 ### What we keep, why, and for how long
 
-- **Your email address.** To sign you in and to write to you about your account. As long as you have an account.
-- **What you agreed to, and when.** To be able to show that you agreed. Up to 6 years after your account is gone.
-- **Your year of birth, your sex if you tell us, and the time you have.** To check that you are an adult and to plan around your week. As long as you have an account. If you change an answer, we keep the earlier one for 12 months.
-- **Your answers to our questions.** To suggest a plan and to point you to help. 12 months. The results worked out from them stay as long as you have an account.
-- **Your daily check-ins.** To show you how your days have been, and to point you to help. 12 months day by day, then as an average for each week.
-- **Your plans and the activities you did.** To choose your next activities and to show you your history. As long as you have an account.
-- **When Alice showed you where to find help.** To make sure that this works. As long as you have an account.
-- **How the app is used.** To see what works and what doesn’t. 12 months.
+- **Your email address.** To sign you in and to write to you about your account. As long as you have an account. An address that you type in but don’t use in the end is gone within 3 days.
+- **What you agreed to and when, and a note once your account is deleted.** To be able to show both. Up to 6 years after your account is gone.
+- **When you signed in, and when you last used Alice.** To keep you signed in, and to write to you before we delete an account that nobody has used for 2 years. Each sign-in for 90 days. Your last visit, and when we wrote to you about it, as long as you have an account.
+- **Your year of birth, your sex if you tell us, and the time you have.** To check that you are an adult and to plan around your week. Your sex doesn’t change your plan. It helps us check that Alice works well for everyone. As long as you have an account. If you change an answer, we keep the earlier one for 12 months.
+- **Your time zone.** So that your days and weeks start at the right time. As long as you have an account.
+- **Your answers to our questions.** To suggest a plan and to point you to help. 12 months, or a few days if you don’t finish a questionnaire. The results worked out from them stay as long as you have an account.
+- **Your daily check-ins.** To show you how your days have been, to choose your next activities, and to point you to help. 12 months day by day, then as an average for each week.
+- **Your plans and the activities you did, for how long, and how you rated them.** To choose your next activities and to show you your history. As long as you have an account. With each suggestion, we keep the results it was based on.
+- **When you used an SOS exercise, and your stress before and after if you tell us.** To find out whether the exercises help. As long as you have an account.
+- **When and why Alice showed you where to find help.** To make sure that this works. The reason can be a Yes to the question about harming yourself, high scores, very high stress, or that you opened the list yourself. As long as you have an account, together with the scores or ratings behind it.
+- **Which parts of Alice you use.** To see what works and what doesn’t. 12 months. After that, we only keep numbers about everyone together.
+- **How often a sign-in code was asked for or tried.** To stop abuse. This is stored in a form that doesn’t show us your email address or internet address. A few days.
 
-Your height and weight, if we ask for them, are used once to work out your body mass index. Only that number is kept.
+What we delete stays in our backups for up to 35 days more.
 
 ### What stays with you
 
@@ -33,7 +37,9 @@ What you write in a journalling activity never leaves your device. We can’t re
 
 ### Why we are allowed to use it
 
-We need your email address, your year of birth and your activities to provide Alice to you: that is our contract with you. Answers about stress, anxiety and wellbeing count as health information. We use them only because you clearly agreed to it, and you can withdraw that at any time.
+We need your email address, your sign-ins, your year of birth, your time zone, the time you have and your activities to provide Alice to you: that is our contract with you. Answers about stress, anxiety and wellbeing count as health information. So does what they lead to or say about you, such as your plan, your use of SOS, which parts of Alice you use and when Alice showed you help. We use all of this only because you clearly agreed to it, and you can withdraw that at any time.
+
+The law asks us to be able to show what you agreed to, and that we deleted your account.
 
 ### How your plan is chosen
 
@@ -45,7 +51,11 @@ We don’t sell your data, and nobody gets it for their own purposes. Companies 
 
 ### On your device
 
-Alice uses two cookies, one to keep you signed in and one to protect you from forged requests. Your choice of colours and things that couldn’t be sent yet are stored in your browser. There are no advertising or tracking cookies.
+Alice uses two cookies, one to keep you signed in and one to protect you from forged requests. There are no advertising or tracking cookies. Your browser also keeps:
+
+- The app itself, so that help and SOS open without a connection, and your choice of colours.
+- What you have entered while you are joining or signing in, such as your year of birth and your email address, until you are in or close the tab.
+- Activities you finished, when you opened help, and when you used SOS with your stress before and after. They stay there with the number of your account until they have reached us. If you sign out before that, they are deleted.
 
 ### Your rights
 
@@ -178,7 +188,7 @@ It can take a minute or two. Look in your junk folder, and check that the addres
 
 ### I can’t get into my old email address any more
 
-While you’re still signed in somewhere, you can change the address under Your account. If you aren’t, write to us.
+You can change the address under Your account, but for your safety we first send a code to the old one. If you can’t read it there, write to us: [how we make sure that it’s you].
 
 ### An activity doesn’t suit me
 

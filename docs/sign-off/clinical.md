@@ -4,7 +4,7 @@
 
 **Alice in short.** Alice is a wellbeing app for adults in the UK, first as a website. New users answer 120 questions. Fixed rules turn the answers into a suggested plan of up to 3 activities a week, such as a walk, a meditation or some writing. Once a day, users can record their stress and mood. They can open a short breathing exercise (called SOS) or a list of help services at any time. Alice makes no diagnosis and uses no artificial intelligence. Nobody at Alice watches the answers.
 
-**How to answer.** Write "approved", "change to ..." or a comment under each item, with your full name and the date. You can answer in a Word copy or by email with the number of the item. Alice won't open to the public before every item has an answer. Codes such as D-38 or P-46 lead to our notes on [decisions](../DECISIONS.md) and [open problems](../PROBLEMS.md). You don't need them to answer. The other files that an item refers to stand at the end of the Word copy.
+**How to answer.** Write "approved", "change to ..." or a comment under each item, with your full name and the date. You can answer in a Word copy or by email with the number of the item. Alice won't open to the public before every item has an answer. If something that you approved has to change later, we ask you again. Codes such as D-38 or P-46 lead to our notes on [decisions](../DECISIONS.md) and [open problems](../PROBLEMS.md). You don't need them to answer. The other files that an item refers to stand at the end of the Word copy.
 
 **Where to start.** Clinical 1 to 3 matter most: they are where someone in distress could get too little help. "The specification" is Alice's technical specification, version 0.1, which set most of these rules. We have no study for the rules in Clinical 1, 4 and 6. If you agree to them without one, please add a short reason. We have to record it.
 
@@ -16,8 +16,8 @@ At the end of the first questions, everyone is asked:
 
 "The past two weeks" stands above it, and "Take your time. There is no right or wrong answer." below. The answers are Yes and No. In the overview of all questions, it is called "One important question".
 
-- **After a Yes,** the help screen (Clinical 5) opens at once. With "Continue", the user goes on to a normal plan (D-35).
-- **Nobody is told.** Alice records that and when the help screen was shown. A No is not recorded as an answer, only that the question was answered.
+- **After a Yes,** the help screen (Clinical 5) opens at once and stays until the user closes it. With "Continue", they go on to a normal plan (D-35).
+- **Nobody is told, and nobody follows up.** Alice records that and when the help screen was shown. A No is not recorded as an answer, only that the question was answered.
 
 Please look at these points:
 
@@ -25,6 +25,7 @@ Please look at these points:
 - **It is asked once,** on joining, and never again, not in week 4 or 8 either. If it moves forward, people who take more than 7 days to join are asked a second time.
 - **After a Yes, no reminder stays on the home screen.** After a high questionnaire score (Clinical 2), one does for 28 days (P-113).
 - **Without a connection,** a Yes still opens the help screen. But it is not on record until the user answers again (P-46).
+- **Is it enough that Alice shows the help list after a Yes?** The lawyer is asked whether the law wants more (Legal 4).
 - The wording is a draft from the specification, not a validated question.
 
 We have no study for this rule. *Not agreed yet.* We have none for the question either. *Not agreed yet.*
@@ -109,7 +110,9 @@ Please look at these points:
 
 - **Before launch, someone has to call or text each number once.**
 - The message says "things are hard right now" also to someone who only wanted to look at the list (P-38).
-- For under-18s there is no service for young people, such as Childline (P-39).
+- **There is no service for young people,** such as Childline (P-39). Under-18s see this list when they are refused. Nobody checks the year of birth, so some of them will use Alice anyway.
+- **There is no service for domestic abuse** (P-39), and no button to leave Alice quickly. A partner or parent who reads along is the likeliest danger that our [threat model](../THREAT_MODEL.md) found.
+- **People in distress may answer our emails.** Our [runbook](../RUNBOOK.md) says to send them these numbers first and to tell you the same day. Is that right? Nobody is named yet to read the replies (P-114).
 - NHS 111 is described for England, Scotland and Wales, and Lifeline covers Northern Ireland. Alice doesn't ask where people are (D-40).
 
 > **Your answer** (approved, change to ..., or a comment):

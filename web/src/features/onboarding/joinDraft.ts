@@ -9,6 +9,8 @@ export type JoinDraft = {
   email?: string
   /** The address is confirmed: a new account needs no second code. */
   signupToken?: string
+  /** Every address that a code was asked for. Even if asking failed, it may have reached the server. */
+  sent?: string[]
 }
 
 const key = 'alice.join'
@@ -34,6 +36,9 @@ export function keepDraft(draft: JoinDraft): void {
     // Without storage the steps still work, as long as the page isn't reloaded.
   }
 }
+
+/** Call before asking for a code. */
+export const withSent = (draft: JoinDraft, address: string): JoinDraft => ({ ...draft, sent: [...new Set([...(draft.sent ?? []), address])] })
 
 export function forgetDraft(): void {
   try {

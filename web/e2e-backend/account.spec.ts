@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
 import { fillInNext } from '../e2e/support.ts'
+import { consentTexts } from '../src/domain/consentTexts.ts'
 import { backendTime, call, codeFor, emailsTo, newEmail, newUser, read, signIn, tap, travel, watchForErrors } from './support.ts'
 
 const enter = async (page: Page, email: string, before?: string) => fillInNext(page, 'Code', await codeFor(page, email, before))
@@ -236,6 +237,56 @@ test('someone unknown who signs in can join without another code', async ({ page
   await expect(page).toHaveURL('/about-you')
   expect(await read(page, '/api/identity')).toEqual({ email })
   expect(errors).toEqual([])
+})
+
+test('someone who signs in and turns out to be under 18 leaves no sign-up behind', async ({ page }) => {
+  const errors = watchForErrors(page)
+  await page.goto('/')
+  const confirmed = page.waitForResponse('**/api/auth/verify')
+  await signIn(page, newEmail())
+  const { signupToken } = (await (await confirmed).json()) as { signupToken: string }
+  await page.getByRole('link', { name: 'Create an account' }).click()
+  await page.getByText('Use of my data to run Alice').click()
+  await page.getByText('Use of my health information').click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await fillInNext(page, 'Year of birth', String((await backendTime(page)).getUTCFullYear() - 15))
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Alice is for people aged 18 and over' })).toBeVisible()
+  await expect(page.getByText('We haven’t kept anything you entered.')).toBeVisible()
+  expect(errors).toEqual([])
+  const joining = { signupToken, birthYear: 1990, timeZone: 'Europe/London', consents: consentTexts.map(({ type, version }) => ({ type, given: true, wordingVersion: version })) }
+  expect(await (await call(page, 'POST', '/api/account', joining)).json()).toMatchObject({ code: 'invalid_signup_token' })
+})
+
+test('an account whose confirmation got lost is not deleted by a year under 18, and its owner hears of it', async ({ page }) => {
+  const email = newEmail()
+  await page.route('**/api/account', async (route) => {
+    await route.fetch()
+    await route.abort()
+  })
+  await page.goto('/join')
+  await page.getByText('Use of my data to run Alice').click()
+  await page.getByText('Use of my health information').click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await fillInNext(page, 'Year of birth', '1990')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await fillInNext(page, 'Email address', email)
+  await page.getByRole('button', { name: 'Send me a code' }).click()
+  await enter(page, email)
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'What’s your email address?' })).toBeVisible()
+  await page.goBack()
+  await fillInNext(page, 'Year of birth', String((await backendTime(page)).getUTCFullYear() - 15))
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText('An account was already set up with your email address.')).toBeVisible()
+  await expect(page.getByText('We haven’t kept')).toHaveCount(0)
+
+  // Whoever can read the emails can still sign in, and so delete it.
+  await page.context().clearCookies()
+  await page.goto('/')
+  await signIn(page, email)
+  await expect(page).toHaveURL('/about-you')
 })
 
 test('days and minutes can be changed and count for the next activity', async ({ page }) => {

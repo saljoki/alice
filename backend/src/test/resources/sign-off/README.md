@@ -5,7 +5,7 @@ What the reviewers have to approve before real people can use Alice, in plain wo
 | Who | Read | About |
 |----------------|--------------------------|----------------------------------------|
 | **Clinical reviewer** (not named yet) | [clinical.md](clinical.md) | Help for people in distress, breathing exercises, meditation, exercise |
-| **Lawyer** (not named yet) | [legal.md](legal.md) | Consent, privacy, deletion, age, public pages, emails |
+| **Lawyer** (not named yet) | [legal.md](legal.md) | Consent, privacy, deletion, age, public pages, emails, risks |
 | **Science** (Eva Feredoes) | [science.md](science.md) | Questionnaires, evidence, the rules for the plan, tone and texts |
 
 Two more files belong to them: [activities.md](activities.md) with all instructions, and [public-pages.md](public-pages.md) with the privacy notice, terms and support pages.
@@ -43,7 +43,7 @@ Keep filled-in copies out of this repository while it is public. Names and dates
 **How an answer gets into `config/`**
 
 - **"Change to ...":** change the value, generate these files again, and ask the reviewer to look at the item once more. Some values are in two files. `RepeatedValuesTest` says which. Raise the `version` of a consent or questionnaire when its text or scoring changes ([how that works for questionnaires](../../config/questionnaires/README.md)).
-- **"Approved" for a place in the table below:** once *all* items next to it are approved, change its status and note who and when: `status: approved  # Full Name, 2027-01-31`. The release gate reads only the word `approved`, not the comment (P-110).
+- **"Approved" for a place in the table below:** once *all* items next to it are approved, change its status and note who and when: `status: approved  # Full Name, 2027-01-31`. The release gate reads only the word `approved`. It checks neither the comment nor whether something below has changed since (P-110, P-149). So whenever you change an approved value, set its status back to `draft` and ask again. A new value needs a status too, its own or one above it.
 - **"Approved" for a study** (Science 4, E27 also Clinical 7): fill in `signedOffBy` and `signedOffOn` in `evidence.yaml`. The release gate needs both.
 - **"No evidence needed"** (Science 5, Clinical 1, 4 and 6): add it to `exemptions` in `evidence.yaml`, with `item`, `reason`, `agreedBy` and `agreedOn`. `item` is the name that the release gate prints, for example `evidence.yaml > others > S1`.
 - **Exact wording of a questionnaire** (Science 1): it goes into the private file `alice.questionnaire-texts`, never into this repository.

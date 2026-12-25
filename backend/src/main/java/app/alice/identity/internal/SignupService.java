@@ -11,6 +11,7 @@ import app.alice.common.ApiException;
 import app.alice.common.Uuids;
 import app.alice.identity.Consents.Choice;
 import app.alice.identity.Signups;
+import app.alice.identity.internal.OneTimeCodes.Purpose;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -25,16 +26,18 @@ class SignupService implements Signups {
     private final ConsentLedger ledger;
     private final ConsentWordings wordings;
     private final Sessions sessions;
+    private final OneTimeCodes codes;
     private final IdentityValues values;
     private final Clock clock;
 
     SignupService(@IdentityDb JdbcClient identity, Identities identities, ConsentLedger ledger, ConsentWordings wordings,
-            Sessions sessions, IdentityValues values, Clock clock) {
+            Sessions sessions, OneTimeCodes codes, IdentityValues values, Clock clock) {
         this.identity = identity;
         this.identities = identities;
         this.ledger = ledger;
         this.wordings = wordings;
         this.sessions = sessions;
+        this.codes = codes;
         this.values = values;
         this.clock = clock;
     }
@@ -77,6 +80,29 @@ class SignupService implements Signups {
             throw invalidToken();
         }
         return SessionCookie.set(sessions.create(signup.userId()), values.session().absolute());
+    }
+
+    /**
+     * Forgets a confirmed address at once, for someone who turned out to be too young (D-30). An unknown token changes
+     * nothing, so this can be repeated.
+     *
+     * <p>It never touches an account, whoever it belongs to. If there is one, because the answer to {@link #complete}
+     * got lost, whoever holds the token has to hear of it, or they would believe that nothing is left.
+     */
+    @Transactional("identityTransactionManager")
+    public void abandon(String signupToken) {
+        byte[] token = Tokens.hash(signupToken);
+        // The same lock as in complete: an account that is just being created counts.
+        Optional<EmailAddress> email = identity.sql("SELECT email FROM pending_signup WHERE token_hash = ? FOR UPDATE")
+                .param(token).query((row, n) -> new EmailAddress(row.getString("email"))).optional();
+        if (email.isEmpty()) {
+            return;
+        }
+        if (identities.find(email.get()).isPresent()) {
+            throw ApiException.conflict("account_exists", "This address has an account. It can only be deleted by signing in");
+        }
+        codes.withdraw(Purpose.SIGN_IN, email.get().value());
+        identity.sql("DELETE FROM pending_signup WHERE token_hash = ?").param(token).update();
     }
 
     @Override

@@ -11,6 +11,8 @@ export const alice = {
   session: () => get<T.Session>('/api/auth/session'),
   requestCode: (email: string) => post<void>('/api/auth/code', { email }),
   verifyCode: (email: string, code: string) => post<T.VerifyResult>('/api/auth/verify', { email, code }),
+  abandonSignup: (signupToken: string) =>
+    request<void>('POST', '/api/auth/abandon-signup', { body: { signupToken }, keepalive: true }),
   signOut: () => post<void>('/api/auth/sign-out'),
   signOutEverywhere: () => post<void>('/api/auth/sign-out-everywhere'),
   identity: () => get<T.Identity>('/api/identity'),

@@ -4,7 +4,7 @@
 
 **Alice in short.** Alice is a wellbeing app for adults in the UK, first as a website. New users answer 120 questions. Fixed rules turn the answers into a suggested plan of up to 3 activities a week, such as a walk, a meditation or some writing. Once a day, users can record their stress and mood. They can open a short breathing exercise (called SOS) or a list of help services at any time. Alice makes no diagnosis and uses no artificial intelligence. Nobody at Alice watches the answers.
 
-**How to answer.** Write "approved", "change to ..." or a comment under each item, with your full name and the date. You can answer in a Word copy or by email with the number of the item. Alice won't open to the public before every item has an answer. Codes such as D-38 or P-46 lead to our notes on [decisions](../DECISIONS.md) and [open problems](../PROBLEMS.md). You don't need them to answer. The other files that an item refers to stand at the end of the Word copy.
+**How to answer.** Write "approved", "change to ..." or a comment under each item, with your full name and the date. You can answer in a Word copy or by email with the number of the item. Alice won't open to the public before every item has an answer. If something that you approved has to change later, we ask you again. Codes such as D-38 or P-46 lead to our notes on [decisions](../DECISIONS.md) and [open problems](../PROBLEMS.md). You don't need them to answer. The other files that an item refers to stand at the end of the Word copy.
 
 **Where to start.** Science 1 to 5 matter most. Without the permissions and the exact wording in Science 1, Alice can't be used at all. "The specification" is Alice's technical specification, version 0.1, with its spreadsheet. The values below started as a copy of it, and what we added or changed is marked. "Our choice" means that the specification says nothing about it.
 
@@ -499,7 +499,7 @@ The full instructions are in [activities.md](activities.md).
 - **Stress:** from "None at all" to "As much as it gets"
 - **Mood:** from "Very low" to "Very good"
 
-There is one check-in a day, and it can be changed until midnight. Users can't fill in earlier days (D-60). They see their own last 14 days as a curve. One that was made without a connection still counts if it arrives within 14 days.
+There is one check-in a day, and it can be changed until midnight. Users can't fill in earlier days (D-60). They see their own last 14 days as a curve. The website needs a connection for it (P-40). In the later mobile app, one that was made without a connection still counts if it arrives within 14 days.
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -619,7 +619,7 @@ Each text has a neutral wording for everyone, followed by the versions for some 
 - Always: "This is a place to start. You can change it whenever you like."
 - Only with the Calm Programme, so not yet: "You’ve had a lot on your mind lately and you like a clear plan, so a programme of eight weeks could suit you."
 
-Please look at this point: two of the texts have no place in Alice yet, the one after a longer break and the daily reminder (P-115).
+Please look at this point: two of the texts have no place in Alice yet (P-115), the one after a longer break and the daily reminder. Reminders come with the mobile app.
 
 > **Your answer** (approved, change to ..., or a comment):
 >

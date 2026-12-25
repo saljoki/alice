@@ -6,7 +6,7 @@ import { Page } from '../../app/Page.tsx'
 import { startSession } from '../../queries/queries.ts'
 import { Button, LinkButton, Status } from '../../ui/index.ts'
 import { EmailForm, SignInCodeForm } from './EmailCode.tsx'
-import { forgetDraft, keepDraft, readDraft } from './joinDraft.ts'
+import { forgetDraft, keepDraft, readDraft, withSent } from './joinDraft.ts'
 import './onboarding.css'
 
 /** `devicesLeft`: someone wanted to sign out everywhere, but this device was signed out already. */
@@ -32,6 +32,7 @@ export function SignInPage() {
           <EmailForm
             startWith={email}
             hint="The one you joined with. We’ll send you a code."
+            onSend={(address) => keepDraft(withSent(readDraft(), address))}
             onSent={(address) => {
               setEmail(address)
               keepDraft({ ...readDraft(), email: address, signupToken: undefined })

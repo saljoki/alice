@@ -20,7 +20,8 @@ export function SupportPage() {
       </Part>
       <Part title="I can’t get into my old email address any more">
         <p>
-          While you’re still signed in somewhere, you can change the address under <Link to="/settings/account">Your account</Link>. If you aren’t, write to us.
+          You can change the address under <Link to="/settings/account">Your account</Link>, but for your safety we first send a code to the old one. If you can’t read it there, write to us:{' '}
+          <ToAdd>how we make sure that it’s you</ToAdd>.
         </p>
       </Part>
       <Part title="An activity doesn’t suit me">
