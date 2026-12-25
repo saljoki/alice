@@ -115,3 +115,5 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-100 | Safety | A second Yes to the safety question days later wasn't recorded if saving the first one had failed halfway. | Each day with a Yes is recorded |
 | P-101 | Calm Programme | Two changes at the same moment could bring back a programme the user had just left. | They wait for each other |
 | P-102 | Upkeep | Start to Run was half built, and several rules, texts and helpers existed twice. | Removed or merged |
+| P-103 | Accessibility | After the app had restarted itself because of a new release, the focus stayed at the top, so a screen reader didn't say which screen had opened. | Focus moves to the heading, as after any change of screen |
+| P-104 | Operations | A deletion job without its folder stopped without saying why, although the runbook quotes a message. | The log names the missing setting |
