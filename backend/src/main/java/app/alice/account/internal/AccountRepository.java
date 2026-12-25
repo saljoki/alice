@@ -135,7 +135,7 @@ class AccountRepository {
                 .param(Timestamp.from(time)).query((row, n) -> Uuids.read(row, "user_id")).list();
     }
 
-    /** The account goes last: as long as it is there, a deletion that broke off is tried again. */
+    /** The account goes last, because its row keeps the account locked. */
     void delete(UUID userId) {
         db.sql("DELETE FROM profile_change WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
         db.sql("DELETE FROM account WHERE user_id = ?").param(Uuids.toBytes(userId)).update();

@@ -94,7 +94,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-13 | Robustness | An impossible date, an upload or a consent without a type gave a server error. | Handled. Thousands of random requests found no other |
 | P-14 | Weekly plan | The total number of sessions wasn't shown. | "6 activities since you started" |
 | P-15, P-16 | Calm Programme | A change of days didn't reach a running programme. People who had joined before the switch were never asked the questions it needs. | Both fixed. Finished sessions also appear in the history |
-| P-19 | Speed | At the start, the web app sent four requests one after the other. | Once it knows that someone is signed in, it asks the other three together. With 200 ms per request, Home opens after 0.48 instead of 0.65 seconds and shows the week after 0.73 instead of 0.87 |
+| P-19 | Speed | At the start, the web app waited for three answers one after the other before it showed anything. | Once it knows that someone is signed in, it asks the rest together. With 200 ms per request, Home opens after 0.47 instead of 0.68 seconds |
 | P-82 | Security | Every signed-in answer replaced the token that protects saves, so a save sent at the same moment was refused at random. In one run, 5 of 12 presses of the help button were lost. | The token stays the same during a session |
 | P-83 | Security | After signing out, a token left in the browser from joining could open the account again. | Signing out deletes it |
 | P-84 | Security | Emails with sign-in codes could have been sent unencrypted. | Encryption is required, otherwise the email isn't sent |
