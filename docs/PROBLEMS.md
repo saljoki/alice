@@ -21,6 +21,10 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
+| P-146 | Medium | Whoever can read someone's email can sign in as them, and the person can't see it. Alice shows no list of signed-in devices, and the runbook has no steps for an account that someone else took over. | List the devices with the day of last use, send an email when a new one signs in, and add the steps to the runbook. An app lock comes with mobile |
+| P-147 | Medium | On a shared computer, closing the browser doesn't sign anyone out. The next person can open Alice for up to 30 days. | Offer "This is a shared device" when signing in: signed out when the browser closes, and after an hour without use |
+| P-148 | Medium | Limits on sign-in codes count per address and per network, never in total. Someone with many networks could try many addresses, and no alarm would go off. The limit also shows whether someone asked for a code for an address in the last 15 minutes. | Count all codes and wrong tries, raise an alarm (M0-10), and count larger IPv6 blocks too. Answer the same when the limit for an address is reached, once the page explains that a code may not come |
+| P-149 | Medium | An approval isn't tied to what was approved. A text, threshold or help number can change later and still counts as approved. Only evidence entries carry a name and a date. | Record name, date and a checksum per file, and have the release gate compare them. Until then, require a review for changes to `config/` |
 
 ## Open: someone else has to decide
 
