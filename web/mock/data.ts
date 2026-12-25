@@ -1,6 +1,6 @@
 import type {
   ActivitySession, ActivitySummary, AddOnArea, LifeArea, Pillar, ProgrammePart, ProgrammeProgress, ProgrammeSession,
-  ProgrammeSessionDetail, Scale, Sos,
+  ProgrammeSessionDetail, RhythmStep, Scale, Sos,
 } from '../src/api/types.ts'
 import { sosFallback } from '../src/domain/sosFallback.ts'
 
@@ -92,10 +92,10 @@ export const activities: ActivitySummary[] = [
 
 export const activityById = (id: string): ActivitySummary => activities.find((one) => one.id === id) ?? activities[0]!
 
-const sighing = [
-  { label: 'Breathe in', seconds: 3 },
-  { label: 'And a little more', seconds: 1 },
-  { label: 'Long breath out', seconds: 6 },
+const sighing: RhythmStep[] = [
+  { kind: 'in', label: 'Breathe in', seconds: 3 },
+  { kind: 'in', label: 'And a little more', seconds: 1 },
+  { kind: 'out', label: 'Long breath out', seconds: 6 },
 ]
 
 export const sessionOf = (one: ActivitySummary): Omit<ActivitySession, 'slotId'> => ({

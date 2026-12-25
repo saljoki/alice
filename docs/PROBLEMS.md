@@ -14,7 +14,6 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-06 | Medium | We ask for consent to reminders, but the web app sends none. | Ask only once reminders exist |
 | P-07 | Medium | Tested in Chromium only. No Firefox, Safari or real screen reader yet. | Part of the accessibility audit (M4-6) |
 | P-08 | Medium | Behind a load balancer, all users could share one sign-in limit if its address isn't trusted. | Check when the infrastructure is built (M0-3) |
-| P-09 | Low | The breathing animation reads "in", "hold" and "out" from the label text, so rewording a label could break it. | Send the kind of each phase |
 | P-17 | Low, R2 | Tone variants and shorter step lists (T16) aren't built for programme sessions. | Build with R2 |
 | P-18 | Medium | Nothing checks our Java libraries for known vulnerabilities. The web libraries had none on 25 December. | Add a scan to CI |
 | P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
@@ -88,6 +87,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-02, P-03 | Release | The release gate stopped R1 because of drafts that only the switched-off programmes use, and didn't notice missing evidence. | It looks at what the release offers. Evidence is required, or an exemption with a name and a date |
 | P-04 | Privacy | A sign-up that broke off left an account that nobody could reach or delete. | Deleted after a day |
 | P-05 | Privacy | During onboarding, two screens had no link to the consent settings. | Added |
+| P-09 | Breathing | The animation read "in", "hold" and "out" from the label text, so rewording a label could have broken it. | Every part of a breath has its own kind in `config/`. Both the backend and the web build stop if one is missing |
 | P-10 | Config | Values that exist in two files could drift apart. | Tests compare them |
 | P-11 | Privacy | The data export lacked several fields and gave days as midnight in UTC. | Completed. A test fails for every new column until it is exported or left out for a reason |
 | P-12, P-51 | Safety | A request repeated after midnight recorded a safety event twice, and the help screen wasn't shown again. | A repeated answer stays one event and shows the screen again |

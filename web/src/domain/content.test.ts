@@ -35,9 +35,12 @@ describe('consent texts', () => {
   })
 })
 
+const step = { kind: 'in', label: 'Breathe in', seconds: 3 }
+const lending = (...rhythm: unknown[]) => ({ activities: [{ id: 'CAL-05', rhythm }] })
+
 describe('SOS exercises', () => {
   const exercise = { id: 'SOS-02', name: 'Sighing', description: 'Slowly', rhythmFrom: 'CAL-05', versions: [{ minutes: 3 }] }
-  const lender = { activities: [{ id: 'CAL-05', rhythm: [{ label: 'Breathe in', seconds: 3 }] }] }
+  const lender = lending(step)
   const plan = { sos: { cyclic_sighing: 'SOS-02' } }
 
   it('has every exercise with its rhythm, and suggests cyclic sighing (D-50)', () => {
@@ -46,13 +49,17 @@ describe('SOS exercises', () => {
     expect(sosFallback.suggested).toBe('SOS-02')
   })
   it('takes the rhythm from the activity it is a short version of', () => {
-    expect(parseSos({ activities: [exercise] }, lender, plan).exercises[0]?.rhythm).toEqual([{ label: 'Breathe in', seconds: 3 }])
+    expect(parseSos({ activities: [exercise] }, lender, plan).exercises[0]?.rhythm).toEqual([step])
   })
   it.each([
     ['an exercise without a rhythm', { ...exercise, rhythmFrom: 'CAL-99' }, plan],
     ['an exercise without a length', { ...exercise, versions: [{}] }, plan],
     ['a suggestion that does not exist', exercise, { sos: { cyclic_sighing: 'SOS-09' } }],
   ])('fails the build for %s', (_, one, suggestion) => expect(() => parseSos({ activities: [one] }, lender, suggestion)).toThrow())
+  it.each(['kind', 'label', 'seconds'])('fails the build for a part of the rhythm without its %s', (key) =>
+    expect(() => parseSos({ activities: [exercise] }, lending(step, { ...step, [key]: undefined }), plan)).toThrow(key))
+  it('fails the build for a part that is neither in, hold nor out', () =>
+    expect(() => parseSos({ activities: [exercise] }, lending({ ...step, kind: 'pause' }), plan)).toThrow('pause'))
 })
 
 it('fails the build for a text without a neutral wording', () => {

@@ -1,12 +1,18 @@
 import { expect, it } from 'vitest'
+import type { RhythmStep } from '../api/types.ts'
 import { clockText, stepAt, stepStart } from './guide.ts'
 import { hasWords, journalText } from './journal.ts'
 import { breathAt, phasesOf, rhythmSeconds } from './rhythm.ts'
 import { sosFallback } from './sosFallback.ts'
 import { runsOf } from './trend.ts'
 
-const sighing = [{ label: 'Breathe in', seconds: 3 }, { label: 'And a little more', seconds: 1 }, { label: 'Long breath out', seconds: 6 }]
-const box = ['Breathe in', 'Hold', 'Breathe out', 'Hold'].map((label) => ({ label, seconds: 4 }))
+// The labels say something else on purpose: only the kind may decide.
+const sighing: RhythmStep[] = [
+  { kind: 'in', label: 'Start without holding back', seconds: 3 },
+  { kind: 'in', label: 'Reach out for a little more', seconds: 1 },
+  { kind: 'out', label: 'Let it all go', seconds: 6 },
+]
+const box = (['in', 'hold', 'out', 'hold'] as const).map((kind): RhythmStep => ({ kind, label: 'Four', seconds: 4 }))
 
 it('fills up in two breaths and lets go in one', () => {
   expect(phasesOf(sighing).map(({ startsAt, from, to }) => [startsAt, from, to])).toEqual([[0, 0, 0.75], [3, 0.75, 1], [4, 1, 0]])
@@ -16,7 +22,7 @@ it('keeps the level while holding, full or empty', () => {
 })
 it('says what to do at any moment, also on the edge between two phases and in a later round', () => {
   const phases = phasesOf(sighing)
-  expect(breathAt(phases, 0)).toEqual({ index: 0, label: 'Breathe in', secondsLeft: 3, level: 0 })
+  expect(breathAt(phases, 0)).toEqual({ index: 0, label: 'Start without holding back', secondsLeft: 3, level: 0 })
   expect(breathAt(phases, 2.9)).toMatchObject({ index: 0, secondsLeft: 1 })
   expect(breathAt(phases, 3)).toMatchObject({ index: 1, secondsLeft: 1, level: 0.75 })
   expect(breathAt(phases, 4)).toMatchObject({ index: 2, secondsLeft: 6, level: 1 })

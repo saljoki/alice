@@ -10,17 +10,14 @@ export type Phase = RhythmStep & {
 
 const secondsOf = (steps: readonly RhythmStep[]) => steps.reduce((sum, step) => sum + step.seconds, 0)
 
-/** The contract only has words, so the words decide: "Hold" keeps the breath, "out" lets it go, all others fill up. */
-const isHold = (step: RhythmStep) => /\bhold\b/i.test(step.label)
-const isOut = (step: RhythmStep) => /\bout\b/i.test(step.label)
-
+/** A round can have several breaths in: together they fill the lungs. A breath out empties them. */
 export function phasesOf(rhythm: readonly RhythmStep[]): Phase[] {
-  const inhale = secondsOf(rhythm.filter((step) => !isHold(step) && !isOut(step)))
+  const inhale = secondsOf(rhythm.filter((step) => step.kind === 'in'))
   const phases: Phase[] = []
   let startsAt = 0
   let level = 0
   for (const step of rhythm) {
-    const to = isHold(step) ? level : isOut(step) ? 0 : Math.min(1, level + step.seconds / inhale)
+    const to = step.kind === 'hold' ? level : step.kind === 'out' ? 0 : Math.min(1, level + step.seconds / inhale)
     phases.push({ ...step, startsAt, from: level, to })
     startsAt += step.seconds
     level = to
