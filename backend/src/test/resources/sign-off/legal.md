@@ -4,17 +4,17 @@
 
 {{include how-to-answer.md}}
 
-**Where to start.** Legal 1 to 4 matter most: they decide what Alice may store at all. Alice handles health information, so the law asks for more than this list. These also have to exist before real people use Alice (L-5 and L-6 in our [plan](../PLAN.md)):
+**Where to start.** Legal 1 to 4 decide what Alice may store at all, and Legal 11 lists the risks that only you can judge. Alice handles health information, so the law asks for more than this list. These also have to exist before real people use Alice (L-5 and L-6 in our [plan](../PLAN.md)):
 
 - the name and address of the company that publishes Alice, which is not decided yet
 - a written opinion on whether Alice is a medical device
-- the data protection impact assessment, and a decision on a data protection officer
+- the data protection impact assessment, and a decision on a data protection officer. Our [threat model](../THREAT_MODEL.md) lists who could harm users, and how
 - contracts with the companies that run the servers and send the emails, and the fee to the Information Commissioner's Office
-- procedures for a data breach, for requests about data and for complaints
+- procedures for a data breach, for requests about data and for complaints. Our drafts are in the [runbook](../RUNBOOK.md)
 
 ## Legal 1. What users agree to
 
-Before anything else, users see "{{web features/onboarding/JoinPage.tsx: Your data, your choice}}" with these boxes. None is ticked in advance.
+Before anything else, users see "{{web features/onboarding/JoinPage.tsx: Your data, your choice}}" with the first two of these boxes. Neither is ticked in advance. The third is for the later mobile app: the website sends no reminders, so it doesn't ask.
 
 {{consents}}
 
@@ -23,16 +23,15 @@ Each choice is stored with its version, the way it was given and the time. Earli
 Please look at these points:
 
 - **When a text changes, nobody is asked again.** People who agreed to the earlier version simply carry on (P-111). The draft terms promise otherwise.
-- **We ask about reminders, but Alice doesn't send any yet** (P-06).
 - Consent to research, which the specification asks for, is left out because nothing uses it (D-34).
 
 {{answer consents.yaml}}
 
 ## Legal 2. Withdrawing consent and deleting the account
 
-- **Withdrawing one of the two required consents** locks Alice at once. Only help, the SOS exercises, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after {{account.yaml > deletion > daysAfterWithdrawal}} days (D-33).
+- **Withdrawing one of the two required consents** locks Alice at once. Only help, the SOS exercises, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after {{account.yaml > deletion > daysAfterWithdrawal}} days (D-33). An email says so (Legal 10), because anyone at an open browser could have done it.
 - **Deleting the account** locks it at once too. Everything is deleted {{account.yaml > deletion > daysAfterRequest}} days later. We promise 30, which leaves time to repeat a deletion that failed.
-- **A sign-up that broke off** is deleted after {{account.yaml > deletion > daysAfterUnfinishedSignup}} day.
+- **A sign-up that broke off** waits for {{account.yaml > deletion > daysAfterUnfinishedSignup}} day. After that, the next nightly job deletes it.
 - **An account nobody uses** is deleted after {{period retention.yaml > limits > inactiveAfter}}, {{period retention.yaml > limits > inactivityNotice}} after an email that says so.
 - **What stays:** the record of what the user agreed to, and the note that the account was deleted, for {{period retention.yaml > limits > proofKeptAfterDeletion}}. Is that period right, and does the law ask for it?
 - Backups are overwritten within 35 days. That is the plan for the servers, which don't exist yet.
@@ -41,15 +40,17 @@ Please look at these points:
 
 ## Legal 3. What is stored, why, and for how long
 
-"As long as the account" means until the account is deleted. Every other period starts with the entry itself.
+"As long as the account" means until the account is deleted. Every other period starts with the entry itself, or when it expires. A nightly job does the deleting, so 1 day can turn into a little over 2.
 
 {{retention}}
 
 Please look at these points:
 
 - **The specification contradicts itself** about the legal basis of at least ten fields. We follow its sheet on data management: contract for account data, explicit consent for everything about health (D-62).
-- **Year of birth, sex and the time a user has** are stored together with health information, so our table names explicit consent. The specification and the draft privacy notice say contract.
-- **The specification doesn't list everything we store.** We added the time zone, the state of the account and of the plan, the minutes walked, the ratings around an SOS exercise, and the tone of the texts (D-66). The tables include them.
+- **Year of birth, sex, time zone and the time a user has** are stored together with health information, so our table names explicit consent. The specification says contract. So does the draft privacy notice, but it names no basis for sex.
+- **Earlier answers.** When users change what they said about their sex or their time, we keep the earlier answer for 12 months. Is it right to keep an earlier answer about sex, although nothing uses it (P-161)?
+- **Counts of sign-in attempts** stand under "Nothing personal", because they hold the email and internet address only in scrambled form. Do you agree?
+- **The specification doesn't list everything we store.** We added the time zone, earlier answers about oneself, the state of the account and of the plan, the minutes walked, the ratings around an SOS exercise, and the tone of the texts (D-66). The tables include them.
 - **The help records** are deleted with the account. The specification proposes to keep them for 3 years. We found no confirmed basis for that (D-63).
 
 {{answer retention.yaml}}
@@ -76,8 +77,8 @@ All texts are in [public-pages.md](public-pages.md). They are our drafts. What s
 
 Please look at these points:
 
-- **What the browser keeps.** Until they are sent, it keeps finished activities and uses of help and SOS, with the internal number of the account. While someone is joining, it also keeps the email address (P-49). The notice only mentions "things that couldn’t be sent yet".
-- **What the notice leaves out.** Alice also stores the time zone, and each use of an SOS exercise with the stress before and after (P-119).
+- **The privacy notice names everything that Alice and the browser store today.** It doesn't cover messages that people send us, because nobody has decided who reads them and how long we keep them (Legal 10).
+- **Someone who has lost their old mailbox** can't change their address by themselves, because we first send a code to the old one. The support page has a gap there: what may we accept as proof that it's them (P-160)?
 
 {{answer }}
 
@@ -94,8 +95,10 @@ The page "Exercise and your health" in [public-pages.md](public-pages.md) says m
 ## Legal 7. Age and sex
 
 - **Alice is for people aged {{account.yaml > minimumAge}} and over.** We ask for the year of birth and store only that. If the year leaves it open, we ask "{{web features/onboarding/JoinPage.tsx: Have you already turned 18?}}" We don't check any proof. Someone who is too young sees the help list, and nothing is sent (D-30).
-- **One exception:** someone who tries to sign in before joining has already confirmed their email address when we ask for their age. If they are too young, we keep the address for up to {{account.yaml > deletion > daysAfterUnfinishedSignup}} day, although the screen says "{{web features/onboarding/JoinPage.tsx: We haven’t kept anything you entered.}}" (P-118).
+- **One exception:** someone who tries to sign in before joining has already given us their email address when we ask for their age. If they are too young, we delete it at once. If they hadn't confirmed it, or the connection breaks, it goes with the nightly job, and the screen says "{{web features/onboarding/JoinPage.tsx: Your email address will be gone within 3 days at the latest.}}"
 - **"{{web features/onboarding/AboutYouPage.tsx: What is your sex? (optional)}}"** has this explanation: "{{web features/onboarding/AboutYouPage.tsx: It doesn’t change your plan. It helps us check that Alice works well for everyone.}}" Nothing else uses the answer, so the data protection impact assessment has to justify it (D-43).
+
+Please look at this point: **the year of birth is the only check.** Someone who is refused can go back and enter another year, so some users will be under {{account.yaml > minimumAge}}. Is that enough for an app like this?
 
 {{answer account.yaml}}
 
@@ -121,7 +124,7 @@ Please look at this point: the specification wants no diagnostic wording anywher
 
 There are no passwords. Users type a code that we email to them.
 
-- A code works once, for {{identity.yaml > code > validMinutes}} minutes and {{identity.yaml > code > tries}} tries. One address gets at most {{identity.yaml > limits > codesPerAddress > 1 > max}} codes in {{identity.yaml > limits > codesPerAddress > 1 > perMinutes}} minutes.
+- A code works once, for {{identity.yaml > code > validMinutes}} minutes and {{identity.yaml > code > tries}} tries. One address gets at most {{identity.yaml > limits > codesPerAddress > 1 > max}} codes in {{identity.yaml > limits > codesPerAddress > 1 > perMinutes}} minutes and {{identity.yaml > limits > codesPerAddress > 2 > max}} in a day.
 - People are signed out after {{identity.yaml > session > idleDays}} days without use, and after {{identity.yaml > session > absoluteDays}} days in any case.
 
 Alice fills in what stands in curly brackets.
@@ -130,7 +133,19 @@ Alice fills in what stands in curly brackets.
 
 Please look at these points:
 
-- Two emails ask people to reply, so somebody has to read that mailbox (P-114).
-- The last email says that we only keep the record of what the user agreed to. We also keep the note that the account was deleted (Legal 2).
+- **Two emails ask people to reply if something is wrong,** and nobody is named yet to read the replies (P-114). A reply can be the only sign that someone else has taken over an account, or that someone was forced to delete it. Who should read them, how fast, and how long may we keep them?
+- **Every email names Alice.** Whoever can read the mailbox learns that the person uses it.
 
 {{answer identity.yaml}}
+
+## Legal 11. Risks that need your decision
+
+These come from our [threat model](../THREAT_MODEL.md). Changes to the app alone can't settle them.
+
+- **The police or a court demands data** (TM-18), for example about custody of a child. What the law demands, we have to hand over, also a Yes to the question about self-harm. Today, our [runbook](../RUNBOOK.md) says to give nothing and to ask the data protection contact, who isn't named yet. Who decides, do we tell the person, and is it enough that the privacy notice says "{{web features/public/PrivacyNoticePage.tsx: We may have to pass data on when the law requires it.}}"?
+- **Someone close reads along** (TM-01, TM-02). Whoever can read a person's email can sign in as them, and Alice doesn't show it. A browser stays signed in until the person signs out, for up to {{identity.yaml > session > idleDays}} days without use. We plan a list of devices and a choice for shared computers (P-146, P-147). Do they have to be there at launch?
+- **Someone is forced to delete their account or to hand over the download** (TM-04). Support can stop a deletion for {{account.yaml > deletion > daysAfterRequest}} days. We can't prevent the rest. The clinical reviewer is asked about help for people who suffer domestic abuse (Clinical 5).
+- **One database system holds both email addresses and answers** (TM-15), in two parts with separate access. Its administrators could see both. Is that separate enough (D-15)?
+- **Other companies would see traces** (TM-16): the server company internet addresses and which pages were opened, the email company addresses and the name Alice. What do the contracts have to say about that?
+
+{{answer }}
