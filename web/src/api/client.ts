@@ -15,6 +15,7 @@ const knownCodes = [
   'invalid_signup_token',
   'invalid_date',
   'email_in_use',
+  'account_exists',
   'session_locked',
   'programme_paused',
   'under_18',

@@ -12,7 +12,7 @@ import { startSession } from '../../queries/queries.ts'
 import { Button, Checkbox, ChoiceList, LinkButton, Loading, problemText, Status, TextField } from '../../ui/index.ts'
 import { HelpList } from '../help/HelpPage.tsx'
 import { EmailForm, SignInCodeForm } from './EmailCode.tsx'
-import { forgetDraft, type JoinDraft, type JoinStep, keepDraft, reachableStep, readDraft } from './joinDraft.ts'
+import { forgetDraft, type JoinDraft, type JoinStep, keepDraft, reachableStep, readDraft, withSent } from './joinDraft.ts'
 import { useFocusOnError } from './useFocusOnError.ts'
 import './onboarding.css'
 
@@ -124,12 +124,13 @@ function Turned18Step({ onDone }: { onDone: (turned18: boolean) => void }) {
 }
 
 /**
- * Nothing stays in the browser (D-30).
- *
- * @param addressLeft an address was sent earlier and may still be stored. If it wasn't confirmed, or can't be deleted
- * now, a nightly job does it (one_time_code and pending_signup in config/retention.yaml)
+ * What the server may still hold about someone who can't join. A nightly job deletes what stays for `days`: the address
+ * (one_time_code and pending_signup in config/retention.yaml) and an account that was only half created.
  */
-const TooYoungStep = ({ addressLeft }: { addressLeft: boolean }) => (
+type Left = 'nothing' | 'days' | 'account'
+
+/** Nothing stays in the browser (D-30). */
+const TooYoungStep = ({ left }: { left: Left }) => (
   <Page title="Alice is for people aged 18 and over">
     <div className="stack">
       <p className="lead">Thank you for telling us. Alice was made for adults, so you can’t join yet.</p>
@@ -137,9 +138,13 @@ const TooYoungStep = ({ addressLeft }: { addressLeft: boolean }) => (
     </div>
     <HelpList />
     <p className="soft">
-      {addressLeft
-        ? 'Your email address will be gone within 3 days at the latest. We haven’t kept anything else you entered.'
-        : 'We haven’t kept anything you entered.'}
+      {left === 'nothing' ? 'We haven’t kept anything you entered.' : null}
+      {left === 'days' ? 'Your email address and anything else that reached us will be gone within 3 days at the latest.' : null}
+      {left === 'account' ? (
+        <>
+          An account was already set up with your email address. You can <Link to="/account-deletion">have it deleted</Link>.
+        </>
+      ) : null}
     </p>
   </Page>
 )
@@ -150,8 +155,11 @@ const Step = ({ title, children }: { title: string; children: ReactNode }) => (
   </Page>
 )
 
-/** Kept with the entry in the browser's history, so that a reload doesn't change what the screen says. */
-type RefusedState = { addressSent: boolean } | null
+/**
+ * What had reached the server before someone was refused. `sign_up`: one confirmed address and nothing else, so giving up
+ * the sign-up deletes everything. Kept with the entry in the browser's history, because a page can be loaded again.
+ */
+type RefusedState = { sent: 'nothing' | 'sign_up' | 'more' } | null
 
 /**
  * Consent and age first, and only then an address: nothing leaves the browser before the age check passes (D-30, D-31).
@@ -165,20 +173,28 @@ export function JoinPage() {
   const step = reachableStep(params.get('step'), draft)
   const refused = useLocation().state as RefusedState
 
-  const go = (next: JoinStep, change: Partial<JoinDraft> = {}, replace = false) => {
-    const changed = { ...draft, ...change }
+  const keep = (changed: JoinDraft) => {
     setDraft(changed)
     keepDraft(changed)
+    return changed
+  }
+  const go = (next: JoinStep, change: Partial<JoinDraft> = {}, replace = false) => {
+    const changed = keep({ ...draft, ...change })
     setParams({ step: next }, { replace })
     return changed
   }
   const abandon = useMutation({ mutationFn: alice.abandonSignup })
-  const refuse = ({ email, signupToken }: JoinDraft) => {
+  const refuse = ({ sent = [], signupToken }: JoinDraft, triedToCreate: boolean) => {
     setDraft({})
     forgetDraft()
     if (signupToken) abandon.mutate(signupToken)
     else abandon.reset()
-    setParams({ step: 'too-young' }, { replace: true, state: { addressSent: email !== undefined } satisfies RefusedState })
+    const state: RefusedState = { sent: sent.length === 0 ? 'nothing' : signupToken && sent.length === 1 && !triedToCreate ? 'sign_up' : 'more' }
+    setParams({ step: 'too-young' }, { replace: true, state })
+  }
+  const left = (): Left => {
+    if (hasCode(abandon.error, 'account_exists')) return 'account'
+    return !refused || refused.sent === 'nothing' || (refused.sent === 'sign_up' && abandon.isSuccess) ? 'nothing' : 'days'
   }
 
   const create = useMutation({
@@ -195,12 +211,14 @@ export function JoinPage() {
       startSession(client, { signedIn: true }, me)
     },
     onError: (error, sent) => {
-      if (hasCode(error, 'under_18')) refuse(sent)
+      // They went back and were refused while this was on its way.
+      if (step === 'too-young') return
+      // The server checks the age before it stores anything.
+      if (hasCode(error, 'under_18')) refuse(sent, false)
       if (!hasCode(error, 'invalid_signup_token')) return
       setTooLate(true)
       const { signupToken: _, ...rest } = draft
-      setDraft(rest)
-      keepDraft(rest)
+      keep(rest)
       setParams({ step: 'email' }, { replace: true })
     },
   })
@@ -222,16 +240,16 @@ export function JoinPage() {
           entered={draft.birthYear}
           onDone={(birthYear) => {
             const answer = ageAnswer(birthYear, new Date().getFullYear())
-            if (answer === 'too_young') refuse(draft)
+            if (answer === 'too_young') refuse(draft, !create.isIdle)
             else if (answer === 'ask_turned_18') go('turned-18', { birthYear, turned18: undefined })
             else afterAge({ birthYear, turned18: false })
           }}
         />
       )
     case 'turned-18':
-      return <Turned18Step key={step} onDone={(turned18) => (turned18 ? afterAge({ turned18 }) : refuse(draft))} />
+      return <Turned18Step key={step} onDone={(turned18) => (turned18 ? afterAge({ turned18 }) : refuse(draft, !create.isIdle))} />
     case 'too-young':
-      return <TooYoungStep key={step} addressLeft={refused?.addressSent === true && !abandon.isSuccess} />
+      return <TooYoungStep key={step} left={left()} />
     case 'email':
       return (
         <Step key={step} title="What’s your email address?">
@@ -239,6 +257,7 @@ export function JoinPage() {
           <EmailForm
             startWith={draft.email}
             hint="We send you a code to sign in with. There is no password to remember."
+            onSend={(address) => keep(withSent(draft, address))}
             onSent={(email) => {
               setTooLate(false)
               // A confirmation belongs to the address it was given for.

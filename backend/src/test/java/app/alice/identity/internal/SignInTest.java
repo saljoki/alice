@@ -255,7 +255,8 @@ class SignInTest {
         String address = Browser.newAddress();
         Browser browser = new Browser(mvc, mail);
         String signupToken = browser.confirmNewAddress(address);
-        assertThat(rowsWith(address)).isEqualTo(1);
+        browser.requestCode(address);
+        assertThat(rowsWith(address)).isEqualTo(2);
 
         assertThat(abandon(browser, signupToken)).hasStatus(HttpStatus.NO_CONTENT)
                 .headers().doesNotContainHeader(HttpHeaders.SET_COOKIE);
@@ -265,28 +266,46 @@ class SignInTest {
         assertThat(browser.createAccount(signupToken)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyJson()
                 .extractingPath("$.code").isEqualTo("invalid_signup_token");
         browser.requestCode(address);
-        browser.requestCode(address);
         assertThat(browser.post("/api/auth/code", "{\"email\": \"%s\"}".formatted(address)))
                 .hasStatus(HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    /** The sign-up token works for an hour, also once there is an account. */
+    /** The sign-up token works for an hour, also once there is an account. The answer to creating it can get lost. */
     @Test
-    void givingUpASignUpNeverTouchesAnAccountThatExists() {
+    void givingUpASignUpNeverTouchesAnAccountButSaysThatThereIsOne() {
         String address = Browser.newAddress();
         Browser browser = new Browser(mvc, mail);
         String signupToken = browser.confirmNewAddress(address);
         browser.createAccount(signupToken);
-        String accountId = Browser.read(browser.get("/api/me"), "$.accountId");
 
-        assertThat(abandon(browser, signupToken)).hasStatus(HttpStatus.NO_CONTENT);
+        for (int i = 0; i < 2; i++) {
+            assertThat(abandon(browser, signupToken)).hasStatus(HttpStatus.CONFLICT).bodyJson()
+                    .extractingPath("$.code").isEqualTo("account_exists");
+        }
 
-        assertThat(browser.get("/api/me")).hasStatusOk();
-        Browser phone = new Browser(mvc, mail);
-        phone.verify(address, phone.requestCode(address));
-        assertThat(phone.get("/api/me")).hasStatusOk().bodyJson()
-                .hasPathSatisfying("$.accountId", id -> assertThat(id).isEqualTo(accountId))
-                .hasPathSatisfying("$.access", access -> assertThat(access).isEqualTo("active"));
+        assertStillThere(browser, address);
+    }
+
+    @Test
+    void givingUpASignUpLeavesSomeoneElseAloneWhoHasTakenTheAddressSince() {
+        String address = Browser.newAddress();
+        String signupToken = new Browser(mvc, mail).confirmNewAddress(address);
+        Browser owner = new Browser(mvc, mail);
+        owner.signUp(Browser.newAddress());
+        assertThat(owner.post("/api/identity/email-change", "{\"newEmail\": \"%s\"}".formatted(address)))
+                .hasStatus2xxSuccessful();
+        assertThat(owner.post("/api/identity/email-change/confirm", "{\"code\": \"%s\"}".formatted(owner.lastCode(address))))
+                .hasStatusOk();
+
+        assertThat(abandon(new Browser(mvc, mail), signupToken)).hasStatus(HttpStatus.CONFLICT);
+
+        assertStillThere(owner, address);
+    }
+
+    /** Whoever doesn't hold the token of a sign-up learns nothing. */
+    @Test
+    void anUnknownTokenGetsTheSameAnswerAsOneThatWorked() {
+        assertThat(abandon(new Browser(mvc, mail), Tokens.create())).hasStatus(HttpStatus.NO_CONTENT).body().isEmpty();
     }
 
     @RepeatedTest(5)
@@ -299,11 +318,13 @@ class SignInTest {
                 ? abandon(browsers.get(i), signupToken) : browsers.get(i).createAccount(signupToken))
                 .map(result -> result.getResponse().getStatus()).toList();
 
-        assertThat(answers.getFirst()).isEqualTo(204);
+        // Whoever gave up hears which of the two it was.
+        assertThat(answers).isIn(List.of(204, 422), List.of(409, 201));
         boolean joined = answers.getLast() == 201;
-        assertThat(answers.getLast()).isIn(201, 422);
         assertThat(browsers.getLast().get("/api/me")).hasStatus(joined ? HttpStatus.OK : HttpStatus.UNAUTHORIZED);
-        assertThat(rowsWith(address)).isEqualTo(joined ? 1 : 0);
+        assertThat(identity.sql("SELECT COUNT(*) FROM account_identity WHERE email = ?").param(address)
+                .query(Integer.class).single()).isEqualTo(joined ? 1 : 0);
+        assertThat(rowsWith(address)).isEqualTo(joined ? 2 : 0);
     }
 
     @Test
@@ -338,6 +359,17 @@ class SignInTest {
 
     private static MvcTestResult abandon(Browser browser, String signupToken) {
         return browser.post("/api/auth/abandon-signup", "{\"signupToken\": \"%s\"}".formatted(signupToken));
+    }
+
+    /** The session goes on, and a code sent to the address opens the same account. */
+    private void assertStillThere(Browser signedIn, String address) {
+        MvcTestResult me = signedIn.get("/api/me");
+        assertThat(me).hasStatusOk();
+        Browser phone = new Browser(mvc, mail);
+        phone.verify(address, phone.requestCode(address));
+        assertThat(phone.get("/api/me")).hasStatusOk().bodyJson()
+                .hasPathSatisfying("$.accountId", id -> assertThat(id).isEqualTo(Browser.<String>read(me, "$.accountId")))
+                .hasPathSatisfying("$.access", access -> assertThat(access).isEqualTo("active"));
     }
 
     /** In every table of this database that can hold an address. */

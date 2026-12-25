@@ -121,7 +121,7 @@ test('someone under 18 is refused kindly, gets help, and nothing is sent or kept
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
 })
 
-const goneSoon = 'Your email address will be gone within 3 days at the latest. We haven’t kept anything else you entered.'
+const goneSoon = 'Your email address and anything else that reached us will be gone within 3 days at the latest.'
 
 const signInThenJoin = async (page: Page, year: number) => {
   await open(page, 'signed-out', '/sign-in')
@@ -170,6 +170,80 @@ test('someone who goes back to another year after asking for a code hears that t
   await enterYear(page, thisYear - 17)
   await expect(page.getByText(goneSoon)).toBeVisible()
   expect(writes.map((one) => one.url)).toEqual(['/api/auth/code'])
+})
+
+test('a mistyped address is not said to be gone when only the right one can be deleted', async ({ page }) => {
+  await open(page, 'signed-out', '/sign-in')
+  await askForCode(page, 'mew@example.com')
+  await page.getByRole('button', { name: 'Use another address' }).click()
+  await askForCode(page, 'new@example.com')
+  await fillInNext(page, 'Code', '123456')
+  await page.getByRole('link', { name: 'Create an account' }).click()
+  await agree(page)
+  const deleted = page.waitForResponse('**/api/auth/abandon-signup')
+  await enterYear(page, thisYear - 17)
+  await deleted
+  await expect(page.getByText(goneSoon)).toBeVisible()
+  await expect(page.getByText(nothingKept)).toHaveCount(0)
+})
+
+test('an address is not said to be gone if asking for the code failed: the server may have it', async ({ page }) => {
+  await page.route('**/api/auth/code', (route) => route.fulfill({ status: 503, json: { code: 'email_not_sent' } }))
+  await open(page, 'signed-out', '/sign-in')
+  await askForCode(page, 'new@example.com')
+  await expect(page.getByText('We couldn’t send the email just now.')).toBeVisible()
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await agree(page)
+  await enterYear(page, thisYear - 17)
+  await expect(page.getByText(goneSoon)).toBeVisible()
+})
+
+/** The first answer about the account gets lost, and then someone corrects their year. */
+const correctTheYearAfterAFailure = async (page: Page) => {
+  await page.route('**/api/account', (route) => route.abort())
+  await open(page, 'signed-out', '/join')
+  await agree(page)
+  await enterYear(page, 1990)
+  await askForCode(page, 'new@example.com')
+  await fillInNext(page, 'Code', '123456')
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'What’s your email address?' })).toBeVisible()
+  await page.goBack()
+  await enterYear(page, thisYear - 17)
+  await expect(page.getByRole('heading', { name: 'Alice is for people aged 18 and over' })).toBeVisible()
+}
+
+test('someone under 18 whose account was already created hears that, and how to delete it', async ({ page }) => {
+  await page.route('**/api/auth/abandon-signup', (route) => route.fulfill({ status: 409, json: { code: 'account_exists' } }))
+  await correctTheYearAfterAFailure(page)
+  await expect(page.getByText('An account was already set up with your email address.')).toBeVisible()
+  await expect(page.getByText(nothingKept)).toHaveCount(0)
+  await expectGoodScreen(page)
+  await page.getByRole('link', { name: 'have it deleted' }).click()
+  await expect(page.getByRole('heading', { name: 'Deleting your account' })).toBeVisible()
+})
+
+test('after a failed try to create the account, the year of birth is not said to be gone', async ({ page }) => {
+  const deleted = page.waitForResponse('**/api/auth/abandon-signup')
+  await correctTheYearAfterAFailure(page)
+  await deleted
+  await expect(page.getByText(goneSoon)).toBeVisible()
+})
+
+test('the help for someone under 18 stays when a late answer says that the sign-up is gone', async ({ page }) => {
+  const held: Route[] = []
+  await page.route('**/api/account', (route) => void held.push(route))
+  await signInThenJoin(page, 1990)
+  await expect.poll(() => held).toHaveLength(1)
+  await page.goBack()
+  await enterYear(page, thisYear - 17)
+  await expect(page.getByRole('heading', { name: 'Alice is for people aged 18 and over' })).toBeFocused()
+  const answered = page.waitForResponse('**/api/account')
+  await held[0]!.fulfill({ status: 422, json: { code: 'invalid_signup_token' } })
+  await answered
+  await expect(page.getByText(goneSoon)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Call 116 123' })).toBeVisible()
 })
 
 test('someone turning 18 this year is asked whether they already have', async ({ page }) => {

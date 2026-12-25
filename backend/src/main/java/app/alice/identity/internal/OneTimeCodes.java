@@ -69,8 +69,13 @@ class OneTimeCodes {
         if (issued.isEmpty() || !MessageDigest.isEqual(issued.get().codeHash(), typedHash)) {
             throw ApiException.invalid("invalid_code", "The code is wrong, too old or used up");
         }
-        identity.sql("DELETE FROM one_time_code WHERE purpose = ? AND holder = ?").params(purpose.name(), holder).update();
+        withdraw(purpose, holder);
         return issued.get().email();
+    }
+
+    /** Ends the holder's code, if there is one. The limits on new ones go on counting. */
+    void withdraw(Purpose purpose, String holder) {
+        identity.sql("DELETE FROM one_time_code WHERE purpose = ? AND holder = ?").params(purpose.name(), holder).update();
     }
 
     private Optional<Issued> find(Purpose purpose, String holder) {
