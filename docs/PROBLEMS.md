@@ -21,6 +21,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
 | P-122 | Low | The check for known vulnerabilities covers the libraries we ship and all npm packages. It leaves out Java libraries that only the tests or the build use, and the operating system and Java itself in the container. | Scan the image when the deployment is built (M0-3) |
+| P-125 | Low, R2 | CI skips the journey through the Calm Programme and an add-on, because it needs the backend with programmes switched on. It had stopped working and nobody noticed. It works again, in all three engines, but still only runs by hand. | A second start of the backend on `main`, about two minutes, before programmes are offered |
 
 ## Open: someone else has to decide
 

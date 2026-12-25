@@ -161,7 +161,10 @@ export async function join(page: Page, email = newEmail()): Promise<string> {
   return email
 }
 
-/** Answers what is asked now. `choose` picks the number of an answer, from 1; sliders move that many steps from the left. */
+/**
+ * Answers what is asked now. `choose` picks the number of an answer, from 1; sliders move that many steps from the left.
+ * It gets the address, the number and the title of the question.
+ */
 export async function answerQuestionnaires(page: Page, choose: (question: string) => number = () => 2): Promise<void> {
   const main = page.locator('main')
   const asked = () => new URL(page.url()).pathname.startsWith('/questionnaires')
@@ -175,6 +178,7 @@ export async function answerQuestionnaires(page: Page, choose: (question: string
       continue
     }
     const before = await place()
+    const question = `${new URL(page.url()).pathname} ${before}`
     const start = page.getByRole('link', { name: /^(Start|Carry on)$/ }).or(page.getByRole('button', { name: 'Start', exact: true }))
     const slider = page.getByRole('slider')
     const radios = page.getByRole('radio')
@@ -183,17 +187,17 @@ export async function answerQuestionnaires(page: Page, choose: (question: string
     } else if (await slider.first().isVisible()) {
       for (const one of await slider.all()) {
         await one.press('Home')
-        for (let step = 0; step < choose(before); step++) await one.press('ArrowRight')
+        for (let step = 0; step < choose(question); step++) await one.press('ArrowRight')
       }
       await page.getByRole('button', { name: /^(Next|Continue|Finish)$/ }).click()
     } else if (await radios.first().isVisible()) {
-      await radios.nth(choose(before) - 1).check({ force: true })
+      await radios.nth(choose(question) - 1).check({ force: true })
       // The last answer may have been on its way already, and then the next screen takes the button away.
       await page.getByRole('button', { name: /^(Next|Continue|Finish)$/ }).click().catch((error: unknown) => {
         if (asked()) throw error
       })
     } else {
-      await page.keyboard.press(String(choose(before)))
+      await page.keyboard.press(String(choose(question)))
     }
     await expect(async () => expect(await place()).not.toBe(before)).toPass({ timeout: 8000, intervals: [30] })
   }
