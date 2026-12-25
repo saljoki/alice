@@ -5,7 +5,7 @@ import { Part, PublicPage, ToAdd } from './PublicPage.tsx'
 const kept: { what: string; why: string; long: string }[] = [
   { what: 'Your email address', why: 'To sign you in and to write to you about your account.', long: 'As long as you have an account.' },
   { what: 'What you agreed to, and when', why: 'To be able to show that you agreed.', long: 'Up to 6 years after your account is gone.' },
-  { what: 'Your year of birth, your sex if you tell us, and the time you have', why: 'To check that you are an adult and to plan around your week.', long: 'As long as you have an account.' },
+  { what: 'Your year of birth, your sex if you tell us, and the time you have', why: 'To check that you are an adult and to plan around your week.', long: 'As long as you have an account. If you change an answer, we keep the earlier one for 12 months.' },
   { what: 'Your answers to our questions', why: 'To suggest a plan and to point you to help.', long: '12 months. The results worked out from them stay as long as you have an account.' },
   { what: 'Your daily check-ins', why: 'To show you how your days have been, and to point you to help.', long: '12 months day by day, then as an average for each week.' },
   { what: 'Your plans and the activities you did', why: 'To choose your next activities and to show you your history.', long: 'As long as you have an account.' },

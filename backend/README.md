@@ -57,7 +57,7 @@ A module is a package directly under `app.alice`.
 | Module | Owns |
 |---|---|
 | `identity` | Email address, sign-in codes, sessions, consent records |
-| `account` | Profile, time zone, time commitment, locks |
+| `account` | Profile and the answers it replaced, time zone, time commitment, locks |
 | `assessment` | Questionnaires, scoring, the reassessment schedule |
 | `allocation` | The allocation rules, plan offers, tone and the texts that depend on it |
 | `plan` | Activities, the weekly plan, ratings, history and SOS uses |

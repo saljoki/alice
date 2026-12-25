@@ -28,6 +28,13 @@ tables:
     basis: explicit_consent
     keep: account_life
     then: Deleted
+  - name: profile_change
+    schema: service
+    purpose: What you told us about yourself before you changed it. Answers that stayed the same are empty
+    sensitivity: health
+    basis: explicit_consent
+    keep: P12M  # as long as questionnaire answers. Plan decisions keep the values they were based on
+    then: Deleted
   - name: account_deletion
     schema: service
     purpose: Proof that your account was deleted
