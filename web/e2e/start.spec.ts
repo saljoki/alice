@@ -80,7 +80,7 @@ for (const order of orders) {
 
     await page.getByText('Use of my data to run Alice').click()
     await page.getByRole('button', { name: 'Agree and carry on' }).click()
-    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
     expect(await screens()).toHaveLength(2)
   })
 }
