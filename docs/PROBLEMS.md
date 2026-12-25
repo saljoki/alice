@@ -15,7 +15,6 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-08 | Medium | Behind a load balancer, all users could share one sign-in limit if its address isn't trusted. | Check when the infrastructure is built (M0-3) |
 | P-17 | Low, R2 | Tone variants and shorter step lists (T16) aren't built for programme sessions. | Build with R2 |
 | P-18 | Medium | Nothing checks our Java libraries for known vulnerabilities. The web libraries had none on 25 December. | Add a scan to CI |
-| P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
@@ -94,6 +93,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-13 | Robustness | An impossible date, an upload or a consent without a type gave a server error. | Handled. Thousands of random requests found no other |
 | P-14 | Weekly plan | The total number of sessions wasn't shown. | "6 activities since you started" |
 | P-15, P-16 | Calm Programme | A change of days didn't reach a running programme. People who had joined before the switch were never asked the questions it needs. | Both fixed. Finished sessions also appear in the history |
+| P-19 | Speed | At the start, the web app sent four requests one after the other. | Once it knows that someone is signed in, it asks the other three together. With 200 ms per request, Home opens after 0.48 instead of 0.65 seconds and shows the week after 0.73 instead of 0.87 |
 | P-82 | Security | Every signed-in answer replaced the token that protects saves, so a save sent at the same moment was refused at random. In one run, 5 of 12 presses of the help button were lost. | The token stays the same during a session |
 | P-83 | Security | After signing out, a token left in the browser from joining could open the account again. | Signing out deletes it |
 | P-84 | Security | Emails with sign-in codes could have been sent unencrypted. | Encryption is required, otherwise the email isn't sent |
