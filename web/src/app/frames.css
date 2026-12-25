@@ -1,0 +1,269 @@
+@layer components {
+  .skip-link {
+    position: absolute;
+    z-index: 30;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--action);
+    color: var(--on-action);
+    translate: 0 -200%;
+  }
+  .skip-link:focus {
+    translate: 0 0;
+  }
+  .wordmark {
+    color: var(--ink);
+    font: var(--weight-display) 1.75rem/1 var(--font-display);
+    font-synthesis: none;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  /* ---------- The two controls that are on every screen ---------- */
+  .help-control,
+  .sos-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius-round);
+    font-weight: 620;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+  }
+  .help-control {
+    padding: 0.375rem 0.875rem;
+    border: 2px solid currentColor;
+    color: var(--help);
+    font-size: var(--text-s);
+  }
+  .help-control:hover {
+    background: var(--help-tint);
+  }
+  .sos-control {
+    padding: 0.375rem 1rem;
+    background: var(--calm);
+    color: var(--on-pillar);
+    font: var(--weight-display) 1.0625rem/1 var(--font-display);
+    font-synthesis: none;
+    letter-spacing: 0.02em;
+  }
+  .sos-control:hover {
+    background: color-mix(in oklab, var(--calm) 82%, var(--surface));
+  }
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  @media (max-width: 23rem) {
+    .help-control {
+      padding-inline: 0.6rem;
+    }
+    .help-control svg {
+      display: none;
+    }
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 4rem;
+    padding: var(--space-3) var(--gutter);
+  }
+
+  /* ---------- Main frame: bar at the bottom on a phone, rail at the side on a large screen ---------- */
+  .main-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  .main-frame > .content {
+    flex: 1;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--space-3) var(--gutter) var(--space-7);
+  }
+  .nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    padding: var(--space-2) 0.125rem;
+    border-radius: var(--radius-control);
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .nav-link:hover {
+    color: var(--ink);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 680;
+  }
+  .nav-link[aria-current='page'] svg {
+    color: var(--on-action);
+    background: var(--action);
+    border-radius: var(--radius-round);
+    box-shadow: 0 0 0 0.1875rem var(--action);
+    outline: 0.5rem solid transparent;
+  }
+  .nav .sos-control {
+    justify-self: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    margin-top: -1.25rem;
+    padding: 0;
+    outline: 0.3125rem solid var(--surface);
+  }
+  .nav .sos-control:focus-visible {
+    outline: 3px solid var(--focus);
+  }
+  .rail-help {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .main-frame {
+      display: grid;
+      grid-template: 'rail main' 1fr / 15.5rem 1fr;
+    }
+    .main-frame .top-bar {
+      display: none;
+    }
+    .main-frame > .content {
+      grid-area: main;
+      margin-inline: 0;
+      padding: var(--space-7) clamp(2rem, 5vw, 5rem) var(--space-8);
+    }
+    .nav {
+      grid-area: rail;
+      top: 0;
+      bottom: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-1);
+      height: 100dvh;
+      padding: var(--space-6) var(--space-4) var(--space-5);
+      border-top: 0;
+      border-inline-end: 1px solid var(--line);
+    }
+    .nav .wordmark {
+      display: block;
+      padding: 0 var(--space-3) var(--space-6);
+      font-size: 2.25rem;
+    }
+    .nav-link {
+      flex-direction: row;
+      gap: var(--space-3);
+      padding: 0.75rem var(--space-3);
+      font-size: var(--text-m);
+    }
+    .nav-link:hover {
+      background: var(--ground);
+    }
+    .nav-link[aria-current='page'] {
+      background: var(--sunken);
+    }
+    .nav-link[aria-current='page'] svg {
+      background: none;
+      color: inherit;
+      box-shadow: none;
+    }
+    .nav .sos-control {
+      order: 1;
+      justify-self: auto;
+      width: auto;
+      height: 3.5rem;
+      margin-top: auto;
+      outline: 0;
+      font-size: 1.25rem;
+    }
+    .nav .sos-control:focus-visible {
+      outline-offset: 3px;
+    }
+    .rail-help {
+      order: 2;
+      display: grid;
+      margin-top: var(--space-3);
+    }
+  }
+  @media (max-width: 63.999rem) {
+    .nav .wordmark {
+      display: none;
+    }
+  }
+
+  /* ---------- Focus frame: one thing at a time, without navigation ---------- */
+  .focus-frame {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  .focus-frame > .content {
+    flex: 1;
+    width: 100%;
+    max-width: calc(var(--text-width) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--space-4) var(--gutter) var(--space-7);
+  }
+  .focus-scene {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .focus-frame > .content {
+      padding-top: var(--space-6);
+    }
+    .focus-frame-with-scene {
+      display: grid;
+      grid-template: 'scene bar' auto 'scene main' 1fr / minmax(20rem, 5fr) 8fr;
+    }
+    .focus-frame-with-scene > .top-bar {
+      grid-area: bar;
+    }
+    .focus-frame-with-scene > .content {
+      grid-area: main;
+    }
+    .focus-frame-with-scene > .focus-scene {
+      grid-area: scene;
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+    }
+  }
+
+  /* ---------- Overlay: help and SOS lie on top of whatever someone was doing ---------- */
+  .overlay {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--ground);
+    color: var(--ink);
+  }
+}

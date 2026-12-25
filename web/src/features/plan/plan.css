@@ -1,0 +1,103 @@
+@layer features {
+  .reading {
+    max-width: 46rem;
+  }
+  .week {
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+  .week-picture {
+    height: clamp(8rem, 24vw, 14rem);
+  }
+  .week-text {
+    padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
+  }
+
+  .slots {
+    padding: 0;
+    list-style: none;
+  }
+  .card.slots {
+    padding: clamp(1.125rem, 0.8rem + 1.3vw, 1.75rem);
+  }
+  .slot {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+  }
+  .slot:first-child {
+    padding-top: 0;
+  }
+  .slot:last-child {
+    padding-bottom: 0;
+  }
+  .slot + .slot {
+    border-top: 1px solid var(--line);
+  }
+  .slot-text {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .slot-text > a {
+    justify-self: start;
+    font-weight: 620;
+  }
+  .slot-text .button-quiet {
+    min-height: 2.75rem;
+  }
+  .slot-done .button-quiet,
+  .slot-skipped .button-quiet,
+  .swap-back .button-quiet {
+    padding-inline: 0;
+  }
+  .slot-name {
+    font-size: var(--title-s);
+    letter-spacing: 0;
+  }
+  .slot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .slot-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+    font-weight: 620;
+  }
+  .slot-state-done {
+    color: var(--good);
+  }
+  @media (max-width: 30rem) {
+    .slot-choose {
+      grid-column: 2;
+    }
+    /* Above the name, so that the words get the width and still line up with the other activities. */
+    .slots-detailed .slot-state {
+      grid-area: 1 / 2;
+    }
+    .slots-detailed .slot-text:has(+ .slot-state) {
+      grid-area: 2 / 2 / auto / -1;
+    }
+    .slots-detailed .slot > svg {
+      grid-row: 1 / span 2;
+    }
+  }
+  @media (max-width: 22rem) {
+    /* All five answers in one line. */
+    .slot .choices-row {
+      gap: var(--space-1);
+    }
+    .slot .choice {
+      flex-basis: 2rem;
+    }
+  }
+}

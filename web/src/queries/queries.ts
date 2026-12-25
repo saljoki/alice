@@ -1,0 +1,116 @@
+import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery } from '@tanstack/react-query'
+import { alice } from '../api/alice.ts'
+import { hasCode } from '../api/client.ts'
+import type { Me, Session } from '../api/types.ts'
+import { type Standing, standingOf } from '../domain/standing.ts'
+
+/**
+ * Every read the app makes. Use them as `useQuery(queries.week())` and
+ * `queryClient.setQueryData(queries.week().queryKey, week)` after a write that returns the new state.
+ */
+export const queries = {
+  session: () => queryOptions({ queryKey: ['session'], queryFn: alice.session, staleTime: 5 * 60_000 }),
+  me: () => queryOptions({ queryKey: ['me'], queryFn: alice.me }),
+  identity: () => queryOptions({ queryKey: ['identity'], queryFn: alice.identity }),
+  consents: () => queryOptions({ queryKey: ['consents'], queryFn: alice.consents }),
+  due: () => queryOptions({ queryKey: ['due'], queryFn: alice.assessmentsDue }),
+  questionnaire: (id: string) =>
+    queryOptions({
+      queryKey: ['questionnaire', id],
+      queryFn: () => alice.questionnaire(id),
+      // A refetch must never replace the answers someone is giving.
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+  checkins: (days = 14) => queryOptions({ queryKey: ['checkins', days], queryFn: () => alice.checkins(days) }),
+  safetyCard: () => queryOptions({ queryKey: ['safety-card'], queryFn: alice.safetyCard }),
+  allocation: () => queryOptions({ queryKey: ['allocation'], queryFn: alice.allocation }),
+  copy: () => queryOptions({ queryKey: ['copy'], queryFn: alice.copy, staleTime: 60 * 60_000 }),
+  week: () => queryOptions({ queryKey: ['week'], queryFn: alice.week }),
+  alternatives: (slotId: string) =>
+    queryOptions({ queryKey: ['alternatives', slotId], queryFn: () => alice.alternatives(slotId), gcTime: 0 }),
+  activitySession: (slotId: string) =>
+    queryOptions({
+      queryKey: ['activity-session', slotId],
+      queryFn: () => alice.activitySession(slotId),
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+  history: (limit = 20) =>
+    infiniteQueryOptions({
+      queryKey: ['history', limit],
+      queryFn: ({ pageParam }) => alice.history({ limit, ...(pageParam === null ? {} : { before: pageParam }) }),
+      initialPageParam: null as string | null,
+      getNextPageParam: ({ items }) => (items.length < limit ? null : (items.at(-1)?.id ?? null)),
+    }),
+  // Kept for as long as the app is open, so that the suggestion is there with no network too.
+  sos: () => queryOptions({ queryKey: ['sos'], queryFn: alice.sos, staleTime: 60 * 60_000, gcTime: Infinity }),
+  programmes: () => queryOptions({ queryKey: ['programmes'], queryFn: alice.programmes }),
+  programmeSession: (id: string, activityId?: string) =>
+    queryOptions({
+      queryKey: ['programme-session', id, activityId ?? null],
+      queryFn: () => alice.programmeSession(id, activityId),
+      staleTime: Infinity,
+      gcTime: 0,
+    }),
+}
+
+export function createQueryClient(): QueryClient {
+  /** Any call can be the one that finds out that the session ended or that the account is locked. */
+  const onError = (error: unknown) => {
+    if (hasCode(error, 'signed_out')) client.setQueryData<Session>(queries.session().queryKey, { signedIn: false })
+    if (hasCode(error, 'consent_required', 'account_locked')) {
+      void client.invalidateQueries({ queryKey: queries.me().queryKey })
+    }
+  }
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
+    defaultOptions: {
+      // The API client already repeats reads that failed on the way. Writes are never repeated on their own.
+      queries: { retry: false, staleTime: 30_000, networkMode: 'always' },
+      mutations: { retry: false, networkMode: 'always' },
+    },
+  })
+  return client
+}
+
+/** Call after signing in, creating the account or signing out: nothing of the previous state may survive. */
+export function startSession(client: QueryClient, session: Session, me?: Me): void {
+  client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
+  if (me) client.setQueryData(queries.me().queryKey, me)
+  client.setQueryData(queries.session().queryKey, session)
+}
+
+export type StandingState =
+  | { status: 'loading' }
+  | { status: 'error'; error: unknown; retry: () => void }
+  | { status: 'ready'; standing: Standing; me: Me | null }
+
+/** Collects what {@link standingOf} needs, and nothing more. */
+export function useStanding(): StandingState {
+  const session = useQuery(queries.session())
+  const signedIn = session.data?.signedIn === true
+  const me = useQuery({ ...queries.me(), enabled: signedIn })
+  const active = signedIn && me.data?.access === 'active'
+  const due = useQuery({ ...queries.due(), enabled: active })
+  const allocation = useQuery({ ...queries.allocation(), enabled: active })
+
+  if (session.data && !signedIn) return { status: 'ready', standing: 'signed_out', me: null }
+  const needed = active ? [session, me, due, allocation] : signedIn ? [session, me] : [session]
+  const failed = needed.filter((query) => query.isError && query.data === undefined)
+  if (failed.length > 0) {
+    return { status: 'error', error: failed[0]?.error, retry: () => failed.forEach((query) => void query.refetch()) }
+  }
+  if (!session.data || !me.data || (active && (!due.data || !allocation.data))) return { status: 'loading' }
+  return {
+    status: 'ready',
+    me: me.data,
+    standing: standingOf({
+      session: session.data,
+      me: me.data,
+      due: active ? (due.data ?? null) : null,
+      allocation: active ? (allocation.data ?? null) : null,
+    }),
+  }
+}

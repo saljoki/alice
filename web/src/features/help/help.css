@@ -1,0 +1,40 @@
+@layer features {
+  .help-list {
+    display: grid;
+  }
+  .help-resource {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3) var(--space-5);
+    align-items: center;
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line);
+  }
+  .help-resource-first {
+    margin-bottom: var(--space-3);
+    padding: var(--space-5);
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: var(--help-tint);
+  }
+  .help-resource-first + .help-resource {
+    border-top: 0;
+  }
+  .help-resource-first .help-name {
+    font-size: var(--title-l);
+  }
+  .help-resource-first .soft {
+    color: inherit;
+  }
+  .help-action {
+    justify-self: start;
+  }
+  @media (min-width: 36rem) {
+    .help-resource {
+      grid-template-columns: 1fr 17rem;
+    }
+    .help-action {
+      justify-self: stretch;
+    }
+  }
+}

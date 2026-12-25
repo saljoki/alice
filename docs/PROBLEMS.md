@@ -11,11 +11,11 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 
 | ID | Severity | Problem | Next step |
 |---|---|---|---|
-| P-01 | High | The web app has only run against a simulated API, never against the real backend. | Run the whole user journey on the real one, including weeks 4 and 8 |
+| P-01 | High | On the real backend, only joining, the questionnaires and the start of the first week are tested so far. The other screens have only run against a simulated API. | Test the other journeys too, including weeks 4 and 8 |
 | P-02 | High | The release gate also stops on drafts of the programmes that are switched off, so R1 couldn't launch until the R2 and R3 content is approved. | Skip files that the release doesn't offer |
 | P-03 | Medium | The release gate doesn't notice a rule, measure or activity that names no evidence at all. There is also no way to record an agreed exemption (M0-7). | Require the entry and add a format for exemptions |
 | P-04 | Medium | A sign-up that breaks off between the two databases can leave an account row (birth year and time zone) that no job deletes. | Clean up accounts without an identity |
-| P-05 | Medium | The consent text says people can change their mind in settings, but nothing links to settings during onboarding. | Link the consent settings from every onboarding screen |
+| P-05 | Low | The consent text says people can change their mind in settings. During onboarding only the questionnaire overview links there. | Add the link to "about you" and the first plan offer |
 | P-06 | Medium | We ask for consent to reminders, but the web app sends none. | Ask only once reminders exist |
 | P-07 | Medium | Tested in Chromium only. No Firefox, Safari or real screen reader yet. | Part of the accessibility audit (M4-6) |
 | P-08 | Medium | Behind a load balancer, all users could share one sign-in limit if its address isn't trusted. | Check when the infrastructure is built (M0-3) |

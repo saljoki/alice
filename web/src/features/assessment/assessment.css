@@ -1,0 +1,100 @@
+@layer features {
+  /* ---------- Overview ---------- */
+  .parts-title {
+    font-size: var(--title-s);
+  }
+  .part {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .part[aria-current] > :first-child {
+    font-weight: 620;
+  }
+  .part > :last-child {
+    flex: none;
+  }
+  .part-done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--good);
+    font-size: var(--text-s);
+    font-weight: 620;
+  }
+
+  /* ---------- One question ---------- */
+  .question {
+    display: grid;
+    gap: var(--space-5);
+  }
+  /* Room for three lines, so that the answers stay under the thumb from one question to the next. */
+  .question-text {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    min-height: 8.25rem;
+  }
+  .question-text h2 {
+    line-height: 1.2;
+  }
+  .recall {
+    color: var(--ink-soft);
+    font-weight: 620;
+  }
+  .answers {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .answers-two {
+    grid-template: repeat(4, auto) / 1fr 1fr;
+    grid-auto-flow: column;
+  }
+  .answer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding: 0.75rem 1.125rem;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    text-align: start;
+    touch-action: manipulation;
+    transition: border-color var(--quick) var(--ease), background-color var(--quick) var(--ease);
+  }
+  .answer[aria-pressed='true'] {
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 620;
+  }
+  .answer-key {
+    display: none;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: var(--text-s);
+  }
+  .answer[aria-pressed='true'] .answer-key {
+    color: inherit;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .answer:not([aria-pressed='true']):hover {
+      border-color: var(--ink);
+      background: var(--calm-tint);
+    }
+    .answer-key {
+      display: inline;
+    }
+  }
+  .question-steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+}

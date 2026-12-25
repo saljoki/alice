@@ -1,0 +1,49 @@
+@layer features {
+  .welcome h1 {
+    font-size: var(--title-xl);
+    line-height: 1.02;
+  }
+  .welcome-scene {
+    height: clamp(12rem, 38dvh, 22rem);
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) var(--space-6);
+  }
+  .welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .welcome-actions .button {
+    flex: 1 1 10rem;
+  }
+  @media (min-width: 64rem) {
+    .welcome {
+      display: grid;
+      align-content: center;
+      min-height: 70dvh;
+    }
+    .welcome-scene {
+      display: none;
+    }
+    .welcome-actions .button {
+      flex: 0 1 11rem;
+    }
+  }
+}
+
+@layer features {
+  .address {
+    overflow-wrap: anywhere;
+  }
+  .quiet-title {
+    font-size: var(--title-s);
+  }
+  .body-fields {
+    gap: var(--space-3);
+  }
+  .body-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 9rem));
+    align-items: end;
+    gap: var(--space-4);
+  }
+}

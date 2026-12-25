@@ -1,0 +1,197 @@
+@layer features {
+  /* ---------- Breathing ---------- */
+  .breath {
+    position: relative;
+    overflow: hidden;
+    height: clamp(12rem, 34dvh, 21rem);
+    border-radius: var(--radius-panel);
+    background: var(--sky);
+  }
+  .breath-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .breath-sun {
+    --level: 0.3;
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: calc(0.36 + 0.64 * var(--level));
+  }
+  .breath-count {
+    fill: var(--on-pillar);
+    font: var(--weight-display) 34px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .breath-word {
+    position: absolute;
+    inset: auto 0 5%;
+    color: var(--on-pillar);
+    font: var(--weight-display) var(--title-m) / 1.15 var(--font-display);
+    font-synthesis: none;
+    text-align: center;
+  }
+  .rhythm {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .rhythm li {
+    display: flex;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius-round);
+    color: var(--ink-soft);
+  }
+  .rhythm li > span {
+    font-variant-numeric: tabular-nums;
+  }
+  .rhythm .rhythm-now {
+    border-color: var(--action);
+    background: var(--action);
+    color: var(--on-action);
+  }
+
+  /* ---------- Before and after ---------- */
+  .activity-picture {
+    overflow: hidden;
+    height: clamp(7rem, 17dvh, 10rem);
+    border-radius: var(--radius-panel);
+  }
+  .activity-picture svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .activity-ways .button-quiet {
+    padding-inline: 0;
+  }
+
+  /* ---------- Time ---------- */
+  .time-left {
+    white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .time-so-far {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font: var(--weight-display) var(--title-xl) / 1 var(--font-display);
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .time-so-far .small {
+    font: 400 var(--text-m) / 1 var(--font-text);
+  }
+
+  /* ---------- Written steps ---------- */
+  .guide {
+    display: grid;
+    align-items: center;
+    min-height: 15rem;
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+  .guide-step {
+    font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem);
+    line-height: 1.45;
+  }
+  .guide-step span {
+    display: block;
+    animation: settle-in var(--settle) var(--ease);
+  }
+  @keyframes settle-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .player-moves {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .player-moves > :last-child {
+    justify-self: end;
+  }
+  .player-moves > :first-child {
+    justify-self: start;
+  }
+  .player-moves .button {
+    min-width: 5.25rem;
+    padding-inline: 1rem;
+  }
+  .player-moves .button:disabled {
+    visibility: hidden;
+  }
+  .player-stop {
+    display: flex;
+    justify-content: center;
+  }
+  .sos-moves {
+    justify-content: center;
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-3);
+    counter-reset: step;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    counter-increment: step;
+  }
+  .steps li::before {
+    content: counter(step);
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+  }
+  .lesson {
+    max-width: 36rem;
+    font-size: var(--text-l);
+  }
+
+  /* ---------- Other ways, in the stop dialog ---------- */
+  .ways {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+  .way {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    align-items: center;
+    justify-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink);
+    text-align: start;
+    text-decoration: none;
+  }
+  .way > span {
+    display: grid;
+    justify-self: stretch;
+  }
+  .way:hover {
+    border-color: var(--line-strong);
+  }
+  .way-name {
+    font-weight: 620;
+  }
+  .way-help {
+    color: var(--help);
+  }
+}

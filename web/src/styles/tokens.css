@@ -1,0 +1,99 @@
+/*
+ * The identity: a British landscape in flat, printed colour, like an old railway poster.
+ * Chalk and slate carry the interface. Gorse, heather and water appear only where they mean Move, Connect or Calm.
+ * Every text pair here is checked against WCAG 2.2 AA by src/styles/tokens.test.ts.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Ground and text */
+  --ground: light-dark(#e6edee, #13202c);
+  --surface: light-dark(#f8faf9, #1b2c3a);
+  --sunken: light-dark(#d8e2e4, #0e1822);
+  --ink: light-dark(#1c2d3d, #e8efee);
+  --ink-soft: light-dark(#435563, #aebec7);
+  --line: light-dark(#c0cdd1, #33485a);
+  --line-strong: light-dark(#647682, #8298a5);
+
+  /* What you can press */
+  --action: light-dark(#1f4a5f, #cfe4e9);
+  --action-hover: light-dark(#16394b, #e8f3f5);
+  --on-action: light-dark(#f8faf9, #13202c);
+  --focus: light-dark(#1c2d3d, #f0cf75);
+
+  /* Move: gorse */
+  --move: light-dark(#efc03a, #d9ad38);
+  --move-tint: light-dark(#f5e6b5, #473d20);
+  --move-ink: light-dark(#664a00, #f0cf75);
+  /* Connect: heather */
+  --connect: light-dark(#c690bd, #b27cab);
+  --connect-tint: light-dark(#ecd8e8, #45324a);
+  --connect-ink: light-dark(#6f3469, #e6bfe0);
+  /* Calm: water */
+  --calm: light-dark(#77b3c3, #5b9aac);
+  --calm-tint: light-dark(#cde3e9, #203f4d);
+  --calm-ink: light-dark(#155466, #a0d4e1);
+  /* Text and drawing on top of the three full colours */
+  --on-pillar: light-dark(#1c2d3d, #0e1822);
+
+  /* Help and problems: rowan. Not used for anything else. */
+  --help: light-dark(#93351f, #f3ab9b);
+  --help-tint: light-dark(#f6ddd6, #4a2a25);
+  --good: light-dark(#235a3b, #a5d8b6);
+  --good-tint: light-dark(#d5e8db, #1f3f30);
+
+  /* The scene */
+  --sky: light-dark(#d3e3e8, #1a3142);
+  --track: light-dark(#f5e6b5, #efdb9b);
+  --sun: light-dark(#fbfaf3, #dfe6dc);
+
+  /* Type: Hammersmith One for headings, Atkinson Hyperlegible Next for everything else */
+  --font-display: 'Alice Headings', 'Atkinson Hyperlegible Next Variable', 'Gill Sans', sans-serif;
+  /* Only the figures and the fallback fonts use it: Hammersmith One has one weight, and is never thickened. */
+  --weight-display: 660;
+  --font-text: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --text-s: 0.9375rem;
+  --text-m: 1.0625rem;
+  --text-l: 1.25rem;
+  --title-s: 1.3125rem;
+  --title-m: clamp(1.5rem, 1.38rem + 0.55vw, 1.875rem);
+  --title-l: clamp(2rem, 1.7rem + 1.35vw, 2.875rem);
+  --title-xl: clamp(2.5rem, 1.85rem + 2.9vw, 4.25rem);
+
+  /* Space: a 4 px step */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+
+  /* Corners: small on things you press, large on things that hold something */
+  --radius-control: 0.625rem;
+  --radius-panel: 1.25rem;
+  --radius-round: 999px;
+
+  /* Motion answers an action. It never loops, except a breathing exercise. */
+  --quick: 140ms;
+  --settle: 420ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --text-width: 40rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 1ms;
+    --settle: 1ms;
+  }
+}
