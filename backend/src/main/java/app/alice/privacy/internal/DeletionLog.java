@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -19,6 +21,8 @@ import org.springframework.util.StringUtils;
 @Component
 class DeletionLog {
 
+    private static final Logger log = LoggerFactory.getLogger(DeletionLog.class);
+
     private final String folder;
 
     DeletionLog(@Value("${alice.privacy.deletion-log:}") String folder) {
@@ -28,7 +32,8 @@ class DeletionLog {
     /** Fails if deletions couldn't be remembered. Call it before deleting anything. */
     Path folder() {
         if (!StringUtils.hasText(folder) || !Files.isDirectory(Path.of(folder))) {
-            throw new IllegalStateException("alice.privacy.deletion-log must name an existing folder outside the database");
+            log.error("alice.privacy.deletion-log must name an existing folder outside the database");
+            throw new IllegalStateException("No folder for the deletion log");
         }
         return Path.of(folder);
     }

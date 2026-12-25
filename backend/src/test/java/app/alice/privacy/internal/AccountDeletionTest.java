@@ -21,7 +21,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** Deletion, crashes and restore on the real service database. When an account becomes due is tested in module account. */
@@ -137,7 +140,8 @@ class AccountDeletionTest {
     }
 
     @Test
-    void nothingIsDeletedWhileDeletionsCannotBeRememberedOutsideTheDatabase() {
+    @ExtendWith(OutputCaptureExtension.class)
+    void nothingIsDeletedWhileDeletionsCannotBeRememberedOutsideTheDatabase(CapturedOutput output) {
         users.due.add(user);
         for (String folder : List.of("", outsideTheDatabase.resolve("missing").toString())) {
             AccountEraser eraser = new AccountEraser(List.of(account), store, new DeletionLog(folder), retention, service, CLOCK);
@@ -145,6 +149,7 @@ class AccountDeletionTest {
             assertThatIllegalStateException().isThrownBy(() -> eraser.eraseAll(List.of(user)));
         }
         assertThat(accountExists(user)).isTrue();
+        assertThat(output).contains("alice.privacy.deletion-log must name an existing folder");
     }
 
     @Test
