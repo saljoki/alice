@@ -34,6 +34,8 @@ export function useShowHelp(): (options?: { over?: string }) => Promise<void> {
   const navigate = useNavigate()
   const current = use(CurrentLocation)
   return async ({ over } = {}) => {
+    // They were quicker and opened it themselves. A second one on top would need a second press to close.
+    if (window.location.pathname === '/help') return
     if (over) await navigate(over, { replace: true })
     const background = over ? { pathname: over, search: '', hash: '', state: null, key: 'default' } : current.current && belowOf(current.current)
     await navigate('/help', { state: { ...(background ? { background } : {}), notice: true } satisfies OverlayState, preventScrollReset: true })
@@ -49,6 +51,10 @@ export function OverlayLink({ to, className, children }: { to: '/help' | '/sos';
       state={background ? ({ background } satisfies OverlayState) : null}
       replace={isOpenToAll(location.pathname)}
       preventScrollReset
+      onClick={(event) => {
+        // The second of two quick presses can come before this screen knows that the first one has worked.
+        if (!isOpenToAll(location.pathname) && isOpenToAll(window.location.pathname)) event.preventDefault()
+      }}
       className={className}
     >
       {children}
@@ -76,21 +82,23 @@ export const SosControl = () => (
 export function useKeepPresses(): void {
   useEffect(() => {
     let pressed: Element | null = null
-    let counted = false
+    let countedAt = -Infinity
     const press = ({ target }: Event) => {
       pressed = target instanceof Element ? target.closest('.help-control, .sos-control') : null
-      counted = false
+      countedAt = -Infinity
     }
-    const release = () => {
+    const release = ({ timeStamp }: Event) => {
       if (!pressed || pressed.isConnected) return
-      document.querySelector<HTMLElement>(`.${pressed.className}`)?.click()
+      // The one that is on the screen, or it couldn't take the focus, and closing couldn't give it back.
+      const now = [...document.querySelectorAll<HTMLElement>(`.${pressed.className}`)].find((one) => one.getClientRects().length > 0)
+      now?.click()
       pressed = null
-      counted = true
+      countedAt = timeStamp
     }
     // After a touch, the browser still clicks whatever is under the finger by then. That would open help a second time.
-    // A click with the keyboard has no detail.
+    // A click with the keyboard has no detail. One from a screen reader can have it, but doesn't come right after a touch.
     const click = (event: MouseEvent) => {
-      if (!counted || event.detail === 0) return
+      if (event.timeStamp > countedAt + 500 || event.detail === 0) return
       event.preventDefault()
       event.stopImmediatePropagation()
     }
