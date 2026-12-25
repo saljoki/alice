@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, MutationCache, QueryCache, QueryClient, queryOptions, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
+import { infiniteQueryOptions, MutationCache, type Query, QueryCache, QueryClient, queryOptions, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { alice } from '../api/alice.ts'
 import { hasCode } from '../api/client.ts'
@@ -14,6 +14,8 @@ import { type Standing, standingOf } from '../domain/standing.ts'
  */
 export const queries = {
   session: () => queryOptions({ queryKey: ['session'], queryFn: alice.session, staleTime: 5 * 60_000 }),
+  /** The account whose data this tab holds, only in memory. It outlasts the session, as an open activity does. */
+  person: () => queryOptions<string>({ queryKey: ['person'] }),
   me: () => queryOptions({ queryKey: ['me'], queryFn: alice.me }),
   identity: () => queryOptions({ queryKey: ['identity'], queryFn: alice.identity }),
   consents: () => queryOptions({ queryKey: ['consents'], queryFn: alice.consents }),
@@ -64,8 +66,19 @@ export const queries = {
     }),
 }
 
-/** Signing out counts for every tab of this browser. The others would go on showing everything until someone uses them. */
-const signedOutHere = new BroadcastChannel('alice.signed-out')
+/**
+ * All tabs of this browser share one session. When someone signs in or out in one of them, the others have to know. They
+ * would go on showing the person before, and save what that person entered for the next one.
+ */
+const otherTabs = new BroadcastChannel('alice.session')
+// oxlint-disable-next-line unicorn/require-post-message-target-origin -- only a window has a target
+export const tellOtherTabs = (signedIn: boolean): void => otherTabs.postMessage(signedIn)
+
+/** Forgets what was loaded, apart from `kept`, and what waits to be saved. */
+function forgetLoaded(client: QueryClient, ...kept: string[]): void {
+  client.removeQueries({ predicate: ({ queryKey }) => !kept.includes(String(queryKey[0])) })
+  client.getMutationCache().clear()
+}
 
 export function createQueryClient(): QueryClient {
   /** Any call can be the one that finds out that the session ended, that the account is locked or that a new day began. */
@@ -77,8 +90,16 @@ export function createQueryClient(): QueryClient {
     // Midnight has passed on a page that stayed open. The new day can bring a new week, questions or an offer.
     if (hasCode(error, 'invalid_date')) void client.invalidateQueries()
   }
+  /** Somebody else has signed in. Nothing may be left of the person before, not even the words in an open journal. */
+  const onSuccess = (data: unknown, { queryKey }: Query<unknown, unknown>) => {
+    if (queryKey[0] !== 'me') return
+    const { accountId } = data as Me
+    const before = client.getQueryData(queries.person().queryKey)
+    if (before && before !== accountId) forgetLoaded(client, 'session', 'me')
+    client.setQueryData(queries.person().queryKey, accountId)
+  }
   const client: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError }),
+    queryCache: new QueryCache({ onError, onSuccess }),
     mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       // The API client already repeats reads that failed on the way. Writes are never repeated on their own.
@@ -87,25 +108,26 @@ export function createQueryClient(): QueryClient {
     },
   })
   client.setQueryDefaults(['unsent-checkin'], { gcTime: Infinity })
-  signedOutHere.addEventListener('message', () => {
-    // The next person to sign in may come back to this tab. Only an open activity stays, for unsaved words in a journal.
-    const stays: unknown[] = ['session', 'activity-session', 'programme-session']
-    client.removeQueries({ predicate: (query) => !stays.includes(query.queryKey[0]) })
+  client.setQueryDefaults(['person'], { gcTime: Infinity })
+  otherTabs.addEventListener('message', ({ data: signedIn }) => {
+    // An open activity stays for now, for unsaved words in a journal. It goes when somebody else turns out to be here.
+    forgetLoaded(client, 'session', 'person', 'activity-session', 'programme-session')
     // Out of date at once, so that this tab asks again who is signed in.
     client.setQueryData<Session>(queries.session().queryKey, { signedIn: false }, { updatedAt: 0 })
+    if (signedIn) void client.invalidateQueries({ queryKey: queries.session().queryKey })
   })
   return client
 }
 
 /** Call after signing in, creating the account or signing out: nothing of the previous state may survive. */
 export function startSession(client: QueryClient, session: Session, me?: Me): void {
-  if (!session.signedIn) {
-    forgetWaiting()
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin -- only a window has a target
-    signedOutHere.postMessage(null)
+  if (!session.signedIn) forgetWaiting()
+  tellOtherTabs(session.signedIn)
+  forgetLoaded(client, 'session')
+  if (me) {
+    client.setQueryData(queries.me().queryKey, me)
+    client.setQueryData(queries.person().queryKey, me.accountId)
   }
-  client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
-  if (me) client.setQueryData(queries.me().queryKey, me)
   client.setQueryData(queries.session().queryKey, session)
 }
 

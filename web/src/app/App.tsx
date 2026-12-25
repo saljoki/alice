@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Location, Outlet, Route, Routes, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { HelpPage } from '../features/help/HelpPage.tsx'
 import { HistoryPage } from '../features/history/HistoryPage.tsx'
@@ -40,13 +40,16 @@ import { Page } from './Page.tsx'
 function Gate() {
   const { pathname } = useLocation()
   const state = useStanding()
-  if (state.status === 'ready') {
-    const redirect = redirectFor(state.standing, pathname)
-    // The session can end while someone writes. The journal has to be there still, to ask before the words are gone.
-    const stays = redirect === null || entryScreenOf(pathname) === 'session'
+  const [opened, setOpened] = useState(false)
+  if (state.status === 'ready' && !opened) setOpened(true)
+  // The session can end while someone writes. The journal has to be there still, to ask before the words are gone, and
+  // also once they have signed in again. If somebody else does, what it needs is no longer loaded, and it goes.
+  const mayHoldWords = opened && entryScreenOf(pathname) === 'session'
+  if (state.status === 'ready' || mayHoldWords) {
+    const redirect = state.status === 'ready' ? redirectFor(state.standing, pathname) : null
     return (
       <>
-        {stays ? <Outlet /> : null}
+        {redirect === null || mayHoldWords ? <Outlet /> : null}
         {redirect === null ? null : <Redirect to={redirect} />}
       </>
     )
