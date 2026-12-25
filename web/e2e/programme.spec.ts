@@ -105,7 +105,8 @@ test('plays a session of two parts, saves it once with its rating, and opens the
   await expect(page.getByRole('heading', { level: 1, name: 'Breathing meditation' })).toBeFocused()
   await page.clock.install()
   await page.getByRole('button', { name: 'Start' }).click()
-  await page.clock.runFor(11 * 60_000)
+  // Minute by minute. Drawing every single moment takes a slow computer longer than a test may last.
+  for (let minute = 0; minute < 11; minute++) await page.clock.fastForward(60_000)
   await expect(page.getByRole('heading', { level: 1, name: 'All done' })).toBeVisible()
   await expectGoodScreen(page)
   await page.getByRole('group', { name: 'How was it for you?' }).getByRole('radio', { name: '4' }).check()
