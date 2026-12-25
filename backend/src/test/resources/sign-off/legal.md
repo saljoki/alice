@@ -23,14 +23,14 @@ Each choice is stored with its version, the way it was given and the time. Earli
 Please look at these points:
 
 - **When a text changes, nobody is asked again.** People who agreed to the earlier version simply carry on (P-111). The draft terms promise otherwise.
-- **We ask about reminders, but Alice doesn't send any yet** (P-06).
+- **The box about reminders isn't shown yet.** The website sends no reminders, so it doesn't ask (P-06). The mobile app will send them, and will ask first.
 - Consent to research, which the specification asks for, is left out because nothing uses it (D-34).
 
 {{answer consents.yaml}}
 
 ## Legal 2. Withdrawing consent and deleting the account
 
-- **Withdrawing one of the two required consents** locks Alice at once. Only help, the SOS exercises, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after {{account.yaml > deletion > daysAfterWithdrawal}} days (D-33).
+- **Withdrawing one of the two required consents** locks Alice at once. Only help, the SOS exercises, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after {{account.yaml > deletion > daysAfterWithdrawal}} days (D-33). An email says so (Legal 10), in case somebody else did it on an open device.
 - **Deleting the account** locks it at once too. Everything is deleted {{account.yaml > deletion > daysAfterRequest}} days later. We promise 30, which leaves time to repeat a deletion that failed.
 - **A sign-up that broke off** is deleted after {{account.yaml > deletion > daysAfterUnfinishedSignup}} day.
 - **An account nobody uses** is deleted after {{period retention.yaml > limits > inactiveAfter}}, {{period retention.yaml > limits > inactivityNotice}} after an email that says so.
@@ -49,7 +49,7 @@ Please look at these points:
 
 - **The specification contradicts itself** about the legal basis of at least ten fields. We follow its sheet on data management: contract for account data, explicit consent for everything about health (D-62).
 - **Year of birth, sex and the time a user has** are stored together with health information, so our table names explicit consent. The specification and the draft privacy notice say contract.
-- **The specification doesn't list everything we store.** We added the time zone, the state of the account and of the plan, the minutes walked, the ratings around an SOS exercise, and the tone of the texts (D-66). The tables include them.
+- **The specification doesn't list everything we store.** We added the time zone, the state of the account and of the plan, the minutes walked, the ratings around an SOS exercise, the tone of the texts, and earlier answers about sex and time that the user has changed since (D-66). The tables include them.
 - **The help records** are deleted with the account. The specification proposes to keep them for 3 years. We found no confirmed basis for that (D-63).
 
 {{answer retention.yaml}}
@@ -131,6 +131,6 @@ Alice fills in what stands in curly brackets.
 Please look at these points:
 
 - Two emails ask people to reply, so somebody has to read that mailbox (P-114).
-- The last email says that we only keep the record of what the user agreed to. We also keep the note that the account was deleted (Legal 2).
+- The last two emails say that we only keep the record of what the user agreed to. We also keep the note that the account was deleted (Legal 2).
 
 {{answer identity.yaml}}

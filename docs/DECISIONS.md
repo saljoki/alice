@@ -51,7 +51,7 @@ The backend and the web app are built on these choices. Only D-13 has been agree
 |---|---|---|---|
 | D-30 | 18+ check | Current year minus birth year: 17 or less, block. 19 or more, pass. Exactly 18, ask "Have you already turned 18?". Store the year only. On a block, send nothing to the server and show help resources. | Legal, before launch |
 | D-31 | Account creation | The spec has no sign-up step. Consent and birth year are held on the device. The account is created right after the age check passes. | |
-| D-32 | Consent | Append-only ledger: service, health data, reminders. Health data is its own unticked box. Each entry stores type, wording version, channel and time. | Legal, before launch |
+| D-32 | Consent | Append-only ledger: service, health data, reminders. Health data is its own unticked box. The web app doesn't ask about reminders, because only the mobile app will send any (P-06). Each entry stores type, wording version, channel and time. | Legal, before launch |
 | D-33 | Withdrawing service or health consent | Warn, offer an export, stop processing at once, and lock the app to signposting and a re-consent button. Say so by email (P-143). Delete after 30 days. | Legal, before launch |
 | D-34 | Research consent | Not shown in R1, because nothing uses it. Departs from spec section 9.1. | Legal |
 | D-35 | Yes to the safety question (S1) | Signposting screen with a Continue button, then normal allocation. The spec text says this; its diagram shows a dead end. | Clinical, before launch |
@@ -96,12 +96,12 @@ The backend and the web app are built on these choices. Only D-13 has been agree
 | D-63 | After account deletion | Delete everything within 30 days, including safety events. Keep only proof of consent and a deletion marker. The proposed 3-year retention of safety events has no confirmed basis. | Legal, before launch |
 | D-64 | Data export | Complete: answers, scores, plans, check-ins and safety events, with plain explanations. "Never show scores" applies to app screens, not to a person's right to their own data. | Legal, before launch |
 | D-65 | Audit trail | Each allocation and safety event stores its own snapshot of the inputs and the release ID, because raw answers are deleted after 12 months. | |
-| D-66 | Fields missing from the Data Dictionary | Add with purpose, basis and retention in the same change that introduces them: account status, time zone, reminder time, plan and slot progress, SOS ratings and duration, minutes walked, tone profile. | Legal reviews the final sheet |
+| D-66 | Fields missing from the Data Dictionary | Add with purpose, basis and retention in the same change that introduces them: account status, time zone, reminder time, plan and slot progress, SOS ratings and duration, minutes walked, tone profile, and for 12 months the answers from "About you" that were replaced (M2-4). | Legal reviews the final sheet |
 | D-67 | Config changes for existing users | Safety values, help resources, text and approvals reach everyone at once. Allocation rules reach new users at once, and existing users at their next reassessment. | |
 | D-68 | Sizing | 10,000 registered users, 99.5% monthly availability, restore within 4 hours. Safety works with the backend down. | Q12 |
 | D-71 | Built but switched off | The Calm Programme and the add-ons are built with the backend and stay off in `config/release.yaml`. While they are off, their questions aren't asked and nobody is offered them. | Science and clinical, before switching on |
 | D-72 | Licensed questionnaire texts | The repo holds item numbers, scoring and a short topic label in our own words, never the wording. The real texts come from a private file at start-up. Without it the app shows the labels and marks them as draft. Only Mini-IPIP is in the public domain. | L-3 |
-| D-73 | Draft content | Activity scripts, tone texts and consent texts are our own first drafts, marked `status: draft`. The application refuses to start while any draft is left, unless a setting for local and test use allows it. | Q8, Q9, Q10 |
+| D-73 | Draft content | Activity scripts, tone texts and consent texts are our own first drafts, marked `status: draft`. The application refuses to start while the release uses any draft, unless a setting for local and test use allows it. | Q8, Q9, Q10 |
 | D-69 | Price | Free, with no billing code. Check-in, SOS and signposting always stay free. | Q5 |
 
 ## 4. Defaults for later releases

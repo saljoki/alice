@@ -56,7 +56,7 @@ The numbers show who is in charge: the person, Google, the email provider, GitHu
 
 | ID | Who, and what they try | What stops them today | Proof | What is left | Who |
 |---|---|---|---|---|---|
-| TM-01 | **Has the unlocked phone or an open browser.** Reads, exports, deletes, takes over the account, or answers in the person's name | Export, deletion and a new email address need a sign-in from the last 10 minutes (`SignedIn`). Deleting, withdrawing consent and changing the address each send an email | `PrivacyApiTest`, `EmailChangeTest`, `AccountDeletionTest`, `LockedAccountTest`, tried | Everything on the screens can be read. Check-ins entered by someone else can keep help from opening. An export sends no email. There is no PIN and no button to leave the page quickly | Us: P-146, app lock with mobile |
+| TM-01 | **Has the unlocked phone or an open browser.** Reads, exports, deletes, takes over the account, or answers in the person's name | Export, deletion and a new email address need a sign-in from the last 10 minutes (`SignedIn`). Deleting, withdrawing consent and changing the address each send an email | `PrivacyApiTest`, `EmailChangeTest`, `AccountDeletionTest`, `LockedAccountTest`, tried | Everything on the screens can be read. Check-ins entered by someone else can keep help from opening. An export sends no email, and the other emails are tried only once (P-152). There is no PIN and no button to leave the page quickly | Us: P-146, app lock with mobile |
 | TM-02 | **Can read the person's email,** also as an employer or university that runs the mailbox, or sees a code on the locked phone | Nothing. The mailbox is the key (D-19). "Sign out on all devices" ends their session, and a change of address tells the former one | `SignInTest`, `EmailChangeTest` | The person can't see where they are signed in. An account taken over by changing its address can't be given back | Us: P-146. Legal: DPIA |
 | TM-03 | **Wants to know whether someone has an account** | Known and unknown addresses go through the same steps (`SignIn`) and get the same answer | `SignInTest`, `EmailChangeTest`, tried | The limit on codes shows that somebody asked for one in the last 15 minutes (P-148). Emails and browser history name Alice | Us |
 | TM-04 | **Forces the person to delete or to hand over the export** | Deletion starts only after 28 days, and support can stop it until then ([runbook](RUNBOOK.md)) | `AccountDeletionTest`, tried | Support has no name and no mailbox yet (Q10, Q11). No software prevents a forced export. The help list has no service for domestic abuse | Owner. Clinical: the help list |
@@ -83,14 +83,14 @@ The numbers show who is in charge: the person, Google, the email provider, GitHu
 | TM-15 | **Has access to the database** | Two schemas, two users without shared rights. Codes and sessions are only hashes | `IdentityDatabaseTest`, `SignInTest`, tried | A database administrator sees both schemas in plain text. Whoever can write to `identity` can put in their own address and sign in as anyone | Hosting: D-15, no standing access, access log. Legal: is one instance enough? |
 | TM-16 | **Reads logs** | The app logs route, status and time. No ID, address, answer or IP address (`RequestLog`, `ErrorSummary`) | `LogPrivacyTest`, `RequestLogTest`, tried | Google's own request logs would hold the IP address with the full path, such as the safety question or the help button. The email provider sees addresses, codes and the name Alice | Hosting. Legal: contract, short storage |
 | TM-17 | **Restores a backup,** and deleted people are back | A deletion log outside the database, and a job that repeats the deletions | `AccountDeletionTest` | Never rehearsed (M4-3). Requests from the hours before the failure are looked up by hand | Hosting, us |
-| TM-18 | **Demands the data:** the police, a court (for example about custody of a child), an insurer, an employer | We hold little: no journal text, no name, and check-ins only as weekly averages after 12 months | `RetentionJobTest` | What the law demands, we have to hand over, also a Yes to the self-harm question. The [runbook](RUNBOOK.md) only says to forward the request and give nothing. The privacy notice says only that the law may require it | Legal |
+| TM-18 | **Demands the data:** the police, a court (for example about custody of a child), an insurer, an employer | We hold little: no journal text and no name. After 12 months, check-ins are only weekly averages, and answers from "About you" that the person has changed since are gone | `RetentionJobTest`, `AccountTest` | What the law demands, we have to hand over, also a Yes to the self-harm question. The [runbook](RUNBOOK.md) only says to forward the request and give nothing. The privacy notice says only that the law may require it | Legal |
 
 ### Build and content
 
 | ID | Who, and what they try | What stops them today | Proof | What is left | Who |
 |---|---|---|---|---|---|
-| TM-19 | **Uses the local tools** that show codes and move time | They live with the tests, so the packaged app doesn't contain them | Tried | `spring-boot:test-run` shows everyone on the same network all codes. Never use it for staging or for real addresses | Us |
-| TM-20 | **Gets a changed library or CI step in** | Checksums for all web libraries and for Maven itself. CI can only read the repository, has no secrets and can't deploy. The browser refuses connections to other servers | `lockfile.test.ts`, tried | Base images (P-20) and CI steps are named by version, which their owner can move to other content. Nothing scans the Java libraries (P-18) | Us, before CI may deploy |
+| TM-19 | **Uses the local tools** that show codes, move time and make sample people | They live with the tests, so the packaged app doesn't contain them | `SamplePeopleTest`, tried | `spring-boot:test-run` shows everyone on the same network all codes, and the tools take requests from any website that is open there. Never use it for staging or for real addresses | Us |
+| TM-20 | **Gets a changed library or CI step in** | Checksums for all web libraries and for Maven itself. On every push and every Monday, CI looks up all libraries we ship in the public list of known vulnerabilities (`scan-libraries.sh`). It can only read the repository, has no secrets and can't deploy. The browser refuses connections to other servers | `lockfile.test.ts`, tried | Base images (P-20) and most CI steps are named by version, which their owner can move to other content. The list knows only what somebody has reported, and nothing looks up the container's own system or the Java libraries that only the build uses (P-122) | Us, before CI may deploy |
 | TM-21 | **Changes a text, threshold or help number without sign-off,** on purpose or not | Production refuses drafts and everything without a status. Safety values have fixed bounds and no switch. Each decision stores a fingerprint of the configuration | `ReleaseGateTest`, `ConfigFilesTest`, `SafetyFileTest`, `ModuleBoundaryTest`, tried | An approval isn't tied to what was approved, and texts and values carry no name (P-149). One setting, `alice.release.allow-draft`, turns the gate off | Us. Clinical and science: who signs |
 
 ### Not an attack, but a risk
@@ -129,6 +129,7 @@ On the real app with its own MySQL, as two signed-in people and as a stranger.
 | 1,000 requests that stop after 190 kB | **With 400 MB of memory, the app ended for good. Fixed: each one now takes about 0.1 MB instead of 0.5, and if memory does run out, the app stops so that it can be started again (P-145)** |
 | 8,300 connections from one computer that stay open | Nobody else gets in until they close. Only hosting can prevent that |
 | 30 changes of the focus areas at once, from one account | **Nobody got an answer for 30 seconds. Fixed: 120 at once take 4 seconds (P-145)** |
+| 30 changes of "About you" at once, together with up to 100 other changes and reads by the same person, also with the programmes switched on | All answered within about 3 seconds. The history has each change once and in the right order |
 | One address written in 30 ways, as in `sam+1@` | **30 codes went to one mailbox. Fixed: 3** |
 | Withdrawing consent and agreeing again, 25 times | **25 emails. Fixed: 3 in 15 minutes (P-143)** |
 | Two accounts that take the same new address at once, one sign-up sent 15 times at once | One of the two gets it. One account |
@@ -138,7 +139,7 @@ On the real app with its own MySQL, as two signed-in people and as a stranger.
 | Getting drafts past the release gate | **One approved part was enough for a whole file, and a file named `config/application.yaml` could switch the gate off. Fixed: every value needs a status, and a test refuses such a file** |
 | A database that offers no encryption | The app doesn't start. With `allowPublicKeyRetrieval=true` in the database address, a common piece of advice, it connects without encryption. So the server must insist on it, see below |
 
-**Not tried:** anything that hosting adds, a real email provider, Firefox and Safari, a restore, the Calm Programme and the add-ons (switched off), and long automated scans.
+**Not tried:** anything that hosting adds, a real email provider, these attacks in Firefox and Safari (only our own tests run in their engines), a restore, the Calm Programme and the add-ons (switched off) apart from many changes at once, and long automated scans.
 
 ## For the penetration testers
 
@@ -161,7 +162,7 @@ On the real app with its own MySQL, as two signed-in people and as a stranger.
 
 - **A staging system** and mailboxes of your own. Everyone signs up themselves, there are no shared passwords.
 - **Two accounts with data,** one of them with a Yes to the safety question, one with withdrawn consent, and one waiting for deletion. All four can be made in the app within minutes.
-- **The source code.** For everything that takes weeks, run the app on your own computer: `/local/emails` shows the codes and `/local/time` moves the clock ([how](../backend/README.md#try-things-out)). Staging has neither (M1-11).
+- **The source code.** For everything that takes weeks, run the app on your own computer: `/local/emails` shows the codes, `/local/time` moves the clock, and `/local/people` makes someone who is already weeks in ([how](../backend/README.md#try-things-out)). Staging has none of them (M1-11).
 - **An exception from the limits** for your network, for part of the time. The limits themselves need testing too.
 
 ### Before the test
