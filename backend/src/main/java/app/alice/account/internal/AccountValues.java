@@ -33,11 +33,12 @@ record AccountValues(String status, int minimumAge, int oldestAge, Steps daysPer
         }
     }
 
-    record Deletion(int daysAfterRequest, int daysAfterWithdrawal) {
+    record Deletion(int daysAfterRequest, int daysAfterWithdrawal, int daysAfterUnfinishedSignup) {
 
         Deletion {
             require(daysAfterRequest >= 0 && daysAfterRequest <= 30, "deletion.daysAfterRequest");
             require(daysAfterWithdrawal >= 0 && daysAfterWithdrawal <= 30, "deletion.daysAfterWithdrawal");
+            require(daysAfterUnfinishedSignup >= 1 && daysAfterUnfinishedSignup <= 30, "deletion.daysAfterUnfinishedSignup");
         }
     }
 

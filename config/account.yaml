@@ -14,3 +14,4 @@ weightKg: {min: 25, max: 400}
 deletion:
   daysAfterRequest: 28     # leaves two days to fix a failed deletion within the promised 30 (D-63)
   daysAfterWithdrawal: 30  # after withdrawing consent to the service or to health data (D-33)
+  daysAfterUnfinishedSignup: 1  # an account whose sign-up broke off, so that nobody can ever sign in to it

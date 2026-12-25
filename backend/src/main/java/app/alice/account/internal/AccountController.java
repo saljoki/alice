@@ -11,6 +11,7 @@ import app.alice.common.ApiException;
 import app.alice.common.CurrentUser;
 import app.alice.identity.AccountAccess.Lock;
 import app.alice.identity.Consents;
+import app.alice.identity.Consents.Type;
 import app.alice.identity.Signups;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -45,7 +46,7 @@ class AccountController {
     record Asks(boolean willingToFollowPlan, boolean bodyMeasurements) {
     }
 
-    record ConsentChoice(Consents.@NotNull Type type, @NotNull Boolean given, @NotNull String wordingVersion) {
+    record ConsentChoice(@NotNull Type type, @NotNull Boolean given, @NotNull String wordingVersion) {
     }
 
     record NewAccount(@NotNull String signupToken, @NotNull Integer birthYear, @Nullable Boolean turned18,

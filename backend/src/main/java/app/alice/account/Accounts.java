@@ -21,11 +21,16 @@ public interface Accounts {
     LocalDate requestDeletion(UUID userId);
 
     /**
-     * Accounts to delete now, because the wait is over after a deletion request or a withdrawn consent (D-33). From
-     * then on the deletion can't be stopped. An account stays on this list until the account module's own data is
-     * deleted, so delete that last: then a deletion that failed halfway is picked up again.
+     * Accounts to delete now, because the wait is over after a deletion request or a withdrawn consent (D-33), or because
+     * their sign-up was never finished. From then on the deletion can't be stopped. An account stays on this list until
+     * the account module's own data is deleted, so delete that last: then a deletion that failed halfway is picked up
+     * again.
      */
     List<UUID> dueForDeletion();
+
+    /** Published inside the transaction in which the user changes their days per week or minutes per day. */
+    record TimeCommitmentChanged(UUID userId) {
+    }
 
     record Account(UUID userId, Instant createdAt, ZoneId timeZone, Profile profile) {
     }

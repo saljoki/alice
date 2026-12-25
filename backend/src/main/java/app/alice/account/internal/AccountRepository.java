@@ -82,6 +82,17 @@ class AccountRepository {
                 .param(Timestamp.from(time)).query((row, n) -> Uuids.read(row, "user_id")).list();
     }
 
+    /**
+     * Accounts made before this time whose user never got as far as "About you". Leaves out everyone else, so that not
+     * even an empty identity database could make an account in use look like a sign-up that broke off.
+     */
+    List<UUID> neverUsedSince(Instant time) {
+        return db.sql("""
+                        SELECT user_id FROM account
+                        WHERE created_at < ? AND days_per_week IS NULL AND deletion_requested_at IS NULL""")
+                .param(Timestamp.from(time)).query((row, n) -> Uuids.read(row, "user_id")).list();
+    }
+
     void delete(UUID userId) {
         db.sql("DELETE FROM account WHERE user_id = ?").param(Uuids.toBytes(userId)).update();
     }

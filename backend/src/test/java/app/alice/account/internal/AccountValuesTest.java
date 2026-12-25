@@ -24,7 +24,7 @@ class AccountValuesTest {
 
     @Test
     void aLockedAccountNeverWaitsLongerThanPromised() {
-        assertThatIllegalArgumentException().isThrownBy(() -> new AccountValues.Deletion(31, 30));
-        assertThatIllegalArgumentException().isThrownBy(() -> new AccountValues.Deletion(28, 31));
+        assertThatIllegalArgumentException().isThrownBy(() -> new AccountValues.Deletion(31, 30, 1));
+        assertThatIllegalArgumentException().isThrownBy(() -> new AccountValues.Deletion(28, 31, 1));
     }
 }

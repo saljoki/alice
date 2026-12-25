@@ -21,7 +21,9 @@ import app.alice.common.ApiException;
 import app.alice.config.Release;
 import app.alice.identity.AccountAccess;
 import app.alice.identity.Consents;
+import app.alice.identity.Signups;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,18 +36,22 @@ class AccountService implements Accounts, AccountAccess {
 
     private final AccountRepository accounts;
     private final Consents consents;
+    private final Signups signups;
     private final AccountValues values;
     private final Release release;
     private final Analytics analytics;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    AccountService(AccountRepository accounts, Consents consents, AccountValues values, Release release,
-            Analytics analytics, Clock clock) {
+    AccountService(AccountRepository accounts, Consents consents, Signups signups, AccountValues values, Release release,
+            Analytics analytics, ApplicationEventPublisher events, Clock clock) {
         this.accounts = accounts;
         this.consents = consents;
+        this.signups = signups;
         this.values = values;
         this.release = release;
         this.analytics = analytics;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -128,6 +134,7 @@ class AccountService implements Accounts, AccountAccess {
                 && (before.daysPerWeek() != daysPerWeek || before.minutesPerDay() != minutesPerDay)) {
             analytics.track(userId, "time_commitment_changed",
                     Map.of("days_per_week", daysPerWeek, "minutes_per_day", minutesPerDay));
+            events.publishEvent(new TimeCommitmentChanged(userId));
         }
     }
 
@@ -163,6 +170,10 @@ class AccountService implements Accounts, AccountAccess {
         Instant withdrawnUntil = now.minus(Duration.ofDays(values.deletion().daysAfterWithdrawal()));
         // The withdrawal is in identity's records, which may be deleted before the rest. So note it here first.
         consents.withdrawnUntil(withdrawnUntil).forEach(userId -> accounts.requestDeletion(userId, requestedUntil));
+        // Sign-ups that broke off between the two databases. Nobody can sign in to these accounts.
+        Instant startedUntil = now.minus(Duration.ofDays(values.deletion().daysAfterUnfinishedSignup()));
+        signups.neverFinished(accounts.neverUsedSince(startedUntil))
+                .forEach(userId -> accounts.requestDeletion(userId, requestedUntil));
         return accounts.deletionRequestedUntil(requestedUntil);
     }
 

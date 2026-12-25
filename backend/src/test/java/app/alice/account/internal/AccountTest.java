@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -16,6 +17,7 @@ import app.alice.BackendTest;
 import app.alice.Browser;
 import app.alice.LocalMailConfiguration.LocalMail;
 import app.alice.TestUsers;
+import app.alice.account.Accounts;
 import app.alice.account.Profile;
 import app.alice.analytics.Analytics;
 import app.alice.common.ApiException;
@@ -28,6 +30,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,6 +42,7 @@ import static app.alice.TestUsers.signedIn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -71,6 +76,11 @@ class AccountTest {
 
     @Autowired
     Signups signups;
+
+    @Autowired
+    ApplicationContext context;
+
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
 
     private final Analytics analytics = mock(Analytics.class);
 
@@ -208,7 +218,8 @@ class AccountTest {
         UUID userId = TestUsers.create(db);
         Release withCalm = mock(Release.class);
         when(withCalm.offered()).thenReturn(new Release.Offered(true, false, false));
-        AccountService calm = new AccountService(repository, consents, values, withCalm, analytics, Clock.systemUTC());
+        AccountService calm = new AccountService(repository, consents, signups, values, withCalm, analytics, events,
+                Clock.systemUTC());
 
         calm.changeProfile(userId, null, 3, 30, true, new BigDecimal("175"), new BigDecimal("70"));
         calm.changeProfile(userId, null, 4, 30, null, null, null);
@@ -236,14 +247,15 @@ class AccountTest {
 
         service.changeProfile(userId, null, 3, 30, null, null, null);
         service.changeProfile(userId, null, 3, 30, null, null, null);
-        verifyNoMoreInteractions(analytics);
+        verifyNoMoreInteractions(analytics, events);
 
         service.changeProfile(userId, null, 3, 45, null, null, null);
         service.changeProfile(userId, null, 3, 45, null, null, null);
         verify(analytics).track(userId, "time_commitment_changed", Map.of("days_per_week", 3, "minutes_per_day", 45));
         service.changeProfile(userId, null, 4, 45, null, null, null);
         verify(analytics).track(userId, "time_commitment_changed", Map.of("days_per_week", 4, "minutes_per_day", 45));
-        verifyNoMoreInteractions(analytics);
+        verify(events, times(2)).publishEvent(new Accounts.TimeCommitmentChanged(userId));
+        verifyNoMoreInteractions(analytics, events);
     }
 
     @Test
@@ -319,6 +331,37 @@ class AccountTest {
         assertThat(at(withdrawn.plus(Duration.ofDays(30))).dueForDeletion()).contains(userId);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"null", "[null]", "[{\"given\": true, \"wordingVersion\": \"service-draft-1\"}]",
+            "[{\"type\": \"service\", \"wordingVersion\": \"service-draft-1\"}]", "[{\"type\": \"service\", \"given\": true}]"})
+    void aConsentWithAPartMissingIsRefused(String consents) {
+        assertThat(new Browser(mvc, mail).post("/api/account", """
+                {"signupToken": "unknown", "birthYear": 1990, "timeZone": "Europe/London", "consents": %s}""".formatted(consents)))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void aSignUpThatBrokeOffLeavesNoAccountBehind() {
+        String abandonedToken = new Browser(mvc, mail).confirmNewAddress(Browser.newAddress());
+        UUID abandoned = signups.reservedUserId(abandonedToken, List.of(
+                new Consents.Choice(Consents.Type.SERVICE, true, "service-draft-1"),
+                new Consents.Choice(Consents.Type.HEALTH_DATA, true, "health-draft-1")));
+        accounts.create(abandoned, 1990, ZoneId.of("Europe/London"));
+        new Browser(mvc, mail).signUp(Browser.newAddress());
+        UUID finished = newestAccount();
+        UUID used = TestUsers.create(db);
+        put(used, "/api/profile", "{\"daysPerWeek\": 2, \"minutesPerDay\": 30}");
+
+        // While the sign-up token works, the user can still carry on.
+        assertThat(at(Instant.now().plus(Duration.ofDays(2))).dueForDeletion()).doesNotContain(abandoned);
+
+        context.getBean("identityJdbcClient", JdbcClient.class).sql("UPDATE pending_signup SET expires_at = ? WHERE user_id = ?")
+                .params(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(1), Uuids.toBytes(abandoned)).update();
+        assertThat(at(Instant.now().plus(Duration.ofHours(23))).dueForDeletion()).doesNotContain(abandoned);
+        assertThat(at(Instant.now().plus(Duration.ofHours(25))).dueForDeletion())
+                .contains(abandoned).doesNotContain(finished, used);
+    }
+
     @Test
     void theExportHasEverythingTheUserGaveUs() {
         UUID userId = TestUsers.create(db);
@@ -334,7 +377,8 @@ class AccountTest {
     }
 
     private AccountService at(Instant time) {
-        return new AccountService(repository, consents, values, release, analytics, Clock.fixed(time, ZoneOffset.UTC));
+        return new AccountService(repository, consents, signups, values, release, analytics, events,
+                Clock.fixed(time, ZoneOffset.UTC));
     }
 
     private int countAccounts() {
