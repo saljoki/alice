@@ -44,7 +44,7 @@ Please look at these points:
 
 ## Legal 2. Withdrawing consent and deleting the account
 
-- **Withdrawing one of the two required consents** locks Alice at once. Only the help list, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after 30 days (D-33).
+- **Withdrawing one of the two required consents** locks Alice at once. Only help, the SOS exercises, the data download, the deletion and a way to agree again stay open. Without a new consent, everything is deleted after 30 days (D-33).
 - **Deleting the account** locks it at once too. Everything is deleted 28 days later. We promise 30, which leaves time to repeat a deletion that failed.
 - **A sign-up that broke off** is deleted after 1 day.
 - **An account nobody uses** is deleted after 24 months, 30 days after an email that says so.
@@ -111,7 +111,8 @@ Please look at these points:
 Please look at these points:
 
 - **The specification contradicts itself** about the legal basis of at least ten fields. We follow its sheet on data management: contract for account data, explicit consent for everything about health (D-62).
-- **Year of birth, sex and time** are stored together with health information, so our table names explicit consent. The specification and the draft privacy notice say contract.
+- **Year of birth, sex and the time a user has** are stored together with health information, so our table names explicit consent. The specification and the draft privacy notice say contract.
+- **The specification doesn't list everything we store.** We added the time zone, the state of the account and of the plan, the minutes walked, the ratings around an SOS exercise, and the tone of the texts (D-66). The tables include them.
 - **The help records** are deleted with the account. The specification proposes to keep them for 3 years. We found no confirmed basis for that (D-63).
 
 > **Your answer** (approved, change to ..., or a comment):
@@ -120,11 +121,16 @@ Please look at these points:
 
 ## Legal 4. Records about help
 
-Each time Alice shows the help screen, it stores when and why, together with the answers that led to it. That way we can check that it works (D-65). A Yes to the question about self-harm is stored like this too. A No is not (D-41).
+Each time Alice shows the help screen to someone with an account, it stores when and why. That way we can check that it works (D-65).
+
+- **Yes to the question about self-harm** (Clinical 1): stored as the reason. A No is not stored, only that the question was answered (D-41). So whoever sees both can tell that the answer was No.
+- **High questionnaire scores** (Clinical 2): stored with these scores.
+- **Very high stress in the check-in** (Clinical 4): stored with the latest stress ratings, 7 at most.
+- **The help button** (Clinical 6): stored with the screen it was opened from.
 
 Please look at these points:
 
-- The specification says that these records hold "no content". Ours hold the numbers that led to them (P-37).
+- The specification says that these records hold "no content". Ours hold the scores and ratings above (P-37).
 - If someone has withdrawn consent and opens the help list, we store nothing (P-34). Is that right?
 
 > **Your answer** (approved, change to ..., or a comment):
@@ -135,7 +141,10 @@ Please look at these points:
 
 All texts are in [public-pages.md](public-pages.md). They are our drafts. What stands in square brackets is missing, mostly because the company isn't decided (P-32).
 
-Please look at this point: until they are sent, the browser keeps finished activities and uses of help and SOS, with the internal number of the account. While someone is joining, it also keeps the email address (P-49). The notice only mentions "things that couldn’t be sent yet".
+Please look at these points:
+
+- **What the browser keeps.** Until they are sent, it keeps finished activities and uses of help and SOS, with the internal number of the account. While someone is joining, it also keeps the email address (P-49). The notice only mentions "things that couldn’t be sent yet".
+- **What the notice leaves out.** Alice also stores the time zone, and each use of an SOS exercise with the stress before and after (P-119).
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -143,11 +152,11 @@ Please look at this point: until they are sent, the browser keeps finished activ
 
 ## Legal 6. The note on exercise
 
-Before every activity that involves moving, users read:
+Before each activity in the weekly plan that involves moving, users read:
 
 > Go at a pace that feels comfortable and stop if you feel unwell, dizzy or in pain. If you have a health condition, are pregnant, or haven’t been active for a while, check with your GP or another health professional first.
 
-The page "Exercise and your health" in [public-pages.md](public-pages.md) says more. The clinical reviewer checks both as well.
+The page "Exercise and your health" in [public-pages.md](public-pages.md) says more. The clinical reviewer checks both as well. Someone who switches to a walk in the middle of another activity doesn't see the note (P-117).
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -155,7 +164,8 @@ The page "Exercise and your health" in [public-pages.md](public-pages.md) says m
 
 ## Legal 7. Age and sex
 
-- **Alice is for people aged 18 and over.** We ask for the year of birth and store only that. If the year leaves it open, we ask "Have you already turned 18?" We don't check any proof. If someone is too young, nothing is sent or kept, and they see the help list (D-30).
+- **Alice is for people aged 18 and over.** We ask for the year of birth and store only that. If the year leaves it open, we ask "Have you already turned 18?" We don't check any proof. Someone who is too young sees the help list, and nothing is sent (D-30).
+- **One exception:** someone who tries to sign in before joining has already confirmed their email address when we ask for their age. If they are too young, we keep the address for up to 1 day, although the screen says "We haven’t kept anything you entered." (P-118).
 - **"What is your sex? (optional)"** has this explanation: "It doesn’t change your plan. It helps us check that Alice works well for everyone." Nothing else uses the answer, so the data protection impact assessment has to justify it (D-43).
 
 > **Your answer** (approved, change to ..., or a comment):

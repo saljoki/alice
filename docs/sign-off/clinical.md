@@ -6,7 +6,7 @@
 
 **How to answer.** Write "approved", "change to ..." or a comment under each item, with your full name and the date. You can answer in a Word copy or by email with the number of the item. Alice won't open to the public before every item has an answer. Codes such as D-38 or P-46 lead to our notes on [decisions](../DECISIONS.md) and [open problems](../PROBLEMS.md). You don't need them to answer. The other files that an item refers to stand at the end of the Word copy.
 
-**Where to start.** Clinical 1 to 3 matter most: they are where someone in distress could get too little help. "The specification" is Alice's technical specification, version 0.1, which set most of these rules. No study was found that backs the exact limits in Clinical 1, 4 and 6. If you agree to them without one, please add a short reason. We have to record it.
+**Where to start.** Clinical 1 to 3 matter most: they are where someone in distress could get too little help. "The specification" is Alice's technical specification, version 0.1, which set most of these rules. We have no study for the rules in Clinical 1, 4 and 6. If you agree to them without one, please add a short reason. We have to record it.
 
 ## Clinical 1. The safety question
 
@@ -14,7 +14,7 @@ At the end of the first questions, everyone is asked:
 
 > In the past two weeks, have you had thoughts of harming yourself, or that you’d be better off not here?
 
-The title above it is "One important question", followed by "The past two weeks" and "Take your time. There is no right or wrong answer." The answers are Yes and No.
+"The past two weeks" stands above it, and "Take your time. There is no right or wrong answer." below. The answers are Yes and No. In the overview of all questions, it is called "One important question".
 
 - **After a Yes,** the help screen (Clinical 5) opens at once. With "Continue", the user goes on to a normal plan (D-35).
 - **Nobody is told.** Alice records that and when the help screen was shown. A No is not recorded as an answer, only that the question was answered.
@@ -22,12 +22,12 @@ The title above it is "One important question", followed by "The past two weeks"
 Please look at these points:
 
 - **It is the last of 120 questions,** as the specification says. Anyone who gives up earlier is never asked. We recommend moving it forward (D-36).
-- **It is asked once,** on joining, and never again in week 4 or 8. Only if joining takes more than 7 days is it asked a second time.
+- **It is asked once,** on joining, and never again, not in week 4 or 8 either. If it moves forward, people who take more than 7 days to join are asked a second time.
 - **After a Yes, no reminder stays on the home screen.** After a high questionnaire score (Clinical 2), one does for 28 days (P-113).
 - **Without a connection,** a Yes still opens the help screen. But it is not on record until the user answers again (P-46).
 - The wording is a draft from the specification, not a validated question.
 
-No study backs this rule. *Not agreed yet.* Nor does one back the question. *Not agreed yet.*
+We have no study for this rule. *Not agreed yet.* We have none for the question either. *Not agreed yet.*
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -71,11 +71,12 @@ Users can rate their stress once a day from 0 ("None at all") to 10 ("As much as
 
 Please look at these points:
 
+- **It can open from check-in number 5 on,** if all of them were that high.
 - **It counts check-ins, not days.** With gaps between them, the last 7 can cover weeks, and the card stays although the entries are old (P-45).
 - If the stress falls and then returns within 7 days, the user sees the card but not the full screen (P-35). The same happens if the connection breaks at the moment it should open (P-55).
 - **Very low mood triggers nothing.** The specification has no rule for it.
 
-No study backs this rule. *Not agreed yet.*
+We have no study for this rule. *Not agreed yet.*
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -95,7 +96,7 @@ The screen is called "Talk to someone" and says:
 | NHS 111 | Urgent mental health help in England, Scotland and Wales. Choose the mental health option. | 24 hours a day, every day | Call 111 | 111 |
 | Lifeline | Crisis helpline for people in Northern Ireland. | 24 hours a day, every day | Call 0808 808 8000 | 08088088000 |
 
-The same list stands on the screen for people under 18, who can't join. A corrected number reaches everyone within about 10 minutes.
+The same list stands on the screen for people under 18, who can't join. Once we publish a corrected number, everyone with a connection sees it within about 10 minutes. Without a connection, Alice shows the list it last had.
 
 In the copy of their data that users can download, each occasion is explained like this:
 
@@ -117,11 +118,11 @@ Please look at these points:
 
 ## Clinical 6. The help button
 
-"I need more help" stands on every screen, also during the questions and activities, and opens the list from Clinical 5. It works without a connection. Alice records that it was used, but tells nobody.
+"I need more help" stands on every screen, also during the questions and activities, and opens the list from Clinical 5. It works without a connection. When someone is signed in, Alice records that they used it. Nobody is told.
 
 Please look at this point: people who have withdrawn their consent can still open the list, but that is not recorded (P-34).
 
-No study backs the button. *Not agreed yet.*
+We have no study for the button. *Not agreed yet.*
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -171,6 +172,8 @@ Please look at these points:
 
 Alice doesn't ask for a reason, and nobody is told.
 
+Please look at this point: these two replacements start at once, without a warning. The walk doesn't show the note on exercise (Clinical 11), and the breathing timer doesn't show the line about feeling dizzy (Clinical 8, P-117).
+
 > **Your answer** (approved, change to ..., or a comment):
 >
 > **Name and date:**
@@ -185,11 +188,11 @@ All instructions are in [activities.md](activities.md), as users read them. We w
 
 ## Clinical 11. The note on exercise
 
-Before every activity that involves moving, users read:
+Before each activity in the weekly plan that involves moving, users read:
 
 > Go at a pace that feels comfortable and stop if you feel unwell, dizzy or in pain. If you have a health condition, are pregnant, or haven’t been active for a while, check with your GP or another health professional first.
 
-A longer page, "Exercise and your health", is in [public-pages.md](public-pages.md). Legal is asked about both as well (Legal 6).
+A longer page, "Exercise and your health", is in [public-pages.md](public-pages.md). Legal is asked about both as well (Legal 6). Someone who switches to a walk in the middle of another activity doesn't see the note (P-117).
 
 > **Your answer** (approved, change to ..., or a comment):
 >

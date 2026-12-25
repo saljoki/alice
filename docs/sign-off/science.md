@@ -168,7 +168,7 @@ About: "In general". Instruction: "Choose how strongly you agree or disagree tha
 
 - An occasion opens every 28 days, counted from the first PSS-10 (D-52). Personality and anxiety in general are never asked again.
 - Every question must be answered, and nothing is estimated (D-42). A questionnaire that was left half finished can be continued for 24 hours. Then it starts again.
-- If joining takes more than 7 days, anxiety at the moment and the safety question are asked again. A PSS-10 counts for 28 days.
+- If joining takes more than 7 days, anxiety at the moment is asked again. A PSS-10 counts for 28 days.
 
 Please look at these points:
 
@@ -181,14 +181,14 @@ Please look at these points:
 
 ## Science 4. The evidence behind each rule
 
-Each entry needs a signature: does the source support the claim, and does the claim support what we use it for? We compared the details of the sources with search results, but couldn't open most links ourselves. Please look at these points first:
+Each entry needs a signature: does the source support the claim, and does the claim support what we use it for? We compared the details of the sources with search results only, because the pages themselves are blocked where we work. Please look at these points first:
 
 - **E11 has no source.** It covers limits that the specification sets by estimate. The level of need, the gentler pace, the focus and new suggestions all rest partly on it.
 - **E12, E14 and E20 are used for more than they list.** The specification doesn't name "Just walk" for E12 and E14, or "Three quick prompts" for E20.
 - **E09** compared diagnosed patients with students, not with the general public.
 - **E17** tested five minutes a day for a month, not a single use as in SOS.
 - **E18** covers training with a device that shows the heartbeat. Alice has none.
-- **E24** is about advertising, not about wellbeing texts.
+- **E24** is about advertising, not about wellbeing texts. It covers personality only, but more than half of the rules for the tone follow the wellbeing results (Science 14).
 - **E27:** about 8 % is an average, of 3.7 % in experiments and 33.2 % in observational studies.
 
 "Fit" is the rating from the specification: how directly the source speaks about what Alice does.
@@ -351,7 +351,12 @@ The clinical reviewer is asked about the safety rules without evidence (Clinical
 | Moderate | Otherwise, perceived stress 14 or more |
 | Low | Everyone else |
 
-In this release, the level is stored but changes nothing (D-45). The authors of PSS-10 publish no official limits, so these bands are a convention (evidence E10).
+In this release, the level is stored but changes nothing (D-45).
+
+Please look at these points:
+
+- The authors of PSS-10 publish no official limits, so these bands are a convention (evidence E10).
+- **44 for anxiety at the moment is a starting value** from the specification: about the average of the general public plus one standard deviation. We found no published limit for this form.
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -390,8 +395,8 @@ The two rows that combine Calm with another focus can't come up at the moment. C
 - **With one day a week** and two focus areas, the two take turns.
 - **The length** is the longest version that fits the time. With less than 20 minutes, it is the shortest (D-48).
 - **The first week** starts when the user accepts the plan. If fewer than 4 days are left before Monday, the first plan runs for an extra week.
-- No activity comes twice in a week, and last week's activities only return if the pillar has nothing else.
-- What wasn't done is not carried over. Users can swap or skip everything.
+- No activity comes twice in a week, and last week's activities only return if nothing else counts as the same (Science 11).
+- What wasn't done is not carried over. Users can swap or skip everything. To swap, Alice offers what counts as the same, or all activities if there are fewer than two of them (D-49).
 - "Gratitude journal" also counts as Connect for people with low positive relations.
 - An activity that was finished without a connection still counts if it arrives within 14 days.
 - If the time is missing, Alice assumes 3 days of 15 minutes.
@@ -405,9 +410,9 @@ The two rows that combine Calm with another focus can't come up at the moment. C
 After each activity, users can rate it from 1 to 5. "1 is not for me, 5 is just right. It helps Alice choose your next activities." The same history always leads to the same plan, nothing is random (D-47, our choice).
 
 1. Activities the user hasn't had yet come first.
-2. After that, the highest score wins. The score is the average of all ratings and 2 starting ratings of 3, or of 3.5 if the activity suits the user especially (Science 11).
+2. After that, the highest score wins. In a tie, it is the one that hasn't been planned for longest. The score is the average of all ratings and 2 starting ratings of 3, or of 3.5 if the activity suits the user especially (Science 11).
 3. After 3 completions, the user's stress counts too. If it was lower on the day after the activity, on average, the score rises by that difference, otherwise it falls. The most it can move is 0.5. Check-ins count for 366 days.
-4. Below a score of 2.5, Alice no longer plans the activity by itself, and a Calm activity takes its place.
+4. Below a score of 2.5, Alice no longer plans the activity by itself. If nothing else that counts as the same is left, a Calm activity takes its place. The user can still pick the dropped one.
 
 Please look at these points:
 
@@ -426,7 +431,7 @@ Please look at these points:
 2. "Resonance breathing" with a perceived fitness of 3 or less (1 to 7).
 3. "Cyclic sighing" for everyone else.
 
-The SOS exercise that Alice suggests follows the same order: "Box breathing", "Resonance breathing", "Cyclic sighing".
+The SOS exercise that Alice suggests follows the same order. Before someone has answered the questions, it is the last of them: "Box breathing", "Resonance breathing", "Cyclic sighing".
 
 **Writing** (D-51). The kind with the most points wins. Personality runs from 4 to 20, wellbeing from 7 to 42.
 
@@ -435,7 +440,7 @@ The SOS exercise that Alice suggests follows the same order: "Box breathing", "R
 - **"Best possible self":** 1 point each for purpose in life of 21 or less and personal growth of 21 or less. It wins a tie with conscientiousness of 15 or more.
 - **"Three quick prompts":** 1 point each for conscientiousness of 9 or less and openness of 9 or less. Also when nothing else has a point.
 
-In any other tie, the user can switch between the kinds.
+In any other tie, Alice starts with the first of these in the order above, and the user can switch to the others.
 
 > **Your answer** (approved, change to ..., or a comment):
 >
@@ -458,7 +463,9 @@ In any other tie, the user can switch between the kinds.
 | Best possible self | Calm | 15 or 20 minutes |  | E23 |
 | Three quick prompts | Calm | 5 minutes | low conscientiousness, low openness | E20 |
 
-What the words in the fourth column mean, as far as Science 7 and 10 don't say it:
+The kind of writing that wins in Science 10 also counts as suiting the user especially, except for "Three quick prompts". That is why two kinds of writing have an empty fourth column.
+
+What the words in that column mean, as far as Science 7 and 10 don't say it:
 
 - **Low conscientiousness:** 9 or less (4 to 20).
 - **Low self-acceptance:** 21 or less (7 to 42).
@@ -472,11 +479,11 @@ The full instructions are in [activities.md](activities.md).
 
 ## Science 12. New suggestions, and rules that wait for a later release
 
-**In this release,** Alice checks the focus again after the questions of weeks 4 and 8, and suggests a new plan only if the focus has changed (D-53). The user decides.
+**In this release,** Alice checks the focus again after the questions of weeks 4 and 8, and suggests a new plan only if the result differs from the plan the user has (D-53). The user decides.
 
 **These values change nothing yet.** They belong to the eight-week Calm Programme, but the rules are already part of Alice, so they need an answer. You can also answer "approved for now, look again before the Calm Programme".
 
-- **Suited to a programme:** conscientiousness of 15 or more (4 to 20). The specification calls 15 an average answer of "agree". That would be 16.
+- **Suited to a programme:** conscientiousness of 15 or more (4 to 20). The specification calls 15 an average answer of "agree". That would be 16. The user also has to say that they would follow a programme. We don't ask that yet.
 - **Gentler pace:** neuroticism of 15 or more (4 to 20), or anxiety in general of 40 or more (21 to 84).
 - **Sessions a week** in the programme: 5, or 3 at the gentler pace. People with 3 days a week or fewer always get the gentler pace. The weekly plan has at most 3.
 - **An early new suggestion** when perceived stress changes by 5 points or more, or the average daily stress of 14 days by 2 or more. After a No, Alice waits 28 days.
@@ -500,7 +507,7 @@ There is one check-in a day, and it can be changed until midnight. Users can't f
 
 ## Science 14. The tone of the texts
 
-Users never see their results. But the results decide how some texts sound. Each text varies in one respect only (D-56). Help messages never vary.
+Users don't see their results in Alice, only in the download of their data (Legal 9). But the results decide how some texts sound. Each text varies in one respect only (D-56). Help messages never vary.
 
 | People with | Get texts that are |
 |----------------------------------------|------------------------------------------------------------|
@@ -527,6 +534,8 @@ Users never see their results. But the results decide how some texts sound. Each
 | Hypercompetitive 13 or more | Allowed to compare with others. *Off in this release* |
 | Self-developmental 13 or more | About the person's own best. *Off in this release* |
 | Purpose in life 35 or more | Linked to the person's own goals. *Off in this release* |
+
+If several rules about contact with others fit, the first of these wins: low positive relations, low extraversion, high extraversion, high positive relations.
 
 **Words that never appear in these texts.** An asterisk stands for any ending.
 

@@ -24,6 +24,9 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-112 | Medium | The SOS exercises don't show the line "If you feel dizzy or uncomfortable, stop and breathe normally". The same exercises in the weekly plan do. | Show it in SOS too, together with P-56 |
 | P-114 | Medium | Two emails ask people to reply if something is wrong, but nothing says that the sender's mailbox must be read by someone. | Name the mailbox in the runbook once the address exists (L-1) |
 | P-115 | Low | Two texts in the config are shown nowhere: the greeting after a longer break and the daily reminder. | Use the first one on Home, or take it out. The second waits for reminders (P-06) |
+| P-117 | Medium | Someone who stops an activity and switches to "Just walk" doesn't see the note on exercise. Someone who switches to the breathing timer doesn't see the line on feeling dizzy. In the weekly plan, the same activities show them. | Show both after the switch, once Clinical has answered P-56 and P-112 |
+| P-118 | Medium | Someone who tries to sign in with a new address and then turns out to be under 18 reads "We haven’t kept anything you entered". But the confirmed email address stays in the database for up to a day. | Delete it at once, or change the sentence (Legal 7) |
+| P-119 | Low | The draft privacy notice doesn't mention the time zone, or the uses of SOS with the stress before and after. Alice stores both. | Add them when the lawyer has seen the notice |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
 
 ## Open: someone else has to decide
