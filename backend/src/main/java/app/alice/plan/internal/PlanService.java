@@ -50,6 +50,7 @@ import app.alice.plan.internal.PlanViews.WeekView;
 import app.alice.plan.internal.WeekGenerator.Choice;
 import app.alice.plan.internal.WeekGenerator.Reason;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -95,10 +96,15 @@ class PlanService {
     }
 
     /**
-     * The plan starts, or follows other focus areas, when the week is read for the first time after that. Doing it at once,
-     * after the transaction of the acceptance, took a second database connection while the first was still in use: thirty
-     * requests at the same moment then waited for each other, and everyone else for them.
+     * Starts or changes the plan together with the acceptance, in the same transaction. One of its own would need a second
+     * database connection while the first is still in use: thirty requests at the same moment then waited for each other,
+     * and everyone else for them.
      */
+    @EventListener
+    void planChanged(Allocations.PlanChanged event) {
+        currentWeek(event.userId());
+    }
+
     WeekView week(UUID userId) {
         return currentWeek(userId).map(week -> view(userId, week)).orElse(WeekView.NONE);
     }
