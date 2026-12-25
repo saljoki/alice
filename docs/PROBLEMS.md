@@ -118,3 +118,4 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-103 | Accessibility | After the app had restarted itself because of a new release, the focus stayed at the top, so a screen reader didn't say which screen had opened. | Focus moves to the heading, as after any change of screen |
 | P-104 | Operations | A deletion job without its folder stopped without saying why, although the runbook quotes a message. | The log names the missing setting |
 | P-105 | Tests | On a slow machine, the journeys on the real backend could press the button of the previous screen once more and then fail. | The tests go by what is on the screen, not by the address |
+| P-120 | Safety | In Safari's engine, the help screen after a Yes to the safety question often closed by itself a moment after it had opened. Found by the first run of the browser tests in WebKit. | The questionnaire moves on only after help has been open and closed again |
