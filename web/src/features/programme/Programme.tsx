@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { notifyManager, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { alice } from '../../api/alice.ts'
@@ -194,7 +194,9 @@ function Fit({ programme, kind }: Props) {
         value={chosen ?? programme.sessionsPerWeek}
         onChange={(sessionsPerWeek) => {
           setChosen(sessionsPerWeek)
-          change.mutate({ sessionsPerWeek }, { onSettled: () => setChosen(null) })
+          // In line behind the new data. Otherwise the old choice can come back for a moment. A newer choice stays.
+          const answered = () => setChosen((now) => (now === sessionsPerWeek ? null : now))
+          change.mutate({ sessionsPerWeek }, { onSettled: () => notifyManager.schedule(answered) })
         }}
       />
       {change.isSuccess && change.variables.sessionsPerWeek ? (

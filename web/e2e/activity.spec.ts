@@ -482,3 +482,14 @@ test('closing a question gives the focus back to the button that asked it', asyn
   await page.getByRole('button', { name: 'Carry on' }).click()
   await expect(page.getByRole('button', { name: 'Pause or stop' })).toBeFocused()
 })
+
+test('closing a question or help gives the focus back in Safari too, where a click gives no focus', async ({ page }) => {
+  await page.addInitScript(() => addEventListener('mousedown', (event) => event.preventDefault(), true))
+  await open(page, 'home', '/plan')
+  await page.getByRole('button', { name: 'Skip Breathing meditation' }).click()
+  await page.getByRole('button', { name: 'Keep it' }).click()
+  await expect(page.getByRole('button', { name: 'Skip Breathing meditation' })).toBeFocused()
+  await page.getByRole('link', { name: 'I need more help' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('link', { name: 'I need more help' })).toBeFocused()
+})

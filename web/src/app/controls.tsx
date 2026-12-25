@@ -92,6 +92,22 @@ export function useKeepPresses(): void {
   }, [])
 }
 
+/**
+ * Safari gives a button or a link no focus when it is clicked or tapped. So after a question or help has closed, it
+ * would not know where the user was. Every other browser has done this already by then.
+ */
+export function useFocusOnClick(): void {
+  useEffect(() => {
+    const click = ({ target }: Event) => {
+      const control = target instanceof Element ? target.closest<HTMLElement>('button, a[href]') : null
+      if (control !== document.activeElement) control?.focus({ preventScroll: true })
+    }
+    // Before the button does its work, which may move the focus elsewhere.
+    document.addEventListener('click', click, true)
+    return () => document.removeEventListener('click', click, true)
+  }, [])
+}
+
 export const CoveredContext = createContext(false)
 
 /** True while help or SOS lies on top of this screen. A player pauses then. */

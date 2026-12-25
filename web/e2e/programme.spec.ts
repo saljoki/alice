@@ -45,6 +45,29 @@ test('changes the pace, pauses and carries on', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Open “Sitting with the breath”' })).toBeVisible()
 })
 
+test('a new pace stays chosen while it is being saved, without jumping back for a moment', async ({ page }) => {
+  // Notes every choice that the app itself makes, however short.
+  await page.addInitScript(() => {
+    const checked = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked')!
+    Object.defineProperty(HTMLInputElement.prototype, 'checked', {
+      ...checked,
+      set(this: HTMLInputElement, on: boolean) {
+        if (on && !checked.get!.call(this)) document.documentElement.dataset.choices += this.value
+        checked.set!.call(this, on)
+      },
+    })
+  })
+  await open(page, 'calm', '/programme')
+  const pace = page.getByRole('group', { name: 'Sessions a week' })
+  await expect(pace.getByRole('radio', { name: '5' })).toBeChecked()
+  for (const value of ['3', '4', '5', '3', '4', '5', '3', '4']) {
+    await page.evaluate(() => void (document.documentElement.dataset.choices = ''))
+    await pace.getByRole('radio', { name: value }).click()
+    await expect(page.getByText(`1 of ${value} sessions done`).first()).toBeVisible()
+    expect((await page.locator('html').getAttribute('data-choices'))?.replaceAll(value, '')).toBe('')
+  }
+})
+
 test('of two quick changes of pace, the last one stays', async ({ page }) => {
   await open(page, 'calm', '/programme')
   let sent = 0
