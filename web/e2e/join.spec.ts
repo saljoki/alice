@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { expectFitsNarrowPhone, expectGoodScreen, open } from './support.ts'
+import { expectFitsNarrowPhone, expectGoodScreen, fillInNext, open } from './support.ts'
 
 const thisYear = new Date().getFullYear()
 
@@ -9,11 +9,13 @@ const agree = async (page: Page) => {
   await page.getByRole('button', { name: 'Continue' }).click()
 }
 const enterYear = async (page: Page, year: number) => {
-  await page.getByLabel('Year of birth').fill(String(year))
+  await fillInNext(page, 'Year of birth', String(year))
   await page.getByRole('button', { name: 'Continue' }).click()
 }
 const askForCode = async (page: Page, email: string) => {
-  await page.getByLabel('Email address').fill(email)
+  // The first screen that opens leaves the focus alone.
+  if (page.url().includes('/sign-in')) await page.getByLabel('Email address').fill(email)
+  else await fillInNext(page, 'Email address', email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
 }
 const chooseTime = async (page: Page) => {
@@ -52,7 +54,7 @@ test('joining goes from consent to the first questions, and every step is access
   await expect(page.getByText('new@example.com')).toBeVisible()
   await expectGoodScreen(page)
   await expectFitsNarrowPhone(page)
-  await page.getByLabel('Code').fill('123 456')
+  await fillInNext(page, 'Code', '123 456')
 
   await expect(page).toHaveURL('/about-you')
   expect(writes.find((one) => one.url === '/api/account')?.body).toMatchObject({
@@ -137,7 +139,7 @@ test('someone turning 18 this year is asked whether they already have', async ({
   await page.getByText('Yes', { exact: true }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await askForCode(page, 'new@example.com')
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page).toHaveURL('/about-you')
   expect(writes.find((one) => one.url === '/api/account')?.body).toMatchObject({ turned18: true })
 })
@@ -172,14 +174,14 @@ test('a wrong code can be corrected, and a new one ordered', async ({ page }) =>
   await askForCode(page, 'not an address')
   await expect(page.getByText('Enter an email address like')).toBeVisible()
   await askForCode(page, 'known@example.com')
-  await page.getByLabel('Code').fill('999999')
+  await fillInNext(page, 'Code', '999999')
   await expect(page.getByText('That code doesn’t match')).toBeVisible()
   await expect(page.getByLabel('Code')).toBeFocused()
   await expectGoodScreen(page)
   await page.getByRole('button', { name: 'Send a new code' }).click()
   await expect(page.getByText('A new code is on its way')).toBeVisible()
   await expect(page.getByLabel('Code')).toHaveValue('')
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
 })
@@ -188,7 +190,7 @@ test('someone who signs in without an account can create one without a second co
   const writes = watchWrites(page)
   await open(page, 'signed-out', '/sign-in')
   await askForCode(page, 'new@example.com')
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page.getByRole('heading', { name: 'You’re new here' })).toBeFocused()
   await expectGoodScreen(page)
   await page.getByRole('link', { name: 'Create an account' }).click()
@@ -204,7 +206,7 @@ test('when creating the account fails, one press tries again', async ({ page }) 
   await enterYear(page, 1990)
   await askForCode(page, 'new@example.com')
   await page.route('**/api/account', (route) => route.abort(), { times: 1 })
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page.getByRole('alert')).toContainText('You seem to be offline')
   await expectGoodScreen(page)
   await page.getByRole('button', { name: 'Try again' }).click()
@@ -217,10 +219,10 @@ test('a sign-up that took too long asks for a new code', async ({ page }) => {
   await enterYear(page, 1990)
   await askForCode(page, 'new@example.com')
   await page.route('**/api/account', (route) => route.fulfill({ status: 422, json: { code: 'invalid_signup_token' } }), { times: 1 })
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page.getByText('needs to be confirmed again')).toBeVisible()
   await page.getByRole('button', { name: 'Send me a code' }).click()
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page).toHaveURL('/about-you')
 })
 
@@ -280,7 +282,7 @@ test('another address after a failed try gets its own code, and the account', as
   await enterYear(page, 1990)
   await askForCode(page, 'first@example.com')
   await page.route('**/api/account', (route) => route.fulfill({ status: 500 }), { times: 1 })
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   await page.goBack()
   await askForCode(page, 'second@example.com')
@@ -297,7 +299,7 @@ test('looking up the code in another app doesn’t start the sign-in again', asy
   await page.goBack()
   await expect(page.getByLabel('Email address')).toHaveValue('known@example.com')
   await page.goForward()
-  await page.getByLabel('Code').fill('123456')
+  await fillInNext(page, 'Code', '123456')
   await expect(page).toHaveURL('/')
   expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('known@example.com')
 })
@@ -305,6 +307,6 @@ test('looking up the code in another app doesn’t start the sign-in again', asy
 test('a mistake is announced when the focus is already in the field', async ({ page }) => {
   await open(page, 'signed-out', '/sign-in')
   await askForCode(page, 'known@example.com')
-  await page.getByLabel('Code').fill('999999')
+  await fillInNext(page, 'Code', '999999')
   await expect(page.getByRole('alert')).toContainText('That code doesn’t match')
 })

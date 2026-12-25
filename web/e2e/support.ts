@@ -10,6 +10,12 @@ export async function open(page: Page, preset: Preset, path = '/'): Promise<void
   await expect(page.getByRole('heading', { level: 1 })).toBeAttached()
 }
 
+/** The session ends in another window. Each answer of the mock API brings the session back, so none may be on its way. */
+export async function endSession(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle')
+  await page.context().clearCookies({ name: 'MOCK' })
+}
+
 /** WCAG 2.2 AA as far as a machine can tell. */
 export async function expectNoViolations(page: Page): Promise<void> {
   // On a tall window the bar at the bottom covers nothing, which would look like a target that is too small.
@@ -33,6 +39,16 @@ export async function expectGoodScreen(page: Page): Promise<void> {
   await expect(page.getByRole('link', { name: 'I need more help' }).filter({ visible: true })).toHaveCount(1)
   await expect(page.getByRole('link', { name: /^SOS/ }).filter({ visible: true })).toHaveCount(1)
   await expectNoViolations(page)
+}
+
+/**
+ * Fills in a field of a screen that has just opened. The heading takes the focus a moment after the screen has appeared.
+ * If that happens while a test is filling in, the text gets lost.
+ */
+export async function fillInNext(page: Page, label: string, text: string): Promise<void> {
+  await expect(page.getByLabel(label)).toBeVisible()
+  await expect(page.locator('main :focus')).toBeAttached()
+  await page.getByLabel(label).fill(text)
 }
 
 /** Nothing may be cut off or need sideways scrolling on the narrowest phone. */

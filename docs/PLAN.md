@@ -89,7 +89,7 @@ As of 25 December 2026. "Built" means written and tested, not approved: every te
 
 | ID | Item | Done when | Size | After | Waits on |
 |---|---|---|---|---|---|
-| M0-1 | Monorepo and CI: `backend/`, `app/`, `config/`, `infra/` | Every pull request builds and tests the backend, validates the config and scans for secrets. App builds join in M0-4 | S | — | — |
+| M0-1 | Monorepo and CI: `backend/`, `app/`, `config/`, `infra/` | Every pull request builds and tests the backend, validates the config and scans for secrets and for libraries with known vulnerabilities. App builds join in M0-4 | S | — | — |
 | M0-2 | Backend skeleton: modules, `identity` and `service` schemas, Flyway | ArchUnit fails the build if a module reaches into another, or if anything outside `identity` reads an email. Tests run on real MySQL | M | M0-1 | — |
 | M0-3 | Infrastructure as code: staging and production, Cloud Run, Cloud SQL, storage, secrets, scheduler, all in London | Staging deploys from the main branch. A check on staging proves that neither database user can read the other schema (see D-15). Nobody has standing access to production data, and emergency access is logged. Backups expire within 35 days | L | M0-1 | L-1 |
 | M0-4 | App skeleton: navigation, theme tokens, API client generated from OpenAPI | Installs on both platforms and shows data from staging. CI compiles iOS, Android and web | M | M0-2, M0-3, M0-5 | — |

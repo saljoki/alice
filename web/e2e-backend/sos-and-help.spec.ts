@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { test as withConnection } from '../e2e/connection.ts'
 import { call, exported, newUser, signIn, tap, watchForErrors } from './support.ts'
 
 const sosUses = async (page: Page) => (await exported(page, 'activities')).sosExercises!
@@ -101,21 +102,21 @@ test('signed out, SOS and help work and leave nothing behind', async ({ page }) 
 })
 
 test.describe('with the stored app', () => {
-  test.use({ serviceWorkers: 'allow' })
+  withConnection.use({ serviceWorkers: 'allow' })
 
-  test('help and SOS open with no network, and what they noted follows later', async ({ page, context }) => {
+  withConnection('help and SOS open with no network, and what they noted follows later', async ({ page, connection }) => {
     await newUser(page)
     await page.goto('/')
     await page.evaluate(() => navigator.serviceWorker.ready)
     await page.reload()
     await expect(page.getByRole('heading', { name: 'How is today?' })).toBeVisible()
-    await context.setOffline(true)
+    await connection.cut()
     await page.goto('/help')
     await expect(page.getByRole('link', { name: /999/ })).toBeVisible()
     await page.goto('/sos')
     await page.getByRole('button', { name: /^Start/ }).click()
     await page.getByRole('button', { name: 'Stop here' }).click()
-    await context.setOffline(false)
+    await connection.restore()
     await page.goto('/')
     await expect.poll(() => sosUses(page)).toHaveLength(1)
     expect(JSON.stringify(await exported(page, 'safety_events'))).toMatch(/s4/i)

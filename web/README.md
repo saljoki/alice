@@ -15,7 +15,11 @@ npm run e2e          # Playwright and axe on the built app, phone and desktop, l
 
 `npm run e2e` uses a simulated API. `npm run e2e:backend` runs whole journeys on the real backend, which has to be running with the built web app: `npm run build`, then `./mvnw spring-boot:test-run` in `backend/`.
 
-Node 22.22 or newer. `npm run e2e` needs Chromium: `npx playwright install chromium` on a new machine.
+Both run in Chromium. `E2E_BROWSER=firefox npm run e2e` or `E2E_BROWSER=webkit npm run e2e` takes Firefox or WebKit, the engine of Safari, as an iPhone. A new machine needs the browser first: `npx playwright install chromium`, or `--with-deps webkit`.
+
+**WebKit takes our session cookie only over HTTPS**, also on localhost, so signing in fails on `http://localhost:8080`. Expect the same in Safari. Start the backend with a certificate of your own, as the journeys in [CI](../.github/workflows/ci.yml) do, and set `ALICE_URL=https://localhost:8080` for the tests.
+
+Node 22.22 or newer.
 
 ## Where things are
 

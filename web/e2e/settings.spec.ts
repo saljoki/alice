@@ -1,8 +1,8 @@
 import { expect, type Page, type Route, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { expectFitsNarrowPhone, expectGoodDialog, expectGoodScreen, open } from './support.ts'
+import { expectFitsNarrowPhone, expectGoodDialog, expectGoodScreen, fillInNext, open } from './support.ts'
 
-const enterCode = async (page: Page, code = '123456') => page.getByLabel('Code').fill(code)
+const enterCode = async (page: Page, code = '123456') => fillInNext(page, 'Code', code)
 
 /** The user was in another tab, for example to read the code in their mailbox. */
 const comeBackToTab = async (page: Page) => {

@@ -257,6 +257,29 @@ test.describe('help stays open until it is closed', () => {
     await expect(page).toHaveURL('/your-plan')
   })
 
+  test('when the answer is back before the screen has opened', async ({ page }) => {
+    await open(page, 'last-question', '/questionnaires/safety_question')
+    // The answer of the backend arrives at once, as it nearly does on a slow phone with a fast connection.
+    await page.evaluate(async () => {
+      const request = window.fetch
+      let stored: Response | undefined
+      window.fetch = async (input, init) => {
+        if (!String(input).endsWith('/complete')) return request(input, init)
+        stored ??= await request(input, init)
+        return stored.clone()
+      }
+      const token = /XSRF-TOKEN=([^;]+)/.exec(document.cookie)?.[1] ?? ''
+      const headers = { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(token) }
+      await window.fetch('/api/assessments/questionnaires/safety_question/complete', { method: 'POST', headers, body: '{"answers":{"safety_question_1":1}}' })
+    })
+    await yes(page)
+    await expect(page.getByRole('heading', helpTitle)).toBeFocused()
+    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('heading', helpTitle)).toBeVisible()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page).toHaveURL('/your-plan')
+  })
+
   test('when the phone loads the page again', async ({ page }) => {
     await open(page, 'last-question', '/questionnaires/safety_question')
     const sent = page.waitForResponse('**/complete')

@@ -4,7 +4,8 @@ let context: AudioContext | null = null
 export function prepareChime(): void {
   try {
     context ??= new AudioContext()
-    void context.resume()
+    // Without a sound output, this fails when the user leaves the page. The chime is only an extra.
+    context.resume().catch(() => undefined)
   } catch {
     context = null
   }

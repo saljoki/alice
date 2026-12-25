@@ -19,7 +19,7 @@ import { sendWaitingSosLog } from '../domain/sosLog.ts'
 import { entryScreenOf, isOpenToAll, redirectFor } from '../domain/standing.ts'
 import { saveWaitingActivities, useOwner, useStanding } from '../queries/queries.ts'
 import { Failed, Loading } from '../ui/Loaded.tsx'
-import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl } from './controls.tsx'
+import { CoveredContext, CurrentLocation, HelpControl, type OverlayState, Redirect, SosControl, useFocusOnClick, useKeepPresses } from './controls.tsx'
 import { FocusFrame, MainFrame, OverlayFrame } from './frames.tsx'
 import { kitRoute } from './kitRoute.tsx'
 import {
@@ -120,6 +120,8 @@ export function App() {
   const below = overlay ? state?.background : location
   const client = useQueryClient()
   const owner = useOwner()
+  useKeepPresses()
+  useFocusOnClick()
   useEffect(() => {
     void sendWaitingHelpLog(owner)
     void sendWaitingSosLog(owner)

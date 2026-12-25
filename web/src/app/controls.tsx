@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, type RefObject, use } from 'react'
+import { createContext, type ReactNode, type RefObject, use, useEffect } from 'react'
 import { Link, type Location, Navigate, useLocation, useNavigate } from 'react-router'
 import { isOpenToAll } from '../domain/standing.ts'
 import { HelpIcon } from '../ui/icons.tsx'
@@ -68,6 +68,59 @@ export const SosControl = () => (
     SOS<span className="visually-hidden"> breathing exercises</span>
   </OverlayLink>
 )
+
+/**
+ * A press on help or SOS counts, even if a new screen replaces the button before the finger is lifted, for example when
+ * loading ends just then. With a mouse, the browser itself drops such a press.
+ */
+export function useKeepPresses(): void {
+  useEffect(() => {
+    let pressed: Element | null = null
+    let counted = false
+    const press = ({ target }: Event) => {
+      pressed = target instanceof Element ? target.closest('.help-control, .sos-control') : null
+      counted = false
+    }
+    const release = () => {
+      if (!pressed || pressed.isConnected) return
+      document.querySelector<HTMLElement>(`.${pressed.className}`)?.click()
+      pressed = null
+      counted = true
+    }
+    // After a touch, the browser still clicks whatever is under the finger by then. That would open help a second time.
+    // A click with the keyboard has no detail.
+    const click = (event: MouseEvent) => {
+      if (!counted || event.detail === 0) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    document.addEventListener('pointerdown', press)
+    document.addEventListener('pointerup', release)
+    document.addEventListener('click', click, true)
+    return () => {
+      document.removeEventListener('pointerdown', press)
+      document.removeEventListener('pointerup', release)
+      document.removeEventListener('click', click, true)
+    }
+  }, [])
+}
+
+/**
+ * Safari gives a button or a link no focus when it is clicked or tapped. So after a question or help has closed, it
+ * would not know where the user was. Every other browser has done this already by then, and none of them
+ * draws a ring around it.
+ */
+export function useFocusOnClick(): void {
+  useEffect(() => {
+    const click = ({ target }: Event) => {
+      const control = target instanceof Element ? target.closest<HTMLElement>('button, a[href]') : null
+      if (control !== document.activeElement) control?.focus({ preventScroll: true, focusVisible: false })
+    }
+    // Before the button does its work, which may move the focus elsewhere.
+    document.addEventListener('click', click, true)
+    return () => document.removeEventListener('click', click, true)
+  }, [])
+}
 
 export const CoveredContext = createContext(false)
 
