@@ -30,5 +30,6 @@ Open `http://localhost:8080`. No email is really sent: `http://localhost:8080/lo
 ## Working on it
 
 - Start each branch from `main` and name it after its purpose, for example `feature/daily-check-in` or `fix/late-sync-duplicates`.
-- CI runs on every push. It builds and tests the backend on a real MySQL, tests the web app in a browser, also together with the real backend, builds the container, checks every YAML file and scans the whole history for secrets.
+- CI runs on every push. It builds and tests the backend on a real MySQL, tests the web app in the engines of Chrome and Safari and together with the real backend, builds the container, checks every YAML file, scans the whole history for secrets and looks up our libraries in the public list of known vulnerabilities. On `main` and every Monday it also takes Firefox, and Safari's engine with the real backend.
+- If the check of the libraries fails, update the library it names. Spring Boot sets most Java versions. If its newest release doesn't have the fix yet, set the version yourself in `backend/pom.xml`, for example `<tomcat.version>`, and remove that line after the next update of Spring Boot. If there is no way yet, add an exception with a reason and an end date to [`osv-scanner.toml`](osv-scanner.toml).
 - Never commit a secret or a real person's data. If a secret gets in, revoke it first, then remove it.

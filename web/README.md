@@ -17,7 +17,7 @@ npm run e2e          # Playwright and axe on the built app, phone and desktop, l
 
 Both run in Chromium. `E2E_BROWSER=firefox npm run e2e` or `E2E_BROWSER=webkit npm run e2e` takes Firefox or WebKit, the engine of Safari, as an iPhone. A new machine needs the browser first: `npx playwright install chromium`, or `--with-deps webkit`.
 
-**Safari and WebKit on your own machine:** they take our session cookie only over HTTPS, also on localhost, so sign-in fails on `http://localhost:8080`. Start the backend with a certificate of your own, as the journeys in [CI](../.github/workflows/ci.yml) do, and set `ALICE_URL=https://localhost:8080` for the tests.
+**WebKit takes our session cookie only over HTTPS**, also on localhost, so signing in fails on `http://localhost:8080`. Expect the same in Safari. Start the backend with a certificate of your own, as the journeys in [CI](../.github/workflows/ci.yml) do, and set `ALICE_URL=https://localhost:8080` for the tests.
 
 Node 22.22 or newer.
 

@@ -12,15 +12,16 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | ID | Severity | Problem | Next step |
 |---|---|---|---|
 | P-06 | Medium | We ask for consent to reminders, but the web app sends none. | Ask only once reminders exist |
-| P-07 | Medium | Tested in Chromium only. No Firefox, Safari or real screen reader yet. | Part of the accessibility audit (M4-6) |
+| P-07 | Medium | Never tried with a screen reader, or on a real iPhone, iPad or Mac. The tests now also run in WebKit, the engine of Safari, and those with the simulated API in Firefox, but on Linux. That says nothing about VoiceOver, the on-screen keyboard, sound, or Alice on the home screen. | Part of the accessibility audit (M4-6) |
 | P-08 | Medium | Behind a load balancer, all users could share one sign-in limit if its address isn't trusted. | Check when the infrastructure is built (M0-3) |
 | P-09 | Low | The breathing animation reads "in", "hold" and "out" from the label text, so rewording a label could break it. | Send the kind of each phase |
 | P-17 | Low, R2 | Tone variants and shorter step lists (T16) aren't built for programme sessions. | Build with R2 |
-| P-18 | Medium | Nothing checks our Java libraries for known vulnerabilities. The web libraries had none on 25 December. | Add a scan to CI |
 | P-19 | Low | At the start, the web app sends four requests one after the other. On a slow phone that costs about 0.8 seconds. | Answer them in one request |
 | P-20 | Low | The base images of the container aren't pinned to an exact version. | Pin them when the deployment is built (M0-3) |
 | P-21 | Low | The API sends about a dozen fields that no screen reads, and two requests accept a pace that nobody sends. | Decide with the mobile app, then clean up once |
 | P-22 | Low, R2 | A programme session that is finished without a connection is lost if the page is closed. Activities of the weekly plan are kept and sent later. | Use the same way |
+| P-121 | Low | A press on "I need more help" is lost if the screen finishes loading between press and release, because the button is replaced at that moment. A second press works. | Keep the button in place while a screen loads |
+| P-122 | Low | The check for known vulnerabilities covers the libraries we ship and all npm packages. It leaves out Java libraries that only the tests or the build use, and the operating system and Java itself in the container. | Scan the image when the deployment is built (M0-3) |
 
 ## Open: someone else has to decide
 
@@ -119,3 +120,4 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-104 | Operations | A deletion job without its folder stopped without saying why, although the runbook quotes a message. | The log names the missing setting |
 | P-105 | Tests | On a slow machine, the journeys on the real backend could press the button of the previous screen once more and then fail. | The tests go by what is on the screen, not by the address |
 | P-120 | Safety | In Safari's engine, the help screen after a Yes to the safety question often closed by itself a moment after it had opened. Found by the first run of the browser tests in WebKit. | The questionnaire moves on only after help has been open and closed again |
+| P-18 | Security | Nothing checked our Java libraries for known vulnerabilities. | CI looks up all libraries on every push and every Monday. It fails for a malicious package, and for a severe vulnerability in what we ship once there is a fix. On 25 December none was known |

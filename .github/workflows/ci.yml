@@ -1,7 +1,11 @@
 name: CI
 
 # Every branch lives in this repository, so a push also covers its pull request.
-on: push
+# On Mondays everything runs on main as well, because new vulnerabilities in our libraries appear without a push.
+on:
+  push:
+  schedule:
+    - cron: "23 4 * * 1"
 
 permissions:
   contents: read
@@ -52,8 +56,39 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
 
+  # Safari's engine on every push, because it differs most from Chromium. Firefox on main.
+  browsers:
+    name: Web app in ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(github.ref == 'refs/heads/main' && '["webkit", "firefox"]' || '["webkit"]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+
   journeys:
-    name: Journeys on the real backend
+    name: Journeys on the real backend in ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(github.ref == 'refs/heads/main' && '["chromium", "webkit"]' || '["chromium"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -70,15 +105,21 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+      - run: npm ci && npm run build && npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: web
+      # Over HTTPS as in production. WebKit takes the session cookie in no other way. Nobody has signed the certificate.
       - name: Start the application
         working-directory: backend
         run: |
-          ./mvnw --batch-mode --no-transfer-progress spring-boot:test-run > "$RUNNER_TEMP/backend.log" 2>&1 &
-          timeout 300 sh -c 'until curl --silent --fail http://localhost:8080/actuator/health; do sleep 2; done'
+          keytool -genkeypair -alias localhost -keyalg EC -dname CN=localhost -storetype PKCS12 -keystore "$RUNNER_TEMP/localhost.p12" -storepass localhost
+          ./mvnw --batch-mode --no-transfer-progress spring-boot:test-run \
+            -Dspring-boot.run.arguments="--server.ssl.key-store=$RUNNER_TEMP/localhost.p12 --server.ssl.key-store-password=localhost" > "$RUNNER_TEMP/backend.log" 2>&1 &
+          timeout 300 sh -c 'until curl --silent --insecure --fail https://localhost:8080/actuator/health; do sleep 2; done'
       - run: npm run e2e:backend
         working-directory: web
+        env:
+          ALICE_URL: https://localhost:8080
+          E2E_BROWSER: ${{ matrix.browser }}
       - if: failure()
         run: tail -200 "$RUNNER_TEMP/backend.log"
 
@@ -115,3 +156,21 @@ jobs:
       - run: >-
           docker run --rm --volume "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
           git --redact --verbose --no-banner --log-opts="--all --diff-merges=first-parent" /repo
+
+  libraries:
+    name: Known vulnerabilities in libraries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          # No cache: this job is the quickest and would store its few files for all others.
+      - name: List the Java libraries we ship
+        working-directory: backend
+        run: ./mvnw --batch-mode --no-transfer-progress org.cyclonedx:cyclonedx-maven-plugin:makeBom -DoutputFormat=json
+      - run: .github/scan-libraries.sh
