@@ -104,7 +104,7 @@ People can export and delete in the app. Any other request, by any channel and i
 2. **Confirm who it is.** Send a message with a random word to the address of the account and wait for a reply with that word. An incoming email alone proves nothing, because its sender can be faked. Don't ask for identity documents if it can be avoided.
 3. **Copy of the data:** point them to the export in the app. It contains everything, with explanations. If they can't sign in, an engineer makes it through emergency access.
 4. **Deletion:** point them to the app. If they can't sign in, an engineer sets `account.deletion_requested_at` through emergency access.
-5. **Correction:** answers and check-ins are corrected by giving new ones. Anything else goes to the data protection contact.
+5. **Correction:** answers and check-ins are corrected by giving new ones. The former answer from "About you" stays on record for 12 months, and in the export. If the person wants that one gone too, the data protection contact decides, and an engineer deletes their rows in `profile_change` through emergency access. Anything else goes to the data protection contact.
 6. **Objection or restriction:** withdrawing consent in the app stops the processing at once.
 7. Answer, and log what was done and when. The anonymised data set, once it exists, can't be searched for a person or withdrawn.
 
