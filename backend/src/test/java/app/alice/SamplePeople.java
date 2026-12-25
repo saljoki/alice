@@ -14,7 +14,6 @@ import org.springframework.boot.test.context.TestComponent;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,7 +45,7 @@ class SamplePeople {
         OFFER_CONNECT("The same, but is lonely: Connect.", 0, Map.of("loneliness", 3)),
         OFFER_MOVE_AND_CONNECT("The same, but is lonely and not active: Move and Connect.", 0,
                 Map.of("active_days", 0, "loneliness", 3)),
-        OFFER_ANXIOUS("The same, but is often anxious: help shows up (S3), box breathing, shorter meditations.", 0,
+        OFFER_ANXIOUS("The same, but is often anxious: box breathing, shorter meditations and help on Home (S3).", 0,
                 Map.of("sticsa_trait", 3)),
         OFFER_PROGRAMME("The same, but is very tense and likes order: the Calm Programme, if it is switched on.", 0,
                 Map.of("sticsa_state", 3, "mini_ipip.q3", 5, "mini_ipip.q13", 5)),
@@ -86,7 +85,7 @@ class SamplePeople {
     }
 
     @GetMapping(produces = "text/html;charset=UTF-8")
-    String choose(CsrfToken token) {
+    String choose() {
         return Arrays.stream(Sample.values()).map(who -> "<p><button name=\"who\" value=\"%s\">%s</button> %s</p>\n"
                 .formatted(who, who.name().toLowerCase().replace('_', ' '), who.description))
                 .collect(Collectors.joining("", """
@@ -94,8 +93,8 @@ class SamplePeople {
                         <html lang="en"><title>Sample people</title>
                         <h1>Who do you want to be?</h1>
                         <p>Every press makes a new person and signs this browser in as them.</p>
-                        <form method="post"><input type="hidden" name="%s" value="%s">
-                        """.formatted(token.getParameterName(), token.getToken()), "</form></html>"));
+                        <form method="post">
+                        """, "</form></html>"));
     }
 
     @PostMapping

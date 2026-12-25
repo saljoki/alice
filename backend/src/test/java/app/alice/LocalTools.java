@@ -12,6 +12,10 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,6 +42,13 @@ class LocalTools {
         Release release = mock(Release.class);
         when(release.offered()).thenReturn(new Release.Offered(true, true, false));
         return release;
+    }
+
+    /** Plain links and forms are enough here, without the token that the web app sends with every save. */
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    SecurityFilterChain openToolbox(HttpSecurity http) throws Exception {
+        return http.securityMatcher("/local/**").csrf(csrf -> csrf.disable()).build();
     }
 
     @RestController

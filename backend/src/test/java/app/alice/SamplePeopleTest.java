@@ -31,10 +31,11 @@ class SamplePeopleTest {
     void thePageHasAButtonForEveryone() throws Exception {
         String page = new Browser(mvc, mail).get("/local/people").getResponse().getContentAsString();
 
-        assertThat(page).contains("name=\"_csrf\"");
         for (Sample who : Sample.values()) {
             assertThat(page).contains("value=\"" + who + "\"");
         }
+        assertThat(mvc.post().uri("/local/people").param("who", "JUST_JOINED")).as("What the button sends, and nothing more")
+                .hasStatus(HttpStatus.SEE_OTHER);
     }
 
     @Test
