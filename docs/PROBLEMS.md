@@ -38,7 +38,7 @@ What is wrong, risky or unfinished in the build. Started on 24 December 2026 fro
 | P-33 | High | The scoring keys were checked through search results, because the pages the spec links to are blocked in the build environment. | Science | Used as found. The weak spots are in DECISIONS.md, section 6 |
 | P-34 | Medium | A locked account can see the help numbers, but pressing the help button isn't recorded. D-33 stops all processing, while D-39 wants every press on record. | Clinical, legal | Not recorded |
 | P-35 | Medium | If very high stress stops and returns within 7 days, the user sees a help card, not the full screen again (D-37). | Clinical | As described |
-| P-36 | Medium | One check-in of 7 or more already counts as "high daily stress" when suggesting activities. The spec gives neither a number nor a minimum of check-ins. | Science | As described |
+| P-36 | Medium | An average stress of 7 or more over the last 14 days counts as "high daily stress" when suggesting activities, even if there was only one check-in in that time. The spec gives neither a number nor a minimum of check-ins. | Science | As described |
 | P-37 | Medium | Safety events store the numbers that set them off, so that decisions can be checked (D-65). The Data Management sheet says "no content". | Legal | Stored |
 | P-38 | Medium | The help text opens with "It sounds like things are hard right now", also for someone who only looks at the help screen. | Clinical | As in the spec, except for one dash |
 | P-39 | Medium | The help list names no service for young people, such as Childline, although the under-18 screen shows it and some users will be under 18 (TM-22). It names none for domestic abuse either (TM-04). | Clinical | The same list for everyone |

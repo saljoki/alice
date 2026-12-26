@@ -1,7 +1,7 @@
 # Alice: build plan
 
 Based on Technical Specification v0.1 ([`Alice_TechSpecs.docx`](spec/Alice_TechSpecs.docx)) and its companion spreadsheet ([`Alice_MegaMega.xlsx`](spec/Alice_MegaMega.xlsx)), reviewed 24 December 2026. M0-6 copies the values from the spreadsheet into the repo; after that, the repo holds the live values (D-17).
-[DECISIONS.md](DECISIONS.md) holds the choices behind this plan (D-nn). [QUESTIONS.md](QUESTIONS.md) holds the 12 open questions (Qn), and [PROBLEMS.md](PROBLEMS.md) what is known to be wrong or unfinished (P-nn).
+[DECISIONS.md](DECISIONS.md) holds the choices behind this plan (D-nn). [QUESTIONS.md](QUESTIONS.md) holds the 18 open questions (Qn), and [PROBLEMS.md](PROBLEMS.md) what is known to be wrong or unfinished (P-nn).
 
 ## In short
 
@@ -78,7 +78,7 @@ As of 25 December 2026. "Built" means written and tested, not approved: every te
 | L-5 | Written opinion on medical device status. **Get a first view before M2-6 starts:** a yes changes how the scoring and allocation must be built. | Q10 | M2-6, R1 |
 | L-6 | DPIA, DPO decision, privacy notice, terms, exercise disclaimer, processor contracts, ICO fee, and procedures for breaches, data rights and complaints. | Q10 | Any real user |
 | L-7 | Evidence sign-off for R1: 21 of the 34 entries (E01 to E04, E07 to E12, E14 to E20, E22 to E24, E27). Add entries, or agree exemptions, for R23, S1, S2, S4, the weekly plan rules (D-46, D-47) and Alice's own questions. Link R10 to E11. | Science, Q10 | R1 |
-| L-8 | R1 content: audio for CAL-01, CAL-02 (phrase-based) and CAL-06 in 10 and 20 minutes, 6 recordings with transcripts. The 10-minute CAL-01 must work with eyes open (D-70). Written instructions for the rest, and breathing rhythms in seconds. New Connect and Move activities if Q1 and Q2 agree. | Q1, Q2, Q8 | M3 finishing, R1 |
+| L-8 | R1 content: audio for CAL-01 and CAL-02 (phrase-based) in 10 and 20 minutes, and for CAL-06 in 10 and 30 minutes, 6 recordings with transcripts. The weekly plan never picks the 20-minute CAL-06, because users choose their time in steps of 15 minutes. The 10-minute CAL-01 must work with eyes open (D-70). Written instructions for the rest, and breathing rhythms in seconds. New Connect and Move activities if Q1 and Q2 agree. | Q1, Q2, Q8 | M3 finishing, R1 |
 | L-9 | Screen designs, brand tokens, pillar colours and icons, banned words. | Q9 | Final UI |
 | L-10 | Text inventory: every string with its ID, tone dimension, neutral default and approval. Includes "your style" lines, reminders, errors and offline states. Skip variants that are off in R1 (D-56). | Q9 | M3-9, R1 |
 | L-11 | Start Calm Programme content production. | Q8 | R2 |
