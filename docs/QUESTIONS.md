@@ -2,7 +2,7 @@
 
 Points that neither document answers and we can't safely choose ourselves, plus two (Q2, Q3) where we propose to change what the spec says. Everything smaller has a default in [DECISIONS.md](DECISIONS.md).
 
-The same 12 questions, in plain language, are in the [questionnaire for Kevin](https://claude.ai/artifact/Rxq5PQzE2jvzpPjjjFex37) (24 December 2026, private until shared). Record answers here when they arrive.
+The same 18 questions, in plain language, are in the [document for Kevin](https://claude.ai/artifact/Rxq5PQzE2jvzpPjjjFex37) (25 December 2026, private until shared). Record answers here when they arrive.
 
 | Q | Question | If nobody answers | Holds up | Answer |
 |---|---|---|---|---|
@@ -18,6 +18,12 @@ The same 12 questions, in plain language, are in the [questionnaire for Kevin](h
 | Q10 | Who signs off evidence, clinical safety, legal and medical device status? | **No fallback.** The release gate stays closed | M4-12, R1 | |
 | Q11 | Which company publishes Alice and is responsible for user data? | **No fallback** | L-1, L-6 | |
 | Q12 | Target date, budget and expected number of users? | Sized for 10,000 users (D-68), no dates | Release planning | |
+| Q13 | Does the website open first, or wait for the phone apps? | The website opens first (D-04) | R1, A-1 | |
+| Q14 | When do the Calm Programme and the add-ons come? | R1 opens without them (D-45). Calm is R2, the add-ons are R3 | R2, R3 | |
+| Q15 | What if someone can no longer open their email account? | They lose the account, and the support page says so (P-160) | R1 | |
+| Q16 | What do we do when we learn that a user is under 18? | **No fallback** (P-165) | Runbook, R1 | |
+| Q17 | Do we add protection against someone close to the user before launch? | Our plan is yes, but it isn't built (P-146, P-147) | R1 | |
+| Q18 | Who finds the people for the closed beta, and what has to be true before we open Alice to everyone? | **No fallback** for the people. The conditions are those in M4-12 | M4-12 | |
 
 ## For the clinical reviewer, once named
 
